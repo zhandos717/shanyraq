@@ -5,8 +5,12 @@ using System.Text.Json.Nodes;
 
 namespace Shanyraq.Core;
 
-/// <summary>A student's "here" reply. <see cref="Ip"/> is the datagram source address.</summary>
-public sealed record StudentInfo(int Pc, string Ip, string Mac, bool Policy, string App, string Version);
+/// <summary>A student's "here" reply. <see cref="Ip"/> is the datagram source address.
+/// <see cref="Caps"/> lists optional features ("chat"); <see cref="Outbox"/> is the number of chat lines waiting for the teacher.</summary>
+public sealed record StudentInfo(int Pc, string Ip, string Mac, bool Policy, string App, string Version, IReadOnlyList<string>? Caps = null, int Outbox = 0)
+{
+    public bool CanChat => Caps?.Contains(ChatWire.Cap) == true;
+}
 
 public sealed record AppInfo(int Pid, string Name, string Title)
 {

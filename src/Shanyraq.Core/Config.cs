@@ -112,6 +112,13 @@ public sealed class ShanyraqConfig
         set => Root["theme"] = value;
     }
 
+    /// <summary>"Оқушыларға жазуға рұқсат": students may start a chat (key "chat_students", default true).</summary>
+    public bool StudentsMayWrite
+    {
+        get => Root["chat_students"] is null || Json.Truthy(Root["chat_students"]);
+        set => Root["chat_students"] = value;
+    }
+
     public bool Enforce
     {
         get => Json.Truthy(Root["enforce"]);

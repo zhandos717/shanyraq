@@ -5,7 +5,7 @@ using Shanyraq.Core;
 namespace Shanyraq.Agent;
 
 /// <summary>Student-side effects for <see cref="StudentServer"/>: capture, input, processes, policy, UI notices.</summary>
-internal sealed class AgentHost(ShanyraqConfig config, ShanyraqConfig.StudentSettings settings, string saveDir, bool quiet, SynchronizationContext ui) : IStudentHost, IDisposable
+internal sealed class AgentHost(ShanyraqConfig config, ShanyraqConfig.StudentSettings settings, string saveDir, bool quiet, bool echoChat, SynchronizationContext ui) : IStudentHost, IDisposable
 {
     private readonly ScreenCapture _screen = new();
     private readonly Dictionary<string, DateTime> _lastBanNotice = [];
@@ -14,6 +14,10 @@ internal sealed class AgentHost(ShanyraqConfig config, ShanyraqConfig.StudentSet
     private volatile List<string> _ban = config.Policy.Ban;
     private DateTime _lastCtl;
     private Banner? _banner;
+    private ChatForm? _chat;
+
+    /// <summary>Set right after the server is created (chat replies go through it).</summary>
+    public StudentServer? Server { get; set; }
 
     public string Cabinet => settings.Cab;
     public string Password => settings.Pw;
@@ -127,6 +131,28 @@ internal sealed class AgentHost(ShanyraqConfig config, ShanyraqConfig.StudentSet
             ui.Post(_ => (_banner ??= new Banner()).Ping(), null);
         }
         return n;
+    }
+
+    // ---------------------------------------------------------------- chat
+    public void ChatReceived(ChatMessage message)
+    {
+        Log("chat from teacher: " + message.Text);
+        if (echoChat && Server is { } srv) _ = srv.SendChatAsync("echo: " + message.Text);
+        if (quiet) return;
+        ui.Post(_ => OpenChat().Add(message), null);
+    }
+
+    /// <summary>The single chat window (created on demand, reopened after it was closed).</summary>
+    public ChatForm OpenChat()
+    {
+        if (_chat is null || _chat.IsDisposed)
+        {
+            _chat = new ChatForm(settings.Pc, text => Server!.SendChatAsync(text), id => Server!.Delivered(id));
+            _chat.Show();
+        }
+        else if (!_chat.Visible) _chat.Show();
+        _chat.Place();
+        return _chat;
     }
 
     public void Power(string cmd)

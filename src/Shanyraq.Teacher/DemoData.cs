@@ -27,7 +27,22 @@ internal static class DemoData
             s.Refresh();
             if (online) s.Thumb = Imaging.Decode(Screen(s, 480)!);
             s.Selected = i is 2 or 3;
+            s.CanChat = online && i != 9;
         }
+        var pc3 = room.Students.First(x => x.Pc == 3);
+        var t0 = DateTimeOffset.Now.Date.AddHours(10).AddMinutes(12);
+        foreach (var m in new ChatMessage[]
+        {
+            new("d1", t0.AddDays(-1).AddHours(1), false, "Апай, бүгінгі тапсырманың файлы ашылмай тұр"),
+            new("d2", t0.AddDays(-1).AddHours(1).AddMinutes(1), true, "Қайта жібердім, «Мұғалімнен келген файлдар» папкасын қара."),
+            new("d3", t0, true, "Айгерім, 3-тапсырманы аяқтадың ба?"),
+            new("d4", t0.AddMinutes(1), false, "Иә, бірақ кестедегі формула қате шығып тұр"),
+            new("d5", t0.AddMinutes(2), true, "B2 ұяшығын тексер: = белгісі жоқ сияқты. Түзеткен соң файлды маған жібер."),
+            new("d6", t0.AddMinutes(3), false, "Рақмет, шықты! Файлды қазір жіберемін."),
+        }) room.History.Append(room.Cabinet, 3, m);
+        pc3.Unread = 0;
+        room.Students.First(x => x.Pc == 5).Unread = 2;
+        room.Students.First(x => x.Pc == 8).Unread = 1;
     }
 
     public static List<AppInfo> Apps() =>

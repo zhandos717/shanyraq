@@ -8,7 +8,7 @@ Two roles exist:
 | Role    | Executable             | Listens on                  |
 |---------|------------------------|-----------------------------|
 | student | `Shanyraq.Agent.exe`   | UDP 50506 and TCP 50505     |
-| teacher | `Shanyraq.Teacher.exe` | nothing (client only)       |
+| teacher | `Shanyraq.Teacher.exe` | TCP 50507 (chat replies only, see §3a; any free port if taken) |
 
 All JSON is UTF-8. Senders emit JSON with non-ASCII escaped as `\uXXXX`; spaces after the
 `,` and `:` separators are accepted. Receivers must not depend on whitespace or on escaping.
@@ -45,6 +45,9 @@ Teacher → broadcast `255.255.255.255:50506` (socket with `SO_BROADCAST`), one 
 {"t": "discover", "cab": "214", "ts": 1700000000, "sig": "<hex>"}
 ```
 
+Teachers with chat (§3a) add two keys, which older students ignore (they are not part of the signature):
+`"rp": 50507` (the teacher's chat port) and `"sc": true|false` (students may start a chat).
+
 The student (bound to `0.0.0.0:50506`, `SO_REUSEADDR`) verifies `t == "discover"`, the cabinet and the
 signature, and replies **unicast to the sender's address/port** with:
 
@@ -61,6 +64,8 @@ signature, and replies **unicast to the sender's address/port** with:
 | `mac` | string | MAC of the machine, lowercase hex, colon-separated; used for Wake-on-LAN |
 | `pol` | bool   | `true` when the banned-app policy is on **and** the ban list is non-empty |
 | `app` | string | title of the foreground window, stripped, max 80 chars (`""` if unknown) |
+| `caps`| list   | optional features, currently `["chat"]`. Absent in older agents; unknown entries must be ignored |
+| `out` | int    | optional, present only when > 0: chat lines queued for the teacher (§3a) |
 | `ver` | string | wire version. The teacher compares it with `"0.9"`: a mismatch shows "⚠ ескі нұсқа" and blocks remote control. Students report wire version `"0.9"` |
 
 Invalid/unauthenticated datagrams are silently ignored. The teacher listens for replies for 1.5 s
@@ -112,6 +117,8 @@ Student socket timeout is 30 s.
 | `policy`   | `on` (bool), `names` (string list) | — | blob: `{"ok": 1}` |
 | `msg`      | `text` (string) | — | blob: `{"ok": 1}` |
 | `input`    | `events` (list of event objects, see below) | — | blob: `{"ok": n}` (n = events processed) |
+| `chat`     | `id` (string), `text` (string), optional `rp`, `sc` | — | blob: `{"ok": 1}` |
+| `chatpull` | optional `rp`, `sc` | — | blob: `{"msgs": [{"id", "at", "from": "s", "text"}, ...]}` |
 | `shutdown` | — | — | ack, then `shutdown /s /t 5` |
 | `restart`  | — | — | ack, then `shutdown /r /t 5` |
 | `lock`     | — | — | ack, then `LockWorkStation` |
@@ -163,6 +170,9 @@ any running `<name>.exe` and shows "«name» бағдарламасына тый
 #### `msg`
 `text` truncated to 600 characters; shown topmost as "💬 Мұғалімнен хабарлама" with a "Түсінікті" button.
 
+#### `chat`, `chatpull`
+Only sent to students whose `here` reply has `"chat"` in `caps`. See §3a.
+
 #### `input`
 At most the first 80 events are processed. Coordinates are normalised to `[0,1]` of the primary screen
 and mapped to `(x × (W−1), y × (H−1))` in physical pixels.
@@ -181,6 +191,43 @@ The teacher sends printable characters (no Ctrl/Alt held) as `char`, everything 
 The student shows the red banner "🖱 Мұғалім компьютерді басқарып жатыр" for 4 s after the latest input
 (refreshed at most once per second).
 
+## 3a. Chat (two-way, per PC)
+
+Backward-compatible extension; agents advertise it with `"caps": ["chat"]`.
+
+**Teacher → student.** TCP command `chat` (§3) with `id` (unique string, used for de-duplication) and
+`text` (trimmed, at most 1000 characters). The student shows it in its chat window and answers `{"ok": 1}`.
+Students without the capability get the one-way `msg` command instead, and the teacher's chat window
+says that replies are not supported there.
+
+**Student → teacher.** The teacher listens on TCP **50507** (or any free port when that is taken) and
+advertises the port as `rp` in every `discover`, `chat` and `chatpull` request, together with `sc`
+(students may start a chat; default on). The student remembers the request's *source address* + `rp`
+and connects back with one header line, signed exactly like a teacher request (§1, same cabinet password):
+
+```json
+{"cab": "214", "ts": 1700000000, "sig": "<hex>", "cmd": "chat", "pc": 7, "id": "<id>", "text": "..."}
+```
+
+The teacher verifies cabinet/timestamp/signature and replies `OK
+` (or `NO
+`). A line the teacher did
+not take stays in the student's outbox (at most 50 lines); it is retried after the next `discover`,
+and the `here` reply carries `"out": n`, upon which the teacher sends `chatpull` and receives the
+queued lines (they are removed from the outbox). The teacher drops lines whose `id` it already stored.
+
+Why this design: the push gives sub-second latency in the normal case; the pull through the existing
+student port keeps working when the teacher's firewall blocks 50507 (only the student port must be
+open, as before), with at most one scan interval (≈5 s) of delay. No new state is needed on
+the teacher beyond the listener, and teachers or students that ignore the new keys behave as before.
+
+The student's "Мұғалімге жазу" menu item is enabled only when a teacher with `rp` was heard within the
+last 2 minutes and its latest `sc` was true. Replying in a chat the teacher started is always possible.
+
+**History (teacher only).** `%APPDATA%\Shanyraq\chat\<cabinet>\pc-NN.jsonl`, one JSON object per line
+(`{"id", "at": unix_ms, "from": "t"|"s", "text"}`); the last 200 lines per PC are kept (the file is
+rewritten when it grows past 250). The student keeps no history on disk.
+
 ## 4. Configuration file
 
 Not part of the wire protocol. Shanyraq uses
@@ -194,7 +241,8 @@ is read once as a migration source (it is never modified). One file is shared by
   "teacher":  {"cab": "214", "pw": "secret"},
   "known":    {"192.168.1.27": {"pc": 7, "mac": "22:e1:5d:ab:37:ff"}},
   "blocklist": ["steam", "discord"],
-  "enforce":  true
+  "enforce":  true,
+  "chat_students": true
 }
 ```
 

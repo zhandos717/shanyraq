@@ -10,6 +10,9 @@ namespace Shanyraq.Agent;
 ///   --save-dir &lt;dir&gt;     where received files go (default Desktop\Мұғалімнен келген файлдар)
 ///   --no-autostart        do not touch HKCU\...\Run (normally writes "Shanyraq", removes the old "SynypZhelisi")
 ///   --quiet               no popups/explorer/power actions (testing)
+///   --tcp-port/--udp-port use other ports (testing; teachers only reach the defaults)
+///   --echo-chat           answer every teacher chat line with "echo: …" (testing)
+///   --screenshot-chat &lt;png&gt; render the chat window with sample lines to a PNG and exit
 ///   --screenshot &lt;png&gt;   render the setup window to a PNG and exit
 ///   student               accepted and ignored (earlier command line)
 /// </summary>
@@ -35,7 +38,24 @@ internal static class Program
             return 0;
         }
 
-        using var single = new Mutex(true, @"Local\Shanyraq.Agent", out var first);
+        if (Opt("--screenshot-chat") is { } chatPng)
+        {
+            using var f = ChatForm.Sample();
+            f.Show();
+            Application.DoEvents();
+            f.Place();
+            Application.DoEvents();
+            using var bmp = new Bitmap(f.Width, f.Height);
+            f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
+            bmp.Save(chatPng, System.Drawing.Imaging.ImageFormat.Png);
+            return 0;
+        }
+
+        // one agent per config file (the default config keeps the old mutex name)
+        var mutexName = Opt("--config") is { } cfgPath
+            ? @"Local\Shanyraq.Agent." + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Path.GetFullPath(cfgPath).ToLowerInvariant())))[..16]
+            : @"Local\Shanyraq.Agent";
+        using var single = new Mutex(true, mutexName, out var first);
         if (!first) return 0;
 
         var config = ShanyraqConfig.Load(Opt("--config"));
@@ -51,26 +71,39 @@ internal static class Program
 
         var ui = new WindowsFormsSynchronizationContext();
         SynchronizationContext.SetSynchronizationContext(ui);
-        using var host = new AgentHost(config, settings, Opt("--save-dir") ?? ShanyraqConfig.DefaultSaveDir, Flag("--quiet"), ui);
-        var server = new StudentServer(host);
+        using var host = new AgentHost(config, settings, Opt("--save-dir") ?? ShanyraqConfig.DefaultSaveDir, Flag("--quiet"), Flag("--echo-chat"), ui);
+        var tcpPort = int.TryParse(Opt("--tcp-port"), out var tp) ? tp : Wire.TcpPort;
+        var udpPort = int.TryParse(Opt("--udp-port"), out var up) ? up : Wire.UdpPort;
+        var server = new StudentServer(host, tcpPort, udpPort);
+        host.Server = server;
         try { server.Start(); }
         catch (Exception ex)
         {
-            MessageBox.Show($"Желі порты бос емес ({Wire.TcpPort}/{Wire.UdpPort}): {ex.Message}", "Shanyraq", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            if (Flag("--quiet")) return 2;
+            MessageBox.Show($"Желі порты бос емес ({tcpPort}/{udpPort}): {ex.Message}", "Shanyraq", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 2;
         }
         host.StartEnforcement();
 
-        using var tray = BuildTray(config, settings);
+        using var tray = BuildTray(config, settings, host, server);
         Application.Run();
         server.DisposeAsync().AsTask().Wait(2000);
         return 0;
     }
 
-    private static NotifyIcon BuildTray(ShanyraqConfig config, ShanyraqConfig.StudentSettings s)
+    private static NotifyIcon BuildTray(ShanyraqConfig config, ShanyraqConfig.StudentSettings s, AgentHost host, StudentServer server)
     {
         var menu = new ContextMenuStrip();
         menu.Items.Add(new ToolStripMenuItem($"Кабинет {s.Cab} · ПК-{s.Pc:00}") { Enabled = false });
+        menu.Items.Add(new ToolStripSeparator());
+        // starting a chat needs a teacher that was heard recently and allows it ("sc")
+        var write = new ToolStripMenuItem("Мұғалімге жазу", null, (_, _) => host.OpenChat().FocusInput());
+        menu.Items.Add(write);
+        menu.Opening += (_, _) =>
+        {
+            write.Enabled = server.TeacherKnown && server.ChatAllowed;
+            write.ToolTipText = write.Enabled ? null : server.TeacherKnown ? "Мұғалім оқушылардың жазуын өшірген" : "Мұғалім бағдарламасы табылмады";
+        };
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Баптаулар…", null, (_, _) =>
         {

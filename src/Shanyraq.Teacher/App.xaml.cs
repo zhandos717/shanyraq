@@ -9,7 +9,7 @@ namespace Shanyraq.Teacher;
 
 /// <summary>
 /// Options: --config &lt;file&gt;, --demo (fake classroom, no network, nothing saved),
-/// --screenshot &lt;png&gt; [--view main|wall|procs] (render a window to PNG and exit), --theme &lt;id&gt;.
+/// --screenshot &lt;png&gt; [--view main|wall|procs|chat|chat-old] (render a window to PNG and exit), --theme &lt;id&gt;.
 /// A "teacher" argument is accepted and ignored.
 /// </summary>
 public partial class App : Application
@@ -45,9 +45,11 @@ public partial class App : Application
             {
                 "wall" => new WallWindow(room, room.Students.Where(s => s.Online).ToList(), main) { Width = 1400, Height = 820 },
                 "procs" => new ProcessesWindow(room, room.Students[1], main),
+                "chat" => room.OpenChat(room.Students.First(s => s.Pc == 3), main),
+                "chat-old" => room.OpenChat(room.Students.First(s => s.Pc == 9), main),
                 _ => main,
             };
-            if (target != main) target.Show();
+            if (target != main) { target.Show(); target.Activate(); }
             var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(args.Contains("--demo") ? 2.5 : 8) };
             timer.Tick += (_, _) => { timer.Stop(); Save(target, png); Shutdown(); };
             timer.Start();

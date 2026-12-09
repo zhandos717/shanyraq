@@ -12,7 +12,8 @@ public sealed class StudentVm(string ip, int pc, string mac) : Observable
     public string Ip { get; } = ip;
     private int _pc = pc;
     private string _mac = mac, _app = "", _ver = "";
-    private bool _pol, _selected, _online;
+    private bool _pol, _selected, _online, _canChat;
+    private int _unread;
     private ImageSource? _thumb;
     public DateTime Seen = DateTime.MinValue;
 
@@ -28,6 +29,11 @@ public sealed class StudentVm(string ip, int pc, string mac) : Observable
     public bool Online { get => _online; private set { if (Set(ref _online, value)) Raise(nameof(StateText), nameof(IsOld)); } }
     public string StateText => Selected ? "Белгіленді" : Online ? "Қосулы" : "Өшірулі";
     public ImageSource? Thumb { get => _thumb; set => Set(ref _thumb, value); }
+    /// <summary>The agent advertised "chat" in its last here reply (otherwise chat falls back to one-way "msg").</summary>
+    public bool CanChat { get => _canChat; set => Set(ref _canChat, value); }
+    public int Unread { get => _unread; set { if (Set(ref _unread, value)) Raise(nameof(HasUnread), nameof(UnreadText)); } }
+    public bool HasUnread => Unread > 0;
+    public string UnreadText => Unread > 9 ? "9+" : Unread.ToString();
 
     public void Refresh()
     {
@@ -44,6 +50,10 @@ public sealed class Classroom : Observable
     private readonly HashSet<string> _wasOn = [];
     private CancellationTokenSource _cts = new();
     private bool _liveThumbs = true;
+    private ChatListener? _chat;
+    private readonly Dictionary<StudentVm, ChatWindow> _chatWindows = [];
+
+    public ChatHistory History { get; }
 
     public bool Demo { get; }
     public TeacherClient Client { get; private set; }
@@ -59,7 +69,8 @@ public sealed class Classroom : Observable
         _config = config;
         Demo = demo;
         var t = config.Teacher!;
-        Client = new TeacherClient(t.Cab, t.Pw);
+        Client = new TeacherClient(t.Cab, t.Pw) { StudentsMayWrite = config.StudentsMayWrite };
+        History = new ChatHistory(demo ? null : ChatHistory.DefaultDirectory);
         foreach (var (ip, d) in config.Known) Add(ip, d.Pc, d.Mac);
         if (demo) DemoData.Fill(this);
     }
@@ -84,19 +95,102 @@ public sealed class Classroom : Observable
     public void ChangeCabinet(string cab, string pw)
     {
         _config.Update(_ => _config.Teacher = new(cab, pw));
-        Client = new TeacherClient(cab, pw);
+        Client = new TeacherClient(cab, pw) { ChatPort = Client.ChatPort, StudentsMayWrite = _config.StudentsMayWrite };
         Raise(nameof(Cabinet));
     }
 
     public void Start()
     {
         if (Demo) return;
+        try
+        {
+            _chat = new ChatListener(() => (Client.Cabinet, Client.Password));
+            _chat.Received += m => Application.Current.Dispatcher.InvokeAsync(() => OnChat(m));
+            _chat.Start();
+            Client.ChatPort = _chat.Port;
+        }
+        catch { _chat = null; } // no listener: chat still works teacher → student and via pull
         var ct = _cts.Token;
         _ = Task.Run(() => ScanLoop(ct));
         _ = Task.Run(() => ThumbLoop(ct));
     }
 
-    public void Stop() => _cts.Cancel();
+    public void Stop()
+    {
+        _cts.Cancel();
+        _ = _chat?.DisposeAsync().AsTask();
+    }
+
+    public void SetStudentsMayWrite(bool on)
+    {
+        _config.Update(_ => _config.StudentsMayWrite = on);
+        Client.StudentsMayWrite = on;
+    }
+
+    // ---------------------------------------------------------------- chat
+    public IReadOnlyList<ChatMessage> ChatLog(StudentVm s) => History.Load(Cabinet, s.Pc);
+
+    /// <summary>Opens (or brings forward) the chat window for one student; clears its unread badge.</summary>
+    public ChatWindow OpenChat(StudentVm s, Window owner)
+    {
+        if (!_chatWindows.TryGetValue(s, out var w))
+        {
+            w = new ChatWindow(this, s, owner);
+            _chatWindows[s] = w;
+            w.Closed += (_, _) => _chatWindows.Remove(s);
+            w.Show();
+        }
+        if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+        w.Activate();
+        s.Unread = 0;
+        return w;
+    }
+
+    private void OnChat(IncomingChat m)
+    {
+        var s = Find(m.Ip) ?? Students.FirstOrDefault(x => x.Pc == m.Pc && m.Pc > 0);
+        if (s is null) { s = Add(m.Ip, m.Pc, ""); }
+        Deliver(s, new ChatMessage(m.Id, DateTimeOffset.Now, false, m.Text));
+    }
+
+    /// <summary>Stores a student line and shows it (window open) or counts it as unread.</summary>
+    internal void Deliver(StudentVm s, ChatMessage m)
+    {
+        if (!History.Append(Cabinet, s.Pc, m)) return; // already seen (pushed and pulled)
+        if (_chatWindows.TryGetValue(s, out var w))
+        {
+            w.Append(m);
+            if (!w.IsActive) { s.Unread++; w.Flash(); }
+        }
+        else s.Unread++;
+    }
+
+    /// <summary>Teacher → student. Students without chat get the one-way "msg" popup instead.</summary>
+    public async Task<bool> SendChatAsync(StudentVm s, string text)
+    {
+        var m = new ChatMessage(ChatMessage.NewId(), DateTimeOffset.Now, true, ChatWire.Clip(text));
+        bool ok;
+        if (Demo) ok = true;
+        else
+        {
+            try { ok = s.CanChat ? await Client.ChatAsync(s.Ip, m.Id, m.Text) : await Client.MessageAsync(s.Ip, m.Text); }
+            catch { ok = false; }
+        }
+        if (ok) History.Append(Cabinet, s.Pc, m);
+        return ok;
+    }
+
+    private void PullChat(StudentVm s)
+    {
+        if (Demo) return;
+        _ = Task.Run(async () =>
+        {
+            List<ChatMessage>? got = null;
+            try { got = await Client.ChatPullAsync(s.Ip); } catch { }
+            if (got is { Count: > 0 })
+                await Application.Current.Dispatcher.InvokeAsync(() => { foreach (var m in got) Deliver(s, m with { At = DateTimeOffset.Now }); });
+        });
+    }
 
     // ---------------------------------------------------------------- discovery
     private async Task ScanLoop(CancellationToken ct)
@@ -124,7 +218,8 @@ public sealed class Classroom : Observable
                 if (f.Mac.Length > 0) vm.Mac = f.Mac;
                 changed = true;
             }
-            (vm.Pol, vm.App, vm.Ver, vm.Seen) = (f.Policy, f.App, f.Version, DateTime.UtcNow);
+            (vm.Pol, vm.App, vm.Ver, vm.Seen, vm.CanChat) = (f.Policy, f.App, f.Version, DateTime.UtcNow, f.CanChat);
+            if (f.Outbox > 0 && f.CanChat) PullChat(vm);
         }
         foreach (var s in Students) s.Refresh();
         var nowOn = Students.Where(s => s.Online).Select(s => s.Ip).ToHashSet();

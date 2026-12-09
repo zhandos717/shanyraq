@@ -20,6 +20,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Shanyraq.Core\Shanyraq.Core.csproj" />
+    <!-- build order only: AgentProcessChatTests starts the agent executable -->
+    <ProjectReference Include="..\..\src\Shanyraq.Agent\Shanyraq.Agent.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 
 </Project>

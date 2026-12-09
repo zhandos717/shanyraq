@@ -23,6 +23,8 @@ public interface IStudentHost
     int Input(JsonArray events);
     void Power(string cmd);
     void Log(string text) { }
+    /// <summary>A chat line from the teacher (cmd "chat").</summary>
+    void ChatReceived(ChatMessage message) { }
 }
 
 /// <summary>UDP discovery responder (50506) and TCP command server (50505).</summary>
@@ -33,6 +35,15 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
     private TcpListener? _tcp;
     private Task? _udpTask, _tcpTask;
     private string _mac = "";
+    private readonly object _chatLock = new();
+    private readonly List<ChatMessage> _outbox = [];
+    private IPEndPoint? _teacher;
+    private DateTime _teacherSeen = DateTime.MinValue;
+    private bool _chatAllowed;
+    private int _flushing;
+
+    /// <summary>Most outgoing lines kept while the teacher cannot be reached.</summary>
+    public const int MaxOutbox = 50;
 
     public int TcpPort => ((IPEndPoint?)_tcp?.LocalEndpoint)?.Port ?? tcpPort;
     public int UdpPort => ((IPEndPoint?)_udp?.LocalEndPoint)?.Port ?? udpPort;
@@ -60,7 +71,78 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
         ["pol"] = host.PolicyActive,
         ["app"] = Truncate(host.ActiveWindowTitle().Trim(), 80),
         ["ver"] = Wire.Version,
-    });
+        ["caps"] = new JsonArray(ChatWire.Cap),
+    }.Also(o => { var n = OutboxCount; if (n > 0) o["out"] = n; }));
+
+    // ------------------------------------------------------------------ chat
+    /// <summary>A teacher with a chat endpoint was heard within the last 2 minutes.</summary>
+    public bool TeacherKnown { get { lock (_chatLock) return _teacher is not null && DateTime.UtcNow - _teacherSeen < TimeSpan.FromMinutes(2); } }
+
+    /// <summary>The teacher lets students start a chat (flag "sc" of its latest discover/chat request).</summary>
+    public bool ChatAllowed { get { lock (_chatLock) return _chatAllowed; } }
+
+    public int OutboxCount { get { lock (_chatLock) return _outbox.Count; } }
+
+    private void NoteTeacher(IPAddress address, JsonObject m)
+    {
+        var rp = Json.Int(m["rp"], 0);
+        lock (_chatLock)
+        {
+            if (rp is > 0 and < 65536) (_teacher, _teacherSeen) = (new IPEndPoint(address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address, rp), DateTime.UtcNow);
+            if (m["sc"] is not null) _chatAllowed = Json.Truthy(m["sc"]);
+        }
+        if (OutboxCount > 0) _ = FlushAsync();
+    }
+
+    /// <summary>
+    /// Queues a line for the teacher and tries to push it right away. Returns true if the teacher took it now;
+    /// otherwise it stays queued, is retried on the next discover and can be pulled by the teacher ("chatpull").
+    /// </summary>
+    public async Task<ChatMessage> SendChatAsync(string text)
+    {
+        var m = new ChatMessage(ChatMessage.NewId(), DateTimeOffset.Now, false, ChatWire.Clip(text));
+        lock (_chatLock)
+        {
+            _outbox.Add(m);
+            if (_outbox.Count > MaxOutbox) _outbox.RemoveRange(0, _outbox.Count - MaxOutbox);
+        }
+        await FlushAsync().ConfigureAwait(false);
+        return m;
+    }
+
+    /// <summary>True when <paramref name="id"/> has left the outbox (delivered or pulled).</summary>
+    public bool Delivered(string id) { lock (_chatLock) return _outbox.All(x => x.Id != id); }
+
+    private async Task FlushAsync()
+    {
+        if (Interlocked.Exchange(ref _flushing, 1) == 1) return;
+        try
+        {
+            while (true)
+            {
+                ChatMessage? next;
+                IPEndPoint? to;
+                lock (_chatLock) (next, to) = (_outbox.FirstOrDefault(), _teacher);
+                if (next is null || to is null) return;
+                bool ok;
+                try { ok = await ChatWire.PushAsync(to, host.Cabinet, host.Password, host.Pc, next.Id, next.Text).ConfigureAwait(false); }
+                catch (Exception ex) { host.Log("chat push: " + ex.Message); ok = false; }
+                if (!ok) return;
+                lock (_chatLock) _outbox.Remove(next);
+            }
+        }
+        finally { Volatile.Write(ref _flushing, 0); }
+    }
+
+    private JsonObject Pull()
+    {
+        lock (_chatLock)
+        {
+            var a = new JsonArray(_outbox.Select(m => (JsonNode)m.ToJson()).ToArray());
+            _outbox.Clear();
+            return new JsonObject { ["msgs"] = a };
+        }
+    }
 
     private static string Truncate(string s, int n) => s.Length > n ? s[..n] : s;
 
@@ -77,6 +159,7 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
                     && Json.Str(m["t"]) == "discover"
                     && Signer.Verify(m, host.Cabinet, host.Password))
                 {
+                    NoteTeacher(((IPEndPoint)r.RemoteEndPoint).Address, m);
                     await _udp.SendToAsync(HereReply(), r.RemoteEndPoint, ct).ConfigureAwait(false);
                 }
             }
@@ -142,6 +225,20 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
                     var text = Json.Str(h["text"]);
                     host.ShowMessage(text.Length > Wire.MaxMessageChars ? text[..Wire.MaxMessageChars] : text);
                     await ReplyJson(ns, new JsonObject { ["ok"] = 1 }, ct).ConfigureAwait(false);
+                    break;
+                case "chat":
+                    NoteTeacher(((IPEndPoint)client.Client.RemoteEndPoint!).Address, h);
+                    var line2 = ChatWire.Clip(Json.Str(h["text"]));
+                    if (line2.Length > 0)
+                    {
+                        var id = Json.Str(h["id"]);
+                        host.ChatReceived(new ChatMessage(id.Length > 0 ? id : ChatMessage.NewId(), DateTimeOffset.Now, true, line2));
+                    }
+                    await ReplyJson(ns, new JsonObject { ["ok"] = 1 }, ct).ConfigureAwait(false);
+                    break;
+                case "chatpull":
+                    NoteTeacher(((IPEndPoint)client.Client.RemoteEndPoint!).Address, h);
+                    await ReplyJson(ns, Pull(), ct).ConfigureAwait(false);
                     break;
                 case "input":
                     var events = h["events"] as JsonArray ?? [];

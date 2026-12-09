@@ -11,13 +11,20 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
     public string Cabinet { get; } = cabinet;
     public string Password { get; } = password;
 
+    /// <summary>Port of the teacher's <see cref="ChatListener"/> (0 = no chat): advertised as "rp" in discover/chat requests.</summary>
+    public int ChatPort { get; set; }
+
+    /// <summary>Advertised as "sc": students may start a chat.</summary>
+    public bool StudentsMayWrite { get; set; } = true;
+
     public static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(5);
 
     // ------------------------------------------------------------- discovery
-    public static byte[] DiscoverPacket(string cab, string pw, long? ts = null)
+    public static byte[] DiscoverPacket(string cab, string pw, long? ts = null, int chatPort = 0, bool studentsMayWrite = true)
     {
         var o = new JsonObject { ["t"] = "discover" };
         foreach (var kv in Signer.Signed(cab, pw, ts)) o[kv.Key] = kv.Value?.DeepClone();
+        if (chatPort > 0) { o["rp"] = chatPort; o["sc"] = studentsMayWrite; }
         return Json.Utf8(o);
     }
 
@@ -26,7 +33,7 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
     {
         using var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { EnableBroadcast = true };
         s.Bind(new IPEndPoint(IPAddress.Any, 0));
-        await s.SendToAsync(DiscoverPacket(Cabinet, Password), new IPEndPoint(target ?? IPAddress.Broadcast, udpPort), ct).ConfigureAwait(false);
+        await s.SendToAsync(DiscoverPacket(Cabinet, Password, null, ChatPort, StudentsMayWrite), new IPEndPoint(target ?? IPAddress.Broadcast, udpPort), ct).ConfigureAwait(false);
         var found = new List<StudentInfo>();
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(timeout ?? TimeSpan.FromSeconds(1.5));
@@ -50,7 +57,8 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
         try
         {
             if (JsonNode.Parse(data) is not JsonObject r || r["pc"] is null) return null;
-            return new StudentInfo(Json.Int(r["pc"], 0), sourceIp, Json.Str(r["mac"]), Json.Truthy(r["pol"]), Json.Str(r["app"]), Json.Str(r["ver"], "?"));
+            return new StudentInfo(Json.Int(r["pc"], 0), sourceIp, Json.Str(r["mac"]), Json.Truthy(r["pol"]), Json.Str(r["app"]), Json.Str(r["ver"], "?"),
+                Json.Items(r["caps"]).Select(n => Json.Str(n)).ToList(), Math.Max(0, Json.Int(r["out"], 0)));
         }
         catch { return null; }
     }
@@ -171,6 +179,22 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
 
     public async Task<bool> MessageAsync(string ip, string text, CancellationToken ct = default) =>
         await RequestAsync(ip, "msg", new JsonObject { ["text"] = text.Length > Wire.MaxMessageChars ? text[..Wire.MaxMessageChars] : text }, ct).ConfigureAwait(false) is not null;
+
+    /// <summary>Teacher → student chat line ("chat"); true when the student acknowledged it.</summary>
+    public async Task<bool> ChatAsync(string ip, string id, string text, CancellationToken ct = default) =>
+        await RequestAsync(ip, "chat", ChatExtra(new JsonObject { ["id"] = id, ["text"] = ChatWire.Clip(text) }), ct).ConfigureAwait(false) is not null;
+
+    /// <summary>Collects chat lines queued on the student ("chatpull"); null on failure.</summary>
+    public async Task<List<ChatMessage>?> ChatPullAsync(string ip, CancellationToken ct = default) =>
+        await RequestAsync(ip, "chatpull", ChatExtra(new JsonObject()), ct).ConfigureAwait(false) is JsonObject o
+            ? Json.Items(o["msgs"]).Select(ChatMessage.FromJson).OfType<ChatMessage>().Select(m => m with { FromTeacher = false }).ToList()
+            : null;
+
+    private JsonObject ChatExtra(JsonObject o)
+    {
+        if (ChatPort > 0) { o["rp"] = ChatPort; o["sc"] = StudentsMayWrite; }
+        return o;
+    }
 
     /// <summary>Sends input events; returns the number the student accepted, or null.</summary>
     public async Task<int?> InputAsync(string ip, JsonArray events, CancellationToken ct = default) =>

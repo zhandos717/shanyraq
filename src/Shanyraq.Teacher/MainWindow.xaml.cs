@@ -48,6 +48,12 @@ public partial class MainWindow : ChromeWindow
         s.Selected = !s.Selected;
     }
 
+    private void Chat_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (sender is FrameworkElement { DataContext: StudentVm s }) _room.OpenChat(s, this);
+    }
+
     private void SelectAll_Click(object sender, RoutedEventArgs e) { foreach (var s in _room.Students) s.Selected = true; }
     private void ClearSel_Click(object sender, RoutedEventArgs e) { foreach (var s in _room.Students) s.Selected = false; }
 
@@ -68,7 +74,13 @@ public partial class MainWindow : ChromeWindow
         var t = _room.Config.Teacher!;
         var before = ThemeManager.Current;
         var picker = new ThemePicker(before);
-        var r = Dialogs.Prompt(this, "Баптаулар", "Кабинет нөмірі мен паролі оқушы компьютерлеріндегімен бірдей болуы керек.", picker,
+        var allow = new System.Windows.Controls.CheckBox
+        {
+            Content = "Оқушыларға жазуға рұқсат", IsChecked = _room.Config.StudentsMayWrite, Margin = new Thickness(0, 8, 0, 6),
+            ToolTip = "Өшірулі болса, оқушы тек мұғалім жазғанда ғана жауап бере алады",
+        };
+        var extra = new System.Windows.Controls.StackPanel { Children = { picker, allow } };
+        var r = Dialogs.Prompt(this, "Баптаулар", "Кабинет нөмірі мен паролі оқушы компьютерлеріндегімен бірдей болуы керек.", extra,
             ("Кабинет нөмірі:", t.Cab), ("*Кабинет паролі:", t.Pw));
         if (r is null || r[0].Trim().Length == 0 || r[1].Trim().Length == 0)
         {
@@ -76,6 +88,7 @@ public partial class MainWindow : ChromeWindow
             return;
         }
         _room.Config.Update(_ => _room.Config.Theme = ThemeManager.Current);
+        _room.SetStudentsMayWrite(allow.IsChecked == true);
         _room.ChangeCabinet(r[0].Trim(), r[1].Trim());
         Say($"Сақталды: кабинет {r[0].Trim()}, тақырып «{ThemeManager.Find(ThemeManager.Current).Name}».");
     }

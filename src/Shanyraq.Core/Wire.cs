@@ -120,3 +120,8 @@ public static class Json
 
     public static byte[] Utf8(JsonNode node) => Encoding.UTF8.GetBytes(node.ToJsonString(Wire.Compact));
 }
+
+internal static class ObjectExtensions
+{
+    public static T Also<T>(this T value, Action<T> action) { action(value); return value; }
+}

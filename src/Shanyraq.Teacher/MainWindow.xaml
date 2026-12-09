@@ -104,6 +104,18 @@
                                         <TextBlock x:Name="AppLine" Text="{Binding App}" FontSize="12" Foreground="{DynamicResource Text2}"
                                                    TextTrimming="CharacterEllipsis" Margin="0,5,0,0" ToolTip="{Binding App}" />
                                         <DockPanel Margin="0,7,0,0">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Padding="6,3" Margin="6,-5,-7,-5"
+                                                    Click="Chat_Click" ToolTip="Хат алмасу">
+                                                <Grid>
+                                                    <TextBlock Text="&#xE8BD;" Style="{StaticResource Glyph}" FontSize="15" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                    <Border x:Name="Badge" Background="{DynamicResource AccentFill}" CornerRadius="7" MinWidth="15" Height="15"
+                                                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-7,-9,0"
+                                                            Visibility="{Binding HasUnread, Converter={StaticResource BoolToVisibility}}">
+                                                        <TextBlock Text="{Binding UnreadText}" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource OnAccent}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0,4,1" />
+                                                    </Border>
+                                                </Grid>
+                                            </Button>
                                             <TextBlock Text="{Binding Ip}" FontSize="11" Foreground="{DynamicResource Muted}" DockPanel.Dock="Left" />
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                                 <TextBlock Text="{Binding OldText}" FontSize="11" Foreground="{DynamicResource Warn}" Margin="10,0,0,0"

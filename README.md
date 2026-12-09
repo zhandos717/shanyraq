@@ -11,6 +11,7 @@ computer lab on one LAN or Wi-Fi network. The teacher sees every student PC with
 - list a PC's open applications, close them, and add them to a ban list
 - turn on "тұрақты бақылау": the students' agents close banned applications every 5 seconds
 - send a message that pops up on the students' screens
+- chat with each PC separately: students answer from a small window by the tray
 - lock, shut down, restart, and wake up PCs with Wake-on-LAN
 
 The UI is in Kazakh. Students' computers need no setup apart from the agent.
@@ -34,11 +35,30 @@ The UI is in Kazakh. Students' computers need no setup apart from the agent.
 
 Requirements: Windows 10/11 x64, all PCs in one subnet, clocks within one minute of each other
 (requests are signed with the cabinet password and a timestamp). Ports: UDP 50506 (discovery) and
-TCP 50505 (commands) must be allowed on the students' firewall.
+TCP 50505 (commands) must be allowed on the students' firewall; TCP 50507 on the teacher PC makes chat
+replies instant (optional, see Chat).
 
 Config is stored in `%USERPROFILE%\.shanyraq.json`. On first start an existing `.synyp_zhelisi.json`
 from the earlier version is read as a migration source; the network protocol is unchanged, so old and
 new versions work with each other.
+
+## Chat
+
+Each student card has a chat button (with an unread badge). It opens a chat window for that PC: history with
+times, a text box, Enter sends and Shift+Enter makes a new line. Several chat windows can be open at once; the
+toolbar's «Хабарлама» still sends a one-way popup to many PCs. History is kept per cabinet and PC in
+`%APPDATA%\Shanyraq\chat` (last 200 lines per PC).
+
+On the student PC the teacher's line opens a small window above the tray (it does not take the keyboard
+focus); the student answers there. The tray item «Мұғалімге жазу» starts a chat, if the teacher allows it:
+Баптаулар → «Оқушыларға жазуға рұқсат» (on by default). Agents from before this version still receive the
+lines as a popup, and the chat window says they cannot reply. Replies go to TCP 50507 on the teacher PC; if
+its firewall blocks that port they are collected through the student port within a few seconds instead
+(details in [docs/PROTOCOL.md](docs/PROTOCOL.md#3a-chat-two-way-per-pc)).
+
+| Teacher | Student |
+|---|---|
+| ![](docs/screenshots/chat-teacher.png) | ![](docs/screenshots/chat-student.png) |
 
 ## Themes
 
@@ -70,12 +90,15 @@ Useful switches:
 | app | switch | effect |
 |---|---|---|
 | Teacher | `--demo` | fake classroom, no network, nothing saved |
-| Teacher | `--screenshot file.png [--view main\|wall\|procs]` | render a window to PNG and exit (used for the screenshots above) |
+| Teacher | `--screenshot file.png [--view main\|wall\|procs\|chat]` | render a window to PNG and exit (used for the screenshots above) |
 | Teacher, Agent | `--config file.json` | use another config file |
 | Agent | `--no-autostart` | do not touch the `Run` registry key |
 | Agent | `--save-dir dir` | where received files are saved |
 | Agent | `--quiet` | no popups, no Explorer, power commands ignored (testing) |
 | Agent | `--screenshot file.png` | render the setup window and exit |
+| Agent | `--screenshot-chat file.png` | render the chat window with sample lines and exit |
+| Agent | `--tcp-port n`, `--udp-port n` | other ports (tests; a teacher only reaches the defaults) |
+| Agent | `--echo-chat` | answer every teacher chat line with `echo: …` (tests) |
 
 ## Architecture
 
@@ -84,7 +107,8 @@ Shanyraq.sln
 ├─ src/Shanyraq.Core          class library, no UI
 │    Wire.cs            constants, HMAC-SHA256 signing/verification, lenient JSON readers
 │    Framing.cs         newline-terminated JSON header + raw payload framing
-│    TeacherClient.cs   UDP discovery and every TCP command (file, screen, procs, kill, policy, msg, input, power)
+│    TeacherClient.cs   UDP discovery and every TCP command (file, screen, procs, kill, policy, msg, chat, input, power)
+│    Chat.cs            chat messages, teacher-side reply listener, per-PC JSON-lines history
 │    StudentServer.cs   UDP responder + async TCP server; side effects go through IStudentHost
 │    Config.cs          shared JSON config (keeps unknown keys, migrates the previous config file)
 │    Models.cs          shared records, UI presets, protected process names, local IP/MAC, Wake-on-LAN
