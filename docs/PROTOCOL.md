@@ -118,7 +118,7 @@ Student socket timeout is 30 s.
 | `msg`      | `text` (string) | — | blob: `{"ok": 1}` |
 | `input`    | `events` (list of event objects, see below) | — | blob: `{"ok": n}` (n = events processed) |
 | `chat`     | `id` (string), `text` (string), optional `rp`, `sc` | — | blob: `{"ok": 1}` |
-| `chatpull` | optional `rp`, `sc` | — | blob: `{"msgs": [{"id", "at", "from": "s", "text"}, ...]}` |
+| `chatpull` | `ack` (string list of ids already stored), optional `rp`, `sc` | — | blob: `{"msgs": [{"id", "at", "from": "s", "text"}, ...]}` |
 | `shutdown` | — | — | ack, then `shutdown /s /t 5` |
 | `restart`  | — | — | ack, then `shutdown /r /t 5` |
 | `lock`     | — | — | ack, then `LockWorkStation` |
@@ -209,12 +209,18 @@ and connects back with one header line, signed exactly like a teacher request (�
 {"cab": "214", "ts": 1700000000, "sig": "<hex>", "cmd": "chat", "pc": 7, "id": "<id>", "text": "..."}
 ```
 
-The teacher verifies cabinet/timestamp/signature and replies `OK
-` (or `NO
-`). A line the teacher did
-not take stays in the student's outbox (at most 50 lines); it is retried after the next `discover`,
-and the `here` reply carries `"out": n`, upon which the teacher sends `chatpull` and receives the
-queued lines (they are removed from the outbox). The teacher drops lines whose `id` it already stored.
+The teacher verifies cabinet/timestamp/signature, stores the line and only then replies `OK\n` (or `NO\n`).
+
+Delivery is **at-least-once**. Every line stays in the student's outbox until the teacher has acknowledged
+its id; the outbox holds at most 200 lines (oldest dropped) and is persisted next to the agent config
+(`<config>.chat-outbox.jsonl`), so it survives an agent restart.
+
+* push: the line is removed only after the teacher's `OK`; it is retried after the next `discover`;
+* pull: while the outbox is non-empty the `here` reply carries `"out": n`. The teacher sends `chatpull`
+  with `"ack": []`, stores what it receives, then sends `chatpull` again with `"ack": [ids]`. The student
+  drops the acknowledged ids and always returns the remaining lines (`chatpull` never removes anything
+  that was not acknowledged), so a lost reply or a lost ack only causes a repeat;
+* the teacher drops lines whose `id` it already stored, so repeats are never shown twice.
 
 Why this design: the push gives sub-second latency in the normal case; the pull through the existing
 student port keeps working when the teacher's firewall blocks 50507 (only the student port must be

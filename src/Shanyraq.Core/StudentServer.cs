@@ -25,6 +25,8 @@ public interface IStudentHost
     void Log(string text) { }
     /// <summary>A chat line from the teacher (cmd "chat").</summary>
     void ChatReceived(ChatMessage message) { }
+    /// <summary>File keeping unacknowledged student → teacher lines across restarts (null = memory only).</summary>
+    string? OutboxPath => null;
 }
 
 /// <summary>UDP discovery responder (50506) and TCP command server (50505).</summary>
@@ -43,7 +45,7 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
     private int _flushing;
 
     /// <summary>Most outgoing lines kept while the teacher cannot be reached.</summary>
-    public const int MaxOutbox = 50;
+    public const int MaxOutbox = 200;
 
     public int TcpPort => ((IPEndPoint?)_tcp?.LocalEndpoint)?.Port ?? tcpPort;
     public int UdpPort => ((IPEndPoint?)_udp?.LocalEndPoint)?.Port ?? udpPort;
@@ -51,6 +53,7 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
     public void Start()
     {
         _mac = Net.LocalMac();
+        LoadOutbox();
         _udp = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
         _udp.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
         _udp.Bind(new IPEndPoint(IPAddress.Any, udpPort));
@@ -105,6 +108,7 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
         {
             _outbox.Add(m);
             if (_outbox.Count > MaxOutbox) _outbox.RemoveRange(0, _outbox.Count - MaxOutbox);
+            SaveOutbox();
         }
         await FlushAsync().ConfigureAwait(false);
         return m;
@@ -128,20 +132,53 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
                 try { ok = await ChatWire.PushAsync(to, host.Cabinet, host.Password, host.Pc, next.Id, next.Text).ConfigureAwait(false); }
                 catch (Exception ex) { host.Log("chat push: " + ex.Message); ok = false; }
                 if (!ok) return;
-                lock (_chatLock) _outbox.Remove(next);
+                lock (_chatLock) { _outbox.Remove(next); SaveOutbox(); }
             }
         }
         finally { Volatile.Write(ref _flushing, 0); }
     }
 
-    private JsonObject Pull()
+    /// <summary>Drops the lines the teacher acknowledged ("ack" ids) and returns all others (at-least-once).</summary>
+    private JsonObject Pull(JsonObject h)
     {
+        var ack = Json.Items(h["ack"]).Select(n => Json.Str(n)).ToHashSet();
         lock (_chatLock)
         {
-            var a = new JsonArray(_outbox.Select(m => (JsonNode)m.ToJson()).ToArray());
-            _outbox.Clear();
-            return new JsonObject { ["msgs"] = a };
+            if (_outbox.RemoveAll(m => ack.Contains(m.Id)) > 0) SaveOutbox();
+            return new JsonObject { ["msgs"] = new JsonArray(_outbox.Select(m => (JsonNode)m.ToJson()).ToArray()) };
         }
+    }
+
+    // called under _chatLock (or before the server starts)
+    private void SaveOutbox()
+    {
+        if (host.OutboxPath is not { } path) return;
+        try
+        {
+            var tmp = path + ".tmp";
+            File.WriteAllLines(tmp, _outbox.Select(m => m.ToJson().ToJsonString()));
+            File.Move(tmp, path, overwrite: true);
+        }
+        catch (Exception ex) { host.Log("outbox save: " + ex.Message); }
+    }
+
+    private void LoadOutbox()
+    {
+        if (host.OutboxPath is not { } path || !File.Exists(path)) return;
+        try
+        {
+            var lines = File.ReadAllLines(path);
+            lock (_chatLock)
+            {
+                _outbox.Clear();
+                foreach (var l in lines)
+                {
+                    try { if (ChatMessage.FromJson(JsonNode.Parse(l)) is { } m) _outbox.Add(m with { FromTeacher = false }); } catch (System.Text.Json.JsonException) { }
+                }
+                if (_outbox.Count > MaxOutbox) _outbox.RemoveRange(0, _outbox.Count - MaxOutbox);
+            }
+        }
+        catch (Exception ex) { host.Log("outbox load: " + ex.Message); }
     }
 
     private static string Truncate(string s, int n) => s.Length > n ? s[..n] : s;
@@ -238,7 +275,7 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
                     break;
                 case "chatpull":
                     NoteTeacher(((IPEndPoint)client.Client.RemoteEndPoint!).Address, h);
-                    await ReplyJson(ns, Pull(), ct).ConfigureAwait(false);
+                    await ReplyJson(ns, Pull(h), ct).ConfigureAwait(false);
                     break;
                 case "input":
                     var events = h["events"] as JsonArray ?? [];

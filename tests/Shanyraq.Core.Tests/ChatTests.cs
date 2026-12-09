@@ -120,6 +120,48 @@ public class ChatLoopbackTests
         public int Input(JsonArray events) => 0;
         public void Power(string cmd) { }
         public void ChatReceived(ChatMessage message) { lock (Got) Got.Add(message); }
+        public string? OutboxPath { get; init; }
+    }
+
+    [Fact]
+    public async Task Lost_pull_reply_is_redelivered_and_queue_survives_restart()
+    {
+        var path = Path.Combine(Directory.CreateTempSubdirectory().FullName, "outbox.jsonl");
+        var host = new Host { OutboxPath = path };
+        ChatMessage a, b;
+        await using (var first = new StudentServer(host, 0, 0))
+        {
+            first.Start();
+            (a, b) = (await first.SendChatAsync("бірінші"), await first.SendChatAsync("екінші")); // no teacher known: queued
+        }
+        // agent restart: same outbox file
+        await using var server = new StudentServer(host, 0, 0);
+        server.Start();
+        Assert.Equal(2, server.OutboxCount);
+        var c = new TeacherClient("214", "secret", server.TcpPort, server.UdpPort);
+
+        // the teacher's connection dies before it reads the reply
+        using (var raw = new TcpClient())
+        {
+            await raw.ConnectAsync(IPAddress.Loopback, server.TcpPort);
+            await raw.GetStream().WriteAsync(c.Header("chatpull", new JsonObject { ["ack"] = new JsonArray() }));
+            raw.Client.Close();
+        }
+        await Task.Delay(200);
+        Assert.Equal(2, server.OutboxCount);
+
+        var history = new ChatHistory(null);
+        var pulled = (await c.ChatPullAsync("127.0.0.1"))!;
+        Assert.Equal([a.Id, b.Id], pulled.Select(m => m.Id));
+        Assert.Equal(2, pulled.Count(m => history.Append("214", 7, m)));
+        // ack lost too: the next pull returns the same lines, history shows them once
+        var again = (await c.ChatPullAsync("127.0.0.1"))!;
+        Assert.Equal(0, again.Count(m => history.Append("214", 7, m)));
+        Assert.Equal(2, history.Load("214", 7).Count);
+
+        Assert.Empty((await c.ChatPullAsync("127.0.0.1", [a.Id, b.Id]))!);
+        Assert.Equal(0, server.OutboxCount);
+        Assert.Empty(File.ReadAllLines(path));
     }
 
     [Fact]
@@ -167,7 +209,8 @@ public class ChatLoopbackTests
         Assert.Equal(1, again.Outbox);
         var pulled = Assert.Single((await c.ChatPullAsync("127.0.0.1"))!);
         Assert.Equal((queued.Id, "кезекте", false), (pulled.Id, pulled.Text, pulled.FromTeacher));
-        Assert.Empty((await c.ChatPullAsync("127.0.0.1"))!);
+        Assert.Single((await c.ChatPullAsync("127.0.0.1"))!); // kept until acknowledged
+        Assert.Empty((await c.ChatPullAsync("127.0.0.1", [queued.Id]))!);
         Assert.Equal(0, server.OutboxCount);
     }
 }

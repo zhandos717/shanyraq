@@ -185,10 +185,12 @@ public sealed class Classroom : Observable
         if (Demo) return;
         _ = Task.Run(async () =>
         {
+            // at-least-once: store, then acknowledge the ids; a lost reply or ack only means a re-pull (deduplicated by id)
             List<ChatMessage>? got = null;
             try { got = await Client.ChatPullAsync(s.Ip); } catch { }
-            if (got is { Count: > 0 })
-                await Application.Current.Dispatcher.InvokeAsync(() => { foreach (var m in got) Deliver(s, m with { At = DateTimeOffset.Now }); });
+            if (got is not { Count: > 0 }) return;
+            await Application.Current.Dispatcher.InvokeAsync(() => { foreach (var m in got) Deliver(s, m with { At = DateTimeOffset.Now }); });
+            try { await Client.ChatPullAsync(s.Ip, got.Select(m => m.Id)); } catch { }
         });
     }
 

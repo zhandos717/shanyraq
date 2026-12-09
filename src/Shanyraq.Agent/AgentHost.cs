@@ -24,6 +24,8 @@ internal sealed class AgentHost(ShanyraqConfig config, ShanyraqConfig.StudentSet
     public int Pc => settings.Pc;
     public bool PolicyActive => _policyOn && _ban.Count > 0;
     public string SaveDirectory => saveDir;
+    /// <summary>Unacknowledged chat lines, next to the config file.</summary>
+    public string? OutboxPath => config.Path.Length > 0 ? config.Path + ".chat-outbox.jsonl" : null;
 
     public string ActiveWindowTitle() => Native.ForegroundTitle();
 

@@ -184,9 +184,12 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
     public async Task<bool> ChatAsync(string ip, string id, string text, CancellationToken ct = default) =>
         await RequestAsync(ip, "chat", ChatExtra(new JsonObject { ["id"] = id, ["text"] = ChatWire.Clip(text) }), ct).ConfigureAwait(false) is not null;
 
-    /// <summary>Collects chat lines queued on the student ("chatpull"); null on failure.</summary>
-    public async Task<List<ChatMessage>?> ChatPullAsync(string ip, CancellationToken ct = default) =>
-        await RequestAsync(ip, "chatpull", ChatExtra(new JsonObject()), ct).ConfigureAwait(false) is JsonObject o
+    /// <summary>
+    /// Collects chat lines queued on the student ("chatpull"); null on failure. <paramref name="ack"/> lists ids
+    /// already stored by the teacher: the student drops those and returns the rest.
+    /// </summary>
+    public async Task<List<ChatMessage>?> ChatPullAsync(string ip, IEnumerable<string>? ack = null, CancellationToken ct = default) =>
+        await RequestAsync(ip, "chatpull", ChatExtra(new JsonObject { ["ack"] = new JsonArray((ack ?? []).Select(a => (JsonNode)a).ToArray()) }), ct).ConfigureAwait(false) is JsonObject o
             ? Json.Items(o["msgs"]).Select(ChatMessage.FromJson).OfType<ChatMessage>().Select(m => m with { FromTeacher = false }).ToList()
             : null;
 
