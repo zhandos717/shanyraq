@@ -116,6 +116,11 @@ details p{margin:0;padding:12px 16px 16px;border-top:1px solid var(--stroke);col
 footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--stroke);color:var(--text3);font-size:12px;
   display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 footer a{color:var(--text2)}
+.lang{display:flex;gap:2px;margin-left:8px;padding:2px;border:1px solid var(--stroke2);border-radius:6px;background:var(--layer)}
+.lang button{font:12px/16px inherit;font-family:inherit;color:var(--text2);background:none;border:0;border-radius:4px;padding:4px 8px;cursor:pointer}
+.lang button:hover{background:var(--subtle)}
+.lang button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+@media(max-width:640px){.appbar nav a:not(:last-child){display:none}}
 </style>
 </head>
 <body>
@@ -123,11 +128,14 @@ footer a{color:var(--text2)}
 <div class="appbar">
   <img src="assets/logo-32.png" alt=""><span>Shanyraq</span>
   <nav>
-    <a href="#features">Мүмкіндіктер</a>
-    <a href="#install">Орнату</a>
-    <a href="#faq">Сұрақтар</a>
+    <a href="#features" data-i18n="nav.features">Мүмкіндіктер</a>
+    <a href="#install" data-i18n="nav.install">Орнату</a>
+    <a href="#faq" data-i18n="nav.faq">Сұрақтар</a>
     <a href="https://github.com/zhandos717/shanyraq">GitHub</a>
   </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="kk">Қаз</button><button data-lang="ru">Рус</button><button data-lang="en">Eng</button>
+  </div>
 </div>
 
 <main class="page">
@@ -136,90 +144,169 @@ footer a{color:var(--text2)}
     <img class="icon" src="assets/logo-256.png" alt="Shanyraq">
     <div>
       <h1>Shanyraq</h1>
-      <div class="pub">Білім беру · <a href="https://github.com/zhandos717">zhandos717</a></div>
-      <p class="desc">Мектеп компьютер сыныбына арналған бағдарлама. Мұғалім бір желідегі барлық оқушы
+      <div class="pub"><span data-i18n="hero.cat">Білім беру</span> · <a href="https://github.com/zhandos717">zhandos717</a></div>
+      <p class="desc" data-i18n="hero.desc">Мектеп компьютер сыныбына арналған бағдарлама. Мұғалім бір желідегі барлық оқушы
         компьютерін көреді, файл жібереді, қашықтан басқарады және әр оқушымен жеке хат алмасады.</p>
       <div class="actions">
         <a class="btn accent big" href="https://github.com/zhandos717/shanyraq/releases/latest/download/Shanyraq.Teacher.exe">
           <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a.5.5 0 0 1 .5.5v7.79l2.65-2.64a.5.5 0 0 1 .7.7l-3.5 3.5a.5.5 0 0 1-.7 0l-3.5-3.5a.5.5 0 0 1 .7-.7L7.5 9.79V2a.5.5 0 0 1 .5-.5zM3 13.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5z"/></svg>
-          Мұғалімге жүктеу</a>
-        <a class="btn big" href="https://github.com/zhandos717/shanyraq/releases/latest/download/Shanyraq.Agent.exe">Оқушыға жүктеу</a>
-        <a class="btn" href="https://github.com/zhandos717/shanyraq/releases">Барлық нұсқалар</a>
+          <span data-i18n="dl.teacher">Мұғалімге жүктеу</span></a>
+        <a class="btn big" href="https://github.com/zhandos717/shanyraq/releases/latest/download/Shanyraq.Agent.exe" data-i18n="dl.student">Оқушыға жүктеу</a>
+        <a class="btn" href="https://github.com/zhandos717/shanyraq/releases" data-i18n="dl.all">Барлық нұсқалар</a>
       </div>
       <div class="chips">
-        <span class="chip">Тегін</span><span class="chip">Windows 10/11</span><span class="chip">Интернетсіз</span>
-        <span class="chip">Қазақ тілінде</span><span class="chip">Орнатусыз, бір файл</span>
+        <span class="chip" data-i18n="chip.free">Тегін</span><span class="chip">Windows 10/11</span>
+        <span class="chip" data-i18n="chip.offline">Интернетсіз</span><span class="chip" data-i18n="chip.lang">Қазақ тілінде</span>
+        <span class="chip" data-i18n="chip.portable">Орнатусыз, бір файл</span>
       </div>
     </div>
   </section>
 
-  <h2>Скриншоттар</h2>
+  <h2 data-i18n="h.shots">Скриншоттар</h2>
   <div class="shots">
-    <a href="screenshots/teacher-main.png"><img src="screenshots/teacher-main.png" alt="Негізгі терезе"></a>
-    <a href="screenshots/teacher-screens.png"><img src="screenshots/teacher-screens.png" alt="Барлық экран" loading="lazy"></a>
-    <a href="screenshots/chat-teacher.png"><img src="screenshots/chat-teacher.png" alt="Хат алмасу" loading="lazy"></a>
-    <a href="screenshots/teacher-processes.png"><img src="screenshots/teacher-processes.png" alt="Ашық бағдарламалар" loading="lazy"></a>
-    <a href="screenshots/chat-student.png"><img src="screenshots/chat-student.png" alt="Оқушы жағындағы хат" loading="lazy"></a>
+    <a href="screenshots/teacher-main.png"><img src="screenshots/teacher-main.png" alt=""></a>
+    <a href="screenshots/teacher-screens.png"><img src="screenshots/teacher-screens.png" alt="" loading="lazy"></a>
+    <a href="screenshots/chat-teacher.png"><img src="screenshots/chat-teacher.png" alt="" loading="lazy"></a>
+    <a href="screenshots/teacher-processes.png"><img src="screenshots/teacher-processes.png" alt="" loading="lazy"></a>
+    <a href="screenshots/chat-student.png"><img src="screenshots/chat-student.png" alt="" loading="lazy"></a>
   </div>
 
-  <h2 id="features">Мүмкіндіктер</h2>
+  <h2 id="features" data-i18n="nav.features">Мүмкіндіктер</h2>
   <div class="rows">
     <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 16.5h6M10 13.5v3"/></svg>
-      <div><div class="t">Тірі экрандар</div><div class="s">Әр компьютердің суреті карточкада жаңарып тұрады, барлық экран бір торда</div></div></div>
+      <div><div class="t" data-i18n="f1.t">Тірі экрандар</div><div class="s" data-i18n="f1.s">Әр компьютердің суреті карточкада жаңарып тұрады, барлық экран бір торда</div></div></div>
     <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M11.5 2.5H5.5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-10z"/><path d="M11.5 2.5v4h4"/></svg>
-      <div><div class="t">Файл жіберу</div><div class="s">Терезеге сүйреп тастаңыз — файл оқушылардың жұмыс үстеліне түседі</div></div></div>
+      <div><div class="t" data-i18n="f2.t">Файл жіберу</div><div class="s" data-i18n="f2.s">Терезеге сүйреп тастаңыз — файл оқушылардың жұмыс үстеліне түседі</div></div></div>
     <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4.5 3l11 5.5-4.7 1.6-1.6 4.7z"/></svg>
-      <div><div class="t">Қашықтан басқару</div><div class="s">Оқушы компьютерін тінтуір мен пернетақтамен басқару</div></div></div>
+      <div><div class="t" data-i18n="f3.t">Қашықтан басқару</div><div class="s" data-i18n="f3.s">Оқушы компьютерін тінтуір мен пернетақтамен басқару</div></div></div>
     <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M17 10a7 7 0 0 1-10.2 6.2L3 17l.9-3.6A7 7 0 1 1 17 10z"/></svg>
-      <div><div class="t">Хат алмасу</div><div class="s">Әр компьютермен жеке чат; хаттар желі үзілсе де жоғалмайды</div></div></div>
+      <div><div class="t" data-i18n="f4.t">Хат алмасу</div><div class="s" data-i18n="f4.s">Әр компьютермен жеке чат; хаттар желі үзілсе де жоғалмайды</div></div></div>
     <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="10" cy="10" r="7"/><path d="M5 5l10 10"/></svg>
-      <div><div class="t">Бағдарламаларды бақылау</div><div class="s">Ашық бағдарламаларды жабу, тыйым тізімі және тұрақты бақылау</div></div></div>
+      <div><div class="t" data-i18n="f5.t">Бағдарламаларды бақылау</div><div class="s" data-i18n="f5.s">Ашық бағдарламаларды жабу, тыйым тізімі және тұрақты бақылау</div></div></div>
     <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M10 2.5v7M5.4 5.2a6.5 6.5 0 1 0 9.2 0"/></svg>
-      <div><div class="t">Қуат</div><div class="s">Құлыптау, өшіру, қайта қосу және Wake-on-LAN арқылы қосу</div></div></div>
+      <div><div class="t" data-i18n="f6.t">Қуат</div><div class="s" data-i18n="f6.s">Құлыптау, өшіру, қайта қосу және Wake-on-LAN арқылы қосу</div></div></div>
   </div>
 
   <div class="cols">
     <div>
-      <h2 id="install">Орнату</h2>
+      <h2 id="install" data-i18n="nav.install">Орнату</h2>
       <ol class="card steps">
-        <li>Әр оқушы компьютерінде <code>Shanyraq.Agent.exe</code> іске қосып, кабинет, компьютер нөмірі және кабинет паролін енгізіңіз.</li>
-        <li>Мұғалім компьютерінде <code>Shanyraq.Teacher.exe</code> іске қосып, сол кабинет пен парольді енгізіңіз.</li>
-        <li>Оқушылар бірнеше секундта пайда болады. Агент Windows-пен бірге өзі іске қосылады.</li>
+        <li data-i18n="s1">Әр оқушы компьютерінде <code>Shanyraq.Agent.exe</code> іске қосып, кабинет, компьютер нөмірі және кабинет паролін енгізіңіз.</li>
+        <li data-i18n="s2">Мұғалім компьютерінде <code>Shanyraq.Teacher.exe</code> іске қосып, сол кабинет пен парольді енгізіңіз.</li>
+        <li data-i18n="s3">Оқушылар бірнеше секундта пайда болады. Агент Windows-пен бірге өзі іске қосылады.</li>
       </ol>
       <div class="infobar">
         <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zm0 9.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM8 4a.6.6 0 0 0-.6.6v4.3a.6.6 0 0 0 1.2 0V4.6A.6.6 0 0 0 8 4z"/></svg>
-        <div>Бірінші іске қосқанда Windows «Windows компьютеріңізді қорғады» деп көрсетуі мүмкін.
+        <div data-i18n="smart">Бірінші іске қосқанда Windows «Windows компьютеріңізді қорғады» деп көрсетуі мүмкін.
           <b>Толығырақ</b> → <b>Бәрібір іске қосу</b> басыңыз.</div>
       </div>
     </div>
     <div>
-      <h2>Қосымша ақпарат</h2>
+      <h2 data-i18n="h.info">Қосымша ақпарат</h2>
       <dl class="card info">
-        <div><dt>Жүйе</dt><dd>Windows 10, 11 (x64)</dd></div>
-        <div><dt>Өлшемі</dt><dd>~57 МБ / ~46 МБ</dd></div>
-        <div><dt>Тілі</dt><dd>Қазақша</dd></div>
-        <div><dt>Желі</dt><dd>Бір LAN / Wi-Fi</dd></div>
-        <div><dt>Порттар</dt><dd>UDP 50506, TCP 50505</dd></div>
-        <div><dt>Лицензия</dt><dd><a href="https://github.com/zhandos717/shanyraq/blob/main/LICENSE.md">Коммерциялық емес</a></dd></div>
+        <div><dt data-i18n="i.os">Жүйе</dt><dd>Windows 10, 11 (x64)</dd></div>
+        <div><dt data-i18n="i.size">Өлшемі</dt><dd data-i18n="i.sizev">~57 МБ / ~46 МБ</dd></div>
+        <div><dt data-i18n="i.lang">Тілі</dt><dd data-i18n="i.langv">Қазақша</dd></div>
+        <div><dt data-i18n="i.net">Желі</dt><dd data-i18n="i.netv">Бір LAN / Wi-Fi</dd></div>
+        <div><dt data-i18n="i.ports">Порттар</dt><dd>UDP 50506, TCP 50505</dd></div>
+        <div><dt data-i18n="i.lic">Лицензия</dt><dd><a href="https://github.com/zhandos717/shanyraq/blob/main/LICENSE.md" data-i18n="i.licv">Коммерциялық емес</a></dd></div>
       </dl>
     </div>
   </div>
 
-  <h2 id="faq">Сұрақтар</h2>
-  <details class="card"><summary>Шынымен тегін бе?<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
-    <p>Иә. Мектептерде, колледждерде, университеттерде және жеке мақсатта тегін. Коммерциялық қолдануға автордың рұқсаты керек.</p></details>
-  <details class="card"><summary>Интернет керек пе?<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
-    <p>Жоқ. Компьютерлер бір жергілікті желіде болса жеткілікті. Деректер сыныптан шықпайды.</p></details>
-  <details class="card"><summary>Оқушы бағдарламаны жауып тастай ала ма?<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
-    <p>Агенттің баптаулары мен шығу кабинет паролімен қорғалған. Командалар да осы парольмен қол қойылады.</p></details>
-  <details class="card"><summary>.NET орнату керек пе?<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
-    <p>Жоқ. Әр бағдарлама — қажеттінің бәрі ішінде бар бір exe файл.</p></details>
+  <h2 id="faq" data-i18n="nav.faq">Сұрақтар</h2>
+  <details class="card"><summary><span data-i18n="q1">Шынымен тегін бе?</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
+    <p data-i18n="a1">Иә. Мектептерде, колледждерде, университеттерде және жеке мақсатта тегін. Коммерциялық қолдануға автордың рұқсаты керек.</p></details>
+  <details class="card"><summary><span data-i18n="q2">Интернет керек пе?</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
+    <p data-i18n="a2">Жоқ. Компьютерлер бір жергілікті желіде болса жеткілікті. Деректер сыныптан шықпайды.</p></details>
+  <details class="card"><summary><span data-i18n="q3">Оқушы бағдарламаны жауып тастай ала ма?</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
+    <p data-i18n="a3">Агенттің баптаулары мен шығу кабинет паролімен қорғалған. Командалар да осы парольмен қол қойылады.</p></details>
+  <details class="card"><summary><span data-i18n="q4">.NET орнату керек пе?</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
+    <p data-i18n="a4">Жоқ. Әр бағдарлама — қажеттінің бәрі ішінде бар бір exe файл.</p></details>
 
   <footer>
     <span>© 2026 Shanyraq</span>
-    <span><a href="https://github.com/zhandos717/shanyraq">Бастапқы код</a> ·
-      <a href="https://github.com/zhandos717/shanyraq/issues">Қате туралы хабарлау</a></span>
+    <span><a href="https://github.com/zhandos717/shanyraq" data-i18n="ft.src">Бастапқы код</a> ·
+      <a href="https://github.com/zhandos717/shanyraq/issues" data-i18n="ft.bug">Қате туралы хабарлау</a></span>
   </footer>
 </main>
+
+<script>
+const T = {
+  ru: {
+    title: "Shanyraq — для Windows",
+    "nav.features": "Возможности", "nav.install": "Установка", "nav.faq": "Вопросы",
+    "hero.cat": "Образование",
+    "hero.desc": "Программа для школьного компьютерного класса. Учитель видит все компьютеры учеников в одной сети, отправляет файлы, управляет удалённо и переписывается с каждым учеником отдельно.",
+    "dl.teacher": "Скачать для учителя", "dl.student": "Скачать для ученика", "dl.all": "Все версии",
+    "chip.free": "Бесплатно", "chip.offline": "Без интернета", "chip.lang": "Интерфейс на казахском", "chip.portable": "Без установки, один файл",
+    "h.shots": "Скриншоты",
+    "f1.t": "Живые экраны", "f1.s": "Снимок каждого компьютера обновляется в карточке, все экраны в одной сетке",
+    "f2.t": "Отправка файлов", "f2.s": "Перетащите файл в окно — он появится на рабочем столе учеников",
+    "f3.t": "Удалённое управление", "f3.s": "Управление компьютером ученика мышью и клавиатурой",
+    "f4.t": "Переписка", "f4.s": "Отдельный чат с каждым компьютером; сообщения не теряются при обрыве сети",
+    "f5.t": "Контроль программ", "f5.s": "Закрытие открытых программ, список запретов и постоянный контроль",
+    "f6.t": "Питание", "f6.s": "Блокировка, выключение, перезагрузка и включение по сети (Wake-on-LAN)",
+    s1: "На каждом компьютере ученика запустите <code>Shanyraq.Agent.exe</code> и введите кабинет, номер компьютера и пароль кабинета.",
+    s2: "На компьютере учителя запустите <code>Shanyraq.Teacher.exe</code> и введите тот же кабинет и пароль.",
+    s3: "Ученики появятся через несколько секунд. Агент сам запускается вместе с Windows.",
+    smart: "При первом запуске Windows может показать «Windows защитила ваш компьютер». Нажмите <b>Подробнее</b> → <b>Выполнить в любом случае</b>.",
+    "h.info": "Дополнительно", "i.os": "Система", "i.size": "Размер", "i.sizev": "~57 МБ / ~46 МБ",
+    "i.lang": "Язык программы", "i.langv": "Казахский", "i.net": "Сеть", "i.netv": "Одна LAN / Wi-Fi",
+    "i.ports": "Порты", "i.lic": "Лицензия", "i.licv": "Некоммерческая",
+    q1: "Это правда бесплатно?", a1: "Да. Бесплатно для школ, колледжей, университетов и личного использования. Для коммерческого использования нужно разрешение автора.",
+    q2: "Нужен ли интернет?", a2: "Нет. Достаточно, чтобы компьютеры были в одной локальной сети. Данные не покидают класс.",
+    q3: "Может ли ученик закрыть программу?", a3: "Настройки агента и выход защищены паролем кабинета. Этим же паролем подписываются команды.",
+    q4: "Нужно ли устанавливать .NET?", a4: "Нет. Каждая программа — один exe-файл, в котором есть всё необходимое.",
+    "ft.src": "Исходный код", "ft.bug": "Сообщить об ошибке"
+  },
+  en: {
+    title: "Shanyraq — for Windows",
+    "nav.features": "Features", "nav.install": "Setup", "nav.faq": "FAQ",
+    "hero.cat": "Education",
+    "hero.desc": "A classroom app for school computer labs. The teacher sees every student PC on the local network, sends files, takes remote control and chats with each student privately.",
+    "dl.teacher": "Download for teacher", "dl.student": "Download for student", "dl.all": "All releases",
+    "chip.free": "Free", "chip.offline": "Works offline", "chip.lang": "Kazakh interface", "chip.portable": "No install, single file",
+    "h.shots": "Screenshots",
+    "f1.t": "Live screens", "f1.s": "Every PC's screen updates on its card; all screens in one grid",
+    "f2.t": "Send files", "f2.s": "Drop a file onto the window — it lands on the students' desktops",
+    "f3.t": "Remote control", "f3.s": "Control a student's PC with mouse and keyboard",
+    "f4.t": "Chat", "f4.s": "A private chat with each PC; messages survive network drops",
+    "f5.t": "App control", "f5.s": "Close running apps, keep a ban list and enforce it continuously",
+    "f6.t": "Power", "f6.s": "Lock, shut down, restart and wake PCs with Wake-on-LAN",
+    s1: "On each student PC run <code>Shanyraq.Agent.exe</code> and enter the room, PC number and room password.",
+    s2: "On the teacher PC run <code>Shanyraq.Teacher.exe</code> and enter the same room and password.",
+    s3: "Students appear within seconds. The agent starts with Windows automatically.",
+    smart: "On first launch Windows may show “Windows protected your PC”. Click <b>More info</b> → <b>Run anyway</b>.",
+    "h.info": "Additional info", "i.os": "System", "i.size": "Size", "i.sizev": "~57 MB / ~46 MB",
+    "i.lang": "App language", "i.langv": "Kazakh", "i.net": "Network", "i.netv": "One LAN / Wi-Fi",
+    "i.ports": "Ports", "i.lic": "License", "i.licv": "Noncommercial",
+    q1: "Is it really free?", a1: "Yes. Free for schools, colleges, universities and personal use. Commercial use needs the author's permission.",
+    q2: "Does it need internet?", a2: "No. The PCs only need to be on the same local network. Data never leaves the classroom.",
+    q3: "Can a student close the agent?", a3: "The agent's settings and exit are protected by the room password, which also signs every command.",
+    q4: "Do I need to install .NET?", a4: "No. Each app is a single exe that includes everything it needs.",
+    "ft.src": "Source code", "ft.bug": "Report a bug"
+  }
+};
+const nodes = [...document.querySelectorAll('[data-i18n]')];
+const kk = Object.fromEntries(nodes.map(n => [n.dataset.i18n, n.innerHTML]));
+kk.title = document.title;
+T.kk = kk;
+function setLang(l) {
+  if (!T[l]) l = 'kk';
+  const d = T[l];
+  nodes.forEach(n => { const v = d[n.dataset.i18n]; if (v != null) n.innerHTML = v; });
+  document.title = d.title;
+  document.documentElement.lang = l;
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+  try { localStorage.setItem('lang', l); } catch {}
+  const u = new URL(location); if (l === 'kk') u.searchParams.delete('lang'); else u.searchParams.set('lang', l);
+  history.replaceState(null, '', u);
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+let saved = null; try { saved = localStorage.getItem('lang'); } catch {}
+const nav = (navigator.language || '').slice(0, 2);
+setLang(new URLSearchParams(location.search).get('lang') || saved || (nav === 'ru' ? 'ru' : nav === 'en' ? 'en' : 'kk'));
+</script>
 </body>
 </html>
