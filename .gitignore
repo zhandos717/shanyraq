@@ -3,3 +3,9 @@ __pycache__/
 build/
 dist/
 .venv/
+bin/
+obj/
+csharp/publish/
+*.user
+.vs/
+TestResults/
