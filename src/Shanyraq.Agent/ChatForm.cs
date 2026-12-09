@@ -32,7 +32,7 @@ internal sealed class ChatForm : Form
         (_send, _delivered) = (send, delivered);
         Theme.Apply(this);
         Text = L.F("ChatWithTeacher", L.Pc(pc));
-        FormBorderStyle = FormBorderStyle.FixedToolWindow;
+        FormBorderStyle = FormBorderStyle.FixedSingle; // standard Windows 11 caption (46×32 close button)
         MaximizeBox = MinimizeBox = false;
         TopMost = true;
         ShowInTaskbar = true;

@@ -18,6 +18,9 @@ internal static class Theme
     public static readonly Color Bg = Light ? Color.FromArgb(0xF3, 0xF3, 0xF3) : Color.FromArgb(0x20, 0x20, 0x20);
     public static readonly Color Card = Light ? Color.FromArgb(0xFB, 0xFB, 0xFB) : Color.FromArgb(0x2B, 0x2B, 0x2B);
     public static readonly Color FieldBg = Light ? Color.White : Color.FromArgb(0x2D, 0x2D, 0x2D);
+    public static readonly Color FieldHover = Light ? Color.FromArgb(0xF6, 0xF6, 0xF6) : Color.FromArgb(0x32, 0x32, 0x32);
+    public static readonly Color Stroke = Light ? Color.FromArgb(0xE5, 0xE5, 0xE5) : Color.FromArgb(0x3A, 0x3A, 0x3A);
+    public static readonly Color BottomLine = Light ? Color.FromArgb(0x86, 0x86, 0x86) : Color.FromArgb(0x9A, 0x9A, 0x9A);
     public static readonly Color Text = Light ? Color.FromArgb(0x1B, 0x1B, 0x1B) : Color.White;
     public static readonly Color Muted = Light ? Color.FromArgb(0x5F, 0x5F, 0x5F) : Color.FromArgb(0xC5, 0xC5, 0xC5);
     private static readonly Color SystemAccent = Color.FromArgb(unchecked((int)0xFF000000) | SystemTheme.AccentRgb());
@@ -98,10 +101,10 @@ internal static class Theme
         p.Resize += (_, _) => p.Region = Round(new Rectangle(0, 0, p.Width + 1, p.Height + 1), 4);
         p.Paint += (_, e) =>
         {
-            using var stroke = new Pen(Light ? Color.FromArgb(0xE5, 0xE5, 0xE5) : Color.FromArgb(0x3A, 0x3A, 0x3A));
+            using var stroke = new Pen(Stroke);
             e.Graphics.DrawRectangle(stroke, 0, 0, p.Width - 1, p.Height - 1);
             var focused = box.Focused;
-            using var bottom = new Pen(focused ? Accent : Light ? Color.FromArgb(0x86, 0x86, 0x86) : Color.FromArgb(0x9A, 0x9A, 0x9A), focused ? 2 : 1);
+            using var bottom = new Pen(focused ? Accent : BottomLine, focused ? 2 : 1);
             e.Graphics.DrawLine(bottom, 1, p.Height - 1, p.Width - 2, p.Height - 1);
         };
         return p;
@@ -129,7 +132,7 @@ internal static class Theme
 internal sealed class SetupForm : Form
 {
     private readonly TextBox _cab = Theme.Field(), _pc = Theme.Field(), _pw = Theme.Field(true);
-    private readonly ComboBox _lang = new() { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = Theme.Light ? FlatStyle.System : FlatStyle.Flat, Font = Theme.Font(10.5f), Width = 400 };
+    private readonly Picker _lang = new();
     private readonly List<(Control C, string Key)> _texts = [];
     public ShanyraqConfig.StudentSettings? Result { get; private set; }
     /// <summary>The chosen UI language id.</summary>
@@ -156,6 +159,7 @@ internal sealed class SetupForm : Form
             var l = Text_(Theme.Label("", 10, color: Theme.Muted), label);
             l.Location = new Point(30, y);
             Control c = box is TextBox t ? Theme.Frame(t) : box;
+            c.Height = 34;
             c.Location = new Point(30, y + 24);
             c.Width = 400;
             Controls.AddRange([l, c]);
@@ -169,9 +173,7 @@ internal sealed class SetupForm : Form
         AcceptButton = ok;
         Controls.AddRange([hint, ok]);
 
-        foreach (var (_, name) in L.Languages) _lang.Items.Add(name);
-        _lang.BackColor = Theme.FieldBg;
-        _lang.ForeColor = Theme.Text;
+        _lang.Items.AddRange(L.Languages.Select(x => x.Name));
         _lang.SelectedIndex = Array.FindIndex(L.Languages, x => x.Id == L.Lang);
         _lang.SelectedIndexChanged += (_, _) => { L.Set(Lang); Relabel(); }; // the form switches at once
         Relabel();
@@ -203,6 +205,102 @@ internal sealed class SetupForm : Form
         }
         Result = new(cab, pc, pw);
         DialogResult = DialogResult.OK;
+    }
+}
+
+/// <summary>Windows 11 ComboBox look: same frame as <see cref="Theme.Frame"/>, chevron E70D, owner-drawn dropdown list.</summary>
+internal sealed class Picker : Control
+{
+    public List<string> Items { get; } = [];
+    private int _index = -1;
+    private bool _hover;
+    public event EventHandler? SelectedIndexChanged;
+
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
+    public int SelectedIndex
+    {
+        get => _index;
+        set { if (_index == value) return; _index = value; Invalidate(); SelectedIndexChanged?.Invoke(this, EventArgs.Empty); }
+    }
+
+    private static readonly string Icons = FontFamily.Families.Any(f => f.Name == "Segoe Fluent Icons") ? "Segoe Fluent Icons" : "Segoe MDL2 Assets";
+
+    public Picker()
+    {
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.Selectable, true);
+        Font = Theme.Font(11);
+        Height = 34;
+        Cursor = Cursors.Hand;
+        TabStop = true;
+        Resize += (_, _) => Region = Theme.Round(new Rectangle(0, 0, Width + 1, Height + 1), 4);
+        MouseEnter += (_, _) => { _hover = true; Invalidate(); };
+        MouseLeave += (_, _) => { _hover = false; Invalidate(); };
+        GotFocus += (_, _) => Invalidate();
+        LostFocus += (_, _) => Invalidate();
+        MouseDown += (_, _) => { Focus(); Open(); };
+        KeyDown += (_, e) =>
+        {
+            if (e.KeyCode is Keys.Space or Keys.F4 || (e.Alt && e.KeyCode == Keys.Down)) Open();
+            else if (e.KeyCode == Keys.Down && _index < Items.Count - 1) SelectedIndex++;
+            else if (e.KeyCode == Keys.Up && _index > 0) SelectedIndex--;
+        };
+    }
+
+    protected override bool IsInputKey(Keys k) => k is Keys.Up or Keys.Down || base.IsInputKey(k);
+
+    private void Open()
+    {
+        var menu = new ContextMenuStrip { ShowImageMargin = false, ShowCheckMargin = false, BackColor = Theme.Card, ForeColor = Theme.Text, Font = Font, Renderer = new ListRenderer(), Padding = new Padding(4) };
+        for (var i = 0; i < Items.Count; i++)
+        {
+            var n = i;
+            menu.Items.Add(new ToolStripMenuItem(Items[i], null, (_, _) => SelectedIndex = n)
+            {
+                AutoSize = false, Width = Width - 10, Height = 36, Padding = new Padding(8, 0, 8, 0), Checked = i == _index, ForeColor = Theme.Text,
+            });
+        }
+        menu.Closed += (_, _) => BeginInvoke(menu.Dispose);
+        menu.Show(this, new Point(0, Height + 2));
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics;
+        g.Clear(_hover ? Theme.FieldHover : Theme.FieldBg);
+        using (var stroke = new Pen(Theme.Stroke)) g.DrawRectangle(stroke, 0, 0, Width - 1, Height - 1);
+        using (var bottom = new Pen(Focused ? Theme.Accent : Theme.BottomLine, Focused ? 2 : 1)) g.DrawLine(bottom, 1, Height - 1, Width - 2, Height - 1);
+        if (_index >= 0)
+            TextRenderer.DrawText(g, Items[_index], Font, new Rectangle(11, 0, Width - 44, Height), Theme.Text, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
+        using var icon = new Font(Icons, 9);
+        TextRenderer.DrawText(g, "\uE70D", icon, new Rectangle(Width - 36, 0, 26, Height), Theme.Muted, TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
+    }
+
+    /// <summary>Dropdown list like Windows 11: rounded selection fill with an accent pill on the current item.</summary>
+    private sealed class ListRenderer : ToolStripRenderer
+    {
+        protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e) => e.Graphics.Clear(Theme.Card);
+        protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+        {
+            using var p = new Pen(Theme.Stroke);
+            e.Graphics.DrawRectangle(p, 0, 0, e.ToolStrip.Width - 1, e.ToolStrip.Height - 1);
+        }
+        protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+        {
+            var it = (ToolStripMenuItem)e.Item;
+            if (!it.Selected && !it.Checked) return;
+            var r = new Rectangle(2, 2, it.Width - 4, it.Height - 4);
+            using var b = new SolidBrush(Theme.FieldHover);
+            e.Graphics.FillRectangle(b, r);
+            if (it.Checked) { using var a = new SolidBrush(Theme.Accent); e.Graphics.FillRectangle(a, 3, it.Height / 2 - 8, 3, 16); }
+        }
+        protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+        {
+            e.TextColor = Theme.Text;
+            e.TextRectangle = new Rectangle(14, 0, e.Item.Width - 20, e.Item.Height);
+            e.TextFormat = TextFormatFlags.VerticalCenter | TextFormatFlags.Left;
+            base.OnRenderItemText(e);
+        }
+        protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e) { }
     }
 }
 
