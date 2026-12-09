@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shanyraq — мектеп компьютер сыныбына арналған бағдарлама</title>
+<meta name="description" content="Shanyraq — мұғалім бір желідегі барлық оқушы компьютерін көріп, файл жіберіп, басқарып, әр оқушымен хат алмаса алатын тегін бағдарлама.">
+<meta property="og:title" content="Shanyraq">
+<meta property="og:description" content="Мектеп компьютер сыныбына арналған тегін бағдарлама: экрандар, файлдар, қашықтан басқару, хат алмасу.">
+<meta property="og:image" content="screenshots/teacher-main.png">
+<link rel="icon" href="assets/logo-32.png">
+<style>
+  :root {
+    --bg: #f3f3f3; --layer: #ffffff; --stroke: #e5e5e5; --text: #1a1a1a; --text2: #5f5f5f;
+    --accent: #005fb8; --accent-hover: #0067c0; --on-accent: #fff; --radius: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #202020; --layer: #2b2b2b; --stroke: #3a3a3a; --text: #f3f3f3; --text2: #c5c5c5;
+            --accent: #60cdff; --accent-hover: #75d4ff; --on-accent: #000; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.55 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header { padding: 72px 0 40px; text-align: center; }
+  header img { width: 96px; height: 96px; }
+  h1 { font: 600 44px/1.15 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; margin: 16px 0 8px; }
+  .lead { font-size: 19px; color: var(--text2); max-width: 640px; margin: 0 auto 28px; }
+  .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 220px;
+         padding: 12px 20px; border-radius: var(--radius); text-decoration: none; border: 1px solid var(--stroke);
+         background: var(--layer); color: var(--text); text-align: left; }
+  .btn small { color: var(--text2); font-size: 12px; }
+  .btn.primary { background: var(--accent); border-color: transparent; color: var(--on-accent); }
+  .btn.primary small { color: inherit; opacity: .8; }
+  .btn:hover { filter: brightness(1.05); }
+  .btn b { font-weight: 600; }
+  .meta { margin-top: 14px; font-size: 13px; color: var(--text2); }
+  .shot { display: block; width: 100%; border-radius: var(--radius); border: 1px solid var(--stroke);
+          box-shadow: 0 8px 32px rgba(0,0,0,.14); background: var(--layer); }
+  section { padding: 48px 0; }
+  h2 { font: 600 28px/1.2 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .card { background: var(--layer); border: 1px solid var(--stroke); border-radius: var(--radius); padding: 18px 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+  .card p { margin: 0; color: var(--text2); font-size: 14px; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+  .pair figure { margin: 0; }
+  figcaption { color: var(--text2); font-size: 13px; margin-top: 8px; text-align: center; }
+  ol { padding-left: 22px; } ol li { margin: 8px 0; }
+  code { font-family: Consolas, monospace; font-size: 13px; background: var(--layer); border: 1px solid var(--stroke);
+         border-radius: 4px; padding: 1px 5px; }
+  .note { background: var(--layer); border: 1px solid var(--stroke); border-left: 3px solid var(--accent);
+          border-radius: var(--radius); padding: 14px 18px; color: var(--text2); }
+  footer { padding: 40px 0 56px; color: var(--text2); font-size: 13px; text-align: center; border-top: 1px solid var(--stroke); }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <img src="assets/logo-256.png" alt="">
+  <h1>Shanyraq</h1>
+  <p class="lead">Мектеп компьютер сыныбына арналған тегін бағдарлама. Мұғалім бір желідегі барлық оқушы
+    компьютерін көреді, файл жібереді, қашықтан басқарады және әр оқушымен жеке хат алмасады.</p>
+  <div class="buttons">
+    <a class="btn primary" href="https://github.com/zhandos717/shanyraq/releases/latest/download/Shanyraq.Teacher.exe">
+      <b>Мұғалімге жүктеу</b><small>Shanyraq.Teacher.exe · мұғалім компьютеріне</small></a>
+    <a class="btn" href="https://github.com/zhandos717/shanyraq/releases/latest/download/Shanyraq.Agent.exe">
+      <b>Оқушыға жүктеу</b><small>Shanyraq.Agent.exe · әр оқушы компьютеріне</small></a>
+  </div>
+  <p class="meta">Windows 10/11 x64 · .NET орнатудың қажеті жоқ ·
+    <a href="https://github.com/zhandos717/shanyraq/releases">барлық нұсқалар</a> ·
+    <a href="https://github.com/zhandos717/shanyraq">бастапқы код</a></p>
+</header>
+
+<div class="wrap"><img class="shot" src="screenshots/teacher-main.png" alt="Мұғалімнің негізгі терезесі"></div>
+
+<section class="wrap">
+  <h2>Мүмкіндіктері</h2>
+  <div class="grid">
+    <div class="card"><h3>Тірі экрандар</h3><p>Әр компьютердің суреті карточкада, барлық экран бір торда, бір экранды толық көру.</p></div>
+    <div class="card"><h3>Файл жіберу</h3><p>Батырмамен немесе терезеге сүйреп тастап. Файлдар оқушының жұмыс үстеліне түседі.</p></div>
+    <div class="card"><h3>Қашықтан басқару</h3><p>Оқушы компьютерін тінтуір мен пернетақта арқылы басқару.</p></div>
+    <div class="card"><h3>Хат алмасу</h3><p>Әр компьютермен жеке чат. Оқушы трей жанындағы шағын терезеден жауап береді.</p></div>
+    <div class="card"><h3>Бағдарламаларды бақылау</h3><p>Ашық бағдарламаларды көру, жабу, тыйым тізімі және тұрақты бақылау.</p></div>
+    <div class="card"><h3>Қуат</h3><p>Құлыптау, өшіру, қайта қосу және Wake-on-LAN арқылы қосу.</p></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Скриншоттар</h2>
+  <div class="pair">
+    <figure><img class="shot" src="screenshots/teacher-screens.png" alt=""><figcaption>Барлық экран</figcaption></figure>
+    <figure><img class="shot" src="screenshots/teacher-processes.png" alt=""><figcaption>Ашық бағдарламалар</figcaption></figure>
+    <figure><img class="shot" src="screenshots/chat-teacher.png" alt=""><figcaption>Мұғалім жағындағы хат</figcaption></figure>
+    <figure><img class="shot" src="screenshots/chat-student.png" alt=""><figcaption>Оқушы жағындағы хат</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>Орнату</h2>
+  <ol>
+    <li>Әр оқушы компьютерінде <code>Shanyraq.Agent.exe</code> іске қосып, кабинет нөмірін, компьютер нөмірін және кабинет паролін енгізіңіз. Агент трейде жұмыс істейді және Windows-пен бірге іске қосылады.</li>
+    <li>Мұғалім компьютерінде <code>Shanyraq.Teacher.exe</code> іске қосып, сол кабинет пен парольді енгізіңіз. Оқушылар бірнеше секундта пайда болады.</li>
+    <li>Барлық компьютер бір желіде болуы керек (LAN немесе Wi-Fi).</li>
+  </ol>
+  <p class="note">Бағдарламаның цифрлық қолтаңбасы жоқ, сондықтан бірінші іске қосқанда Windows
+    «Windows компьютеріңізді қорғады» деген терезе көрсетуі мүмкін. «Толығырақ» → «Бәрібір іске қосу» басыңыз.</p>
+</section>
+
+<footer class="wrap">
+  Shanyraq — коммерциялық емес мақсатта тегін (<a href="https://github.com/zhandos717/shanyraq/blob/main/LICENSE.md">PolyForm Noncommercial 1.0.0</a>).
+  Мектептерде, оқу орындарында және жеке қолдануға болады.
+</footer>
+</body>
+</html>
