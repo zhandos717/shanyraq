@@ -119,6 +119,20 @@ public sealed class ShanyraqConfig
         set => Root["chat_students"] = value;
     }
 
+    /// <summary>"Жапқанда трейге жасыру": the teacher window's X hides it to the tray (key "close_to_tray", default true).</summary>
+    public bool CloseToTray
+    {
+        get => Root["close_to_tray"] is null || Json.Truthy(Root["close_to_tray"]);
+        set => Root["close_to_tray"] = value;
+    }
+
+    /// <summary>The one-time "running in the tray" notice was shown (key "tray_hint_shown").</summary>
+    public bool TrayHintShown
+    {
+        get => Json.Truthy(Root["tray_hint_shown"]);
+        set => Root["tray_hint_shown"] = value;
+    }
+
     public bool Enforce
     {
         get => Json.Truthy(Root["enforce"]);

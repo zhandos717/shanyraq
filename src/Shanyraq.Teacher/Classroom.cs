@@ -99,8 +99,14 @@ public sealed class Classroom : Observable
         Raise(nameof(Cabinet));
     }
 
+    /// <summary>A student line arrived (after it was stored); the tray shows it while the window is hidden.</summary>
+    public event Action<StudentVm, ChatMessage>? ChatArrived;
+    private bool _started;
+
     public void Start()
     {
+        if (_started) return;
+        _started = true;
         if (Demo) return;
         try
         {
@@ -163,6 +169,7 @@ public sealed class Classroom : Observable
             if (!w.IsActive) { s.Unread++; w.Flash(); }
         }
         else s.Unread++;
+        ChatArrived?.Invoke(s, m);
     }
 
     /// <summary>Teacher → student. Students without chat get the one-way "msg" popup instead.</summary>

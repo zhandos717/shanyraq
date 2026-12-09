@@ -9,7 +9,8 @@ namespace Shanyraq.Teacher;
 
 /// <summary>
 /// Options: --config &lt;file&gt;, --demo (fake classroom, no network, nothing saved),
-/// --screenshot &lt;png&gt; [--view main|wall|procs|chat|chat-old] (render a window to PNG and exit), --theme &lt;id&gt;.
+/// --screenshot &lt;png&gt; [--view main|wall|procs|chat|chat-old] (render a window to PNG and exit), --theme &lt;id&gt;,
+/// --tray (start hidden in the tray, used by autostart), --selftest-tray &lt;log&gt; (hide, reopen, exit; for tests).
 /// A "teacher" argument is accepted and ignored.
 /// </summary>
 public partial class App : Application
@@ -20,7 +21,8 @@ public partial class App : Application
         var args = e.Args;
         string? Opt(string n) => Array.IndexOf(args, n) is var i and >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         var demo = args.Contains("--demo");
-        ShutdownMode = ShutdownMode.OnExplicitShutdown; // the first-run prompt must not end the app
+        ShutdownMode = ShutdownMode.OnExplicitShutdown; // the first-run prompt must not end the app; the tray keeps it alive
+        if (Opt("--screenshot") is null && AlreadyRunning(demo)) { Shutdown(); return; }
 
         var config = demo ? ShanyraqConfig.InMemory() : ShanyraqConfig.Load(Opt("--config"));
         if (demo) config.Teacher = new("214", "demo");
@@ -36,10 +38,47 @@ public partial class App : Application
         var room = new Classroom(config, demo);
         var main = new MainWindow(room);
         MainWindow = main;
-        ShutdownMode = ShutdownMode.OnMainWindowClose;
-        main.Show();
+        _room = room;
+        var shot = Opt("--screenshot");
+        if (shot is null)
+        {
+            _tray = new Tray(room, main, Quit);
+            main.Closing += (_, ce) =>
+            {
+                if (_exiting || !config.CloseToTray) return;
+                ce.Cancel = true;
+                main.Hide();
+                if (!config.TrayHintShown)
+                {
+                    config.Update(_ => config.TrayHintShown = true);
+                    _tray.Hint("Shanyraq трейде жұмыс істеп тұр");
+                }
+            };
+            main.Closed += (_, _) => Quit();
+            ListenForActivation(demo, main);
+        }
+        room.Start();
+        if (!args.Contains("--tray") || shot is not null) main.Show();
 
-        if (Opt("--screenshot") is { } png)
+        if (Opt("--selftest-tray") is { } log)
+        {
+            // Hidden check: close the window (must hide, process lives on), then leave through the real exit path.
+            var step = 0;
+            var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            t.Tick += (_, _) =>
+            {
+                switch (step++)
+                {
+                    case 0: main.Close(); File.AppendAllText(log, $"closed: visible={main.IsVisible} alive=True\n"); break;
+                    case 1: _tray!.ShowMain(); File.AppendAllText(log, $"reopened: visible={main.IsVisible}\n"); break;
+                    case 2: main.Close(); break;
+                    default: t.Stop(); File.AppendAllText(log, "exit\n"); Quit(); break;
+                }
+            };
+            t.Start();
+        }
+
+        if (shot is { } png)
         {
             Window target = Opt("--view") switch
             {
@@ -54,6 +93,51 @@ public partial class App : Application
             timer.Tick += (_, _) => { timer.Stop(); Save(target, png); Shutdown(); };
             timer.Start();
         }
+    }
+
+    private Classroom? _room;
+    private Tray? _tray;
+    private bool _exiting;
+    private Mutex? _single;
+    private EventWaitHandle? _activate;
+
+    /// <summary>Really quits: tray icon removed, network stopped, every window closed.</summary>
+    private void Quit()
+    {
+        if (_exiting) return;
+        _exiting = true;
+        _tray?.Dispose();
+        _room?.Stop();
+        Shutdown();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _tray?.Dispose(); // no ghost icon even if shutdown came from elsewhere
+        _activate?.Set(); // wakes the listener thread so it can end
+        base.OnExit(e);
+    }
+
+    private static string InstanceName(bool demo) => @"Local\Shanyraq.Teacher" + (demo ? ".Demo" : "");
+
+    /// <summary>Single instance: a second launch only signals the running one to show its window.</summary>
+    private bool AlreadyRunning(bool demo)
+    {
+        _single = new Mutex(true, InstanceName(demo) + ".Mutex", out var created);
+        if (created) return false;
+        try { using var ev = EventWaitHandle.OpenExisting(InstanceName(demo) + ".Show"); ev.Set(); } catch { }
+        return true;
+    }
+
+    private void ListenForActivation(bool demo, MainWindow main)
+    {
+        _activate = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName(demo) + ".Show");
+        var ev = _activate;
+        new Thread(() =>
+        {
+            while (ev.WaitOne() && !_exiting)
+                Dispatcher.BeginInvoke(() => { if (!_exiting) _tray?.ShowMain(); });
+        }) { IsBackground = true, Name = "activation" }.Start();
     }
 
     private static void Save(Window w, string path)

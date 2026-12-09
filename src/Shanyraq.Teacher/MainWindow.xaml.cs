@@ -21,8 +21,6 @@ public partial class MainWindow : ChromeWindow
         {
             if (e.Data.GetData(DataFormats.FileDrop) is string[] files) _ = SendFiles(files, _room.Targets());
         };
-        Loaded += (_, _) => room.Start();
-        Closed += (_, _) => room.Stop();
     }
 
     private void Say(string text) => StatusText.Text = text;
@@ -79,7 +77,18 @@ public partial class MainWindow : ChromeWindow
             Content = "Оқушыларға жазуға рұқсат", IsChecked = _room.Config.StudentsMayWrite, Margin = new Thickness(0, 8, 0, 6),
             ToolTip = "Өшірулі болса, оқушы тек мұғалім жазғанда ғана жауап бере алады",
         };
-        var extra = new System.Windows.Controls.StackPanel { Children = { picker, allow } };
+        var tray = new System.Windows.Controls.CheckBox
+        {
+            Content = "Жапқанда трейге жасыру", IsChecked = _room.Config.CloseToTray, Margin = new Thickness(0, 0, 0, 6),
+            ToolTip = "Терезені жапқанда бағдарлама сағат жанындағы белгіде жұмысын жалғастырады",
+        };
+        var autoWas = !_room.Demo && Tray.AutoStart;
+        var auto = new System.Windows.Controls.CheckBox
+        {
+            Content = "Windows-пен бірге іске қосу", IsChecked = autoWas, IsEnabled = !_room.Demo, Margin = new Thickness(0, 0, 0, 6),
+            ToolTip = "Компьютер қосылғанда бағдарлама трейде жасырын іске қосылады",
+        };
+        var extra = new System.Windows.Controls.StackPanel { Children = { picker, allow, tray, auto } };
         var r = Dialogs.Prompt(this, "Баптаулар", "Кабинет нөмірі мен паролі оқушы компьютерлеріндегімен бірдей болуы керек.", extra,
             ("Кабинет нөмірі:", t.Cab), ("*Кабинет паролі:", t.Pw));
         if (r is null || r[0].Trim().Length == 0 || r[1].Trim().Length == 0)
@@ -89,6 +98,9 @@ public partial class MainWindow : ChromeWindow
         }
         _room.Config.Update(_ => _room.Config.Theme = ThemeManager.Current);
         _room.SetStudentsMayWrite(allow.IsChecked == true);
+        _room.Config.Update(_ => _room.Config.CloseToTray = tray.IsChecked == true);
+        if (!_room.Demo && auto.IsChecked == true != autoWas)
+            try { Tray.AutoStart = auto.IsChecked == true; } catch (Exception ex) { Say("Автоқосу сақталмады: " + ex.Message); return; }
         _room.ChangeCabinet(r[0].Trim(), r[1].Trim());
         Say($"Сақталды: кабинет {r[0].Trim()}, тақырып «{ThemeManager.Find(ThemeManager.Current).Name}».");
     }
@@ -148,7 +160,9 @@ public partial class MainWindow : ChromeWindow
         if (Single("Экранды көру үшін бір компьютерді белгілеңіз.") is { } s) Open(new ScreenWindow(_room, s, false, this));
     }
 
-    private void Wall_Click(object sender, RoutedEventArgs e)
+    private void Wall_Click(object sender, RoutedEventArgs e) => ShowWall();
+
+    public void ShowWall()
     {
         var list = _room.Targets();
         if (list.Count == 0) { Say("Қосулы компьютер жоқ."); return; }
@@ -173,7 +187,9 @@ public partial class MainWindow : ChromeWindow
         Open(new ScreenWindow(_room, s, true, this));
     }
 
-    private async void Message_Click(object sender, RoutedEventArgs e)
+    private void Message_Click(object sender, RoutedEventArgs e) => ShowMessage();
+
+    public async void ShowMessage()
     {
         var targets = _room.Targets();
         if (targets.Count == 0) { Say("Қосулы компьютер жоқ."); return; }

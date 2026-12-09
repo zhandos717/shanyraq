@@ -3,6 +3,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net9.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>..\..\assets\shanyraq.ico</ApplicationIcon>
     <AssemblyTitle>Shanyraq — Мұғалім</AssemblyTitle>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -13,5 +14,9 @@
     <Resource Include="..\..\assets\shanyraq.ico" Link="Assets\shanyraq.ico" />
     <Resource Include="..\..\assets\logo-32.png" Link="Assets\logo-32.png" />
     <Resource Include="..\..\assets\logo-128.png" Link="Assets\logo-128.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
   </ItemGroup>
 </Project>
