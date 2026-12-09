@@ -124,6 +124,7 @@ internal sealed class SetupForm : Form
         Controls.AddRange([hint, ok]);
 
         if (current is not null) { _cab.Text = current.Cab; _pc.Text = current.Pc.ToString(); _pw.Text = current.Pw; }
+        Shown += (_, _) => { ActiveControl = ok; _cab.SelectionLength = 0; };
     }
 
     private void Submit()

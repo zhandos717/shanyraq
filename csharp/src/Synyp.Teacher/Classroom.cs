@@ -1,0 +1,222 @@
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Synyp.Core;
+
+namespace Synyp.Teacher;
+
+public sealed class StudentVm(string ip, int pc, string mac) : Observable
+{
+    public string Ip { get; } = ip;
+    private int _pc = pc;
+    private string _mac = mac, _app = "", _ver = "";
+    private bool _pol, _selected, _online;
+    private ImageSource? _thumb;
+    public DateTime Seen = DateTime.MinValue;
+
+    public int Pc { get => _pc; set { if (Set(ref _pc, value)) Raise(nameof(Name)); } }
+    public string Name => $"ПК-{Pc:00}";
+    public string Mac { get => _mac; set => Set(ref _mac, value); }
+    public string App { get => _app; set => Set(ref _app, value); }
+    public string Ver { get => _ver; set { if (Set(ref _ver, value)) Raise(nameof(IsOld), nameof(OldText)); } }
+    public bool Pol { get => _pol; set => Set(ref _pol, value); }
+    public bool IsOld => Online && Ver != Wire.Version;
+    public string OldText => $"⚠ ескі нұсқа ({Ver})";
+    public bool Selected { get => _selected; set { if (Set(ref _selected, value)) Raise(nameof(StateText)); } }
+    public bool Online { get => _online; private set { if (Set(ref _online, value)) Raise(nameof(StateText), nameof(IsOld)); } }
+    public string StateText => Selected ? "✔ БЕЛГІЛЕНДІ" : Online ? "● ҚОСУЛЫ" : "● ӨШІРУЛІ";
+    public ImageSource? Thumb { get => _thumb; set => Set(ref _thumb, value); }
+
+    public void Refresh()
+    {
+        Online = DateTime.UtcNow - Seen < TimeSpan.FromSeconds(15);
+        if (!Online) Thumb = null;
+    }
+}
+
+/// <summary>Teacher state: known students, discovery loop, thumbnails and per-student requests.</summary>
+public sealed class Classroom : Observable
+{
+    private readonly SynypConfig _config;
+    private readonly Dictionary<string, StudentVm> _byIp = [];
+    private readonly HashSet<string> _wasOn = [];
+    private CancellationTokenSource _cts = new();
+    private bool _liveThumbs = true;
+
+    public bool Demo { get; }
+    public TeacherClient Client { get; private set; }
+    public ObservableCollection<StudentVm> Students { get; } = [];
+    public SynypConfig Config => _config;
+    public string Cabinet => Client.Cabinet;
+    public int OnlineCount => Students.Count(s => s.Online);
+    public int SelectedCount => Students.Count(s => s.Selected);
+    public bool LiveThumbs { get => _liveThumbs; set => Set(ref _liveThumbs, value); }
+
+    public Classroom(SynypConfig config, bool demo)
+    {
+        _config = config;
+        Demo = demo;
+        var t = config.Teacher!;
+        Client = new TeacherClient(t.Cab, t.Pw);
+        foreach (var (ip, d) in config.Known) Add(ip, d.Pc, d.Mac);
+        if (demo) DemoData.Fill(this);
+    }
+
+    internal StudentVm Add(string ip, int pc, string mac)
+    {
+        var vm = new StudentVm(ip, pc, mac);
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(StudentVm.Selected)) Raise(nameof(SelectedCount)); };
+        _byIp[ip] = vm;
+        Place(vm);
+        return vm;
+    }
+
+    private void Place(StudentVm vm)
+    {
+        Students.Remove(vm);
+        var i = 0;
+        while (i < Students.Count && Students[i].Pc <= vm.Pc) i++;
+        Students.Insert(i, vm);
+    }
+
+    public void ChangeCabinet(string cab, string pw)
+    {
+        _config.Update(_ => _config.Teacher = new(cab, pw));
+        Client = new TeacherClient(cab, pw);
+        Raise(nameof(Cabinet));
+    }
+
+    public void Start()
+    {
+        if (Demo) return;
+        var ct = _cts.Token;
+        _ = Task.Run(() => ScanLoop(ct));
+        _ = Task.Run(() => ThumbLoop(ct));
+    }
+
+    public void Stop() => _cts.Cancel();
+
+    // ---------------------------------------------------------------- discovery
+    private async Task ScanLoop(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            List<StudentInfo> found;
+            try { found = await Client.ScanAsync(ct: ct); }
+            catch (OperationCanceledException) { break; }
+            catch { found = []; }
+            await Application.Current.Dispatcher.InvokeAsync(() => Apply(found));
+            try { await Task.Delay(TimeSpan.FromSeconds(3.5), ct); } catch { break; }
+        }
+    }
+
+    private void Apply(List<StudentInfo> found)
+    {
+        var changed = false;
+        foreach (var f in found)
+        {
+            if (!_byIp.TryGetValue(f.Ip, out var vm)) { vm = Add(f.Ip, f.Pc, f.Mac); changed = true; }
+            if (vm.Pc != f.Pc || (f.Mac.Length > 0 && vm.Mac != f.Mac))
+            {
+                if (vm.Pc != f.Pc) { vm.Pc = f.Pc; Place(vm); }
+                if (f.Mac.Length > 0) vm.Mac = f.Mac;
+                changed = true;
+            }
+            (vm.Pol, vm.App, vm.Ver, vm.Seen) = (f.Policy, f.App, f.Version, DateTime.UtcNow);
+        }
+        foreach (var s in Students) s.Refresh();
+        var nowOn = Students.Where(s => s.Online).Select(s => s.Ip).ToHashSet();
+        if (_config.Enforce)
+        {
+            var fresh = nowOn.Except(_wasOn).ToList();
+            if (fresh.Count > 0) PushPolicy(fresh, true);
+        }
+        _wasOn.Clear();
+        _wasOn.UnionWith(nowOn);
+        if (changed) _config.Update(_ => _config.Known = Students.ToDictionary(s => s.Ip, s => (s.Pc, s.Mac)));
+        Raise(nameof(OnlineCount));
+    }
+
+    // ---------------------------------------------------------------- thumbnails
+    private async Task ThumbLoop(CancellationToken ct)
+    {
+        using var gate = new SemaphoreSlim(6);
+        while (!ct.IsCancellationRequested)
+        {
+            var online = LiveThumbs ? Application.Current.Dispatcher.Invoke(() => Students.Where(s => s.Online).ToList()) : [];
+            await Task.WhenAll(online.Select(async s =>
+            {
+                await gate.WaitAsync(ct);
+                try
+                {
+                    var jpg = await Client.GetScreenAsync(s.Ip, small: true, ct: ct);
+                    if (jpg is not null) { var img = Imaging.Decode(jpg, 360); Application.Current.Dispatcher.Invoke(() => s.Thumb = img); }
+                }
+                catch { }
+                finally { gate.Release(); }
+            }));
+            try { await Task.Delay(TimeSpan.FromSeconds(2), ct); } catch { break; }
+        }
+    }
+
+    // ---------------------------------------------------------------- targets
+    public IEnumerable<StudentVm> Selected => Students.Where(s => s.Selected);
+
+    /// <summary>Selected students, or everyone if nothing is selected (Python targets()).</summary>
+    public List<StudentVm> Targets(bool onlineOnly = true)
+    {
+        var src = Selected.Any() ? Selected : Students;
+        return src.Where(s => !onlineOnly || s.Online).ToList();
+    }
+
+    public StudentVm? Find(string ip) => _byIp.GetValueOrDefault(ip);
+
+    // ---------------------------------------------------------------- operations (demo-aware)
+    public Task<byte[]?> GetScreenAsync(StudentVm s, int w, int q, CancellationToken ct = default) =>
+        Demo ? Task.FromResult<byte[]?>(DemoData.Screen(s, w)) : Client.GetScreenAsync(s.Ip, false, w, q, ct);
+
+    public Task<List<AppInfo>?> GetAppsAsync(StudentVm s) =>
+        Demo ? Task.FromResult<List<AppInfo>?>(DemoData.Apps()) : Client.GetAppsAsync(s.Ip);
+
+    /// <summary>Runs <paramref name="op"/> for each target in parallel; returns the number of successes.</summary>
+    public async Task<int> ForEachAsync(IEnumerable<StudentVm> targets, Func<StudentVm, Task<bool>> op)
+    {
+        if (Demo) return targets.Count();
+        var results = await Task.WhenAll(targets.Select(async s => { try { return await op(s); } catch { return false; } }));
+        return results.Count(r => r);
+    }
+
+    public void PushPolicy(IEnumerable<string> ips, bool on)
+    {
+        var names = _config.Blocklist;
+        if (Demo) return;
+        _ = Task.WhenAll(ips.Select(async ip => { try { await Client.PolicyAsync(ip, on, names); } catch { } }));
+    }
+
+    public async Task<int> SendFilesAsync(IReadOnlyList<string> files, IReadOnlyList<StudentVm> targets) =>
+        Demo ? files.Count * targets.Count : (await Task.WhenAll(targets.Select(async s =>
+        {
+            var ok = 0;
+            foreach (var f in files)
+                try { if (await Client.SendFileAsync(s.Ip, f)) ok++; } catch { }
+            return ok;
+        }))).Sum();
+}
+
+public static class Imaging
+{
+    /// <summary>Decodes a JPEG off the UI thread into a frozen bitmap (optionally downscaled while decoding).</summary>
+    public static BitmapSource Decode(byte[] jpeg, int decodeWidth = 0)
+    {
+        var bi = new BitmapImage();
+        bi.BeginInit();
+        bi.CacheOption = BitmapCacheOption.OnLoad;
+        bi.StreamSource = new MemoryStream(jpeg, writable: false);
+        if (decodeWidth > 0) bi.DecodePixelWidth = decodeWidth;
+        bi.EndInit();
+        bi.Freeze();
+        return bi;
+    }
+}
