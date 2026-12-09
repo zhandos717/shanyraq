@@ -5,13 +5,13 @@ using System.Text.Json.Nodes;
 
 namespace Shanyraq.Core;
 
-/// <summary>Protocol constants shared with the legacy Python version (see PROTOCOL.md).</summary>
+/// <summary>Protocol constants (see PROTOCOL.md).</summary>
 public static class Wire
 {
     public const int UdpPort = 50506;
     public const int TcpPort = 50505;
 
-    /// <summary>Wire version reported in discovery. The Python teacher blocks remote control unless it equals "0.9".</summary>
+    /// <summary>Wire version reported in discovery. The teacher blocks remote control unless it equals "0.9".</summary>
     public const string Version = "0.9";
 
     public const int MaxHeaderBytes = 65536;
@@ -25,7 +25,7 @@ public static class Wire
     public static long UnixNow() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
     public static double UnixNowExact() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0;
 
-    /// <summary>Serializer options matching what Python accepts; non-ASCII is escaped like ensure_ascii=True.</summary>
+    /// <summary>Serializer options accepting spaced separators; non-ASCII is escaped as \uXXXX.</summary>
     public static readonly JsonSerializerOptions Compact = new() { WriteIndented = false };
 }
 
@@ -42,7 +42,7 @@ public static class Signer
     }
 
     /// <summary>
-    /// Verifies a request object containing "cab", "ts" and "sig" exactly like Python's check():
+    /// Verifies a request object containing "cab", "ts" and "sig" exactly as described in PROTOCOL.md:
     /// same cabinet, |now - ts| &lt; 60 s, constant-time signature compare.
     /// </summary>
     public static bool Verify(JsonObject request, string cabinet, string password, double? now = null)
@@ -59,7 +59,7 @@ public static class Signer
         return CryptographicOperations.FixedTimeEquals(expected, actual);
     }
 
-    /// <summary>Builds a signed object {cab, ts, sig, ...} (property order like Python).</summary>
+    /// <summary>Builds a signed object {cab, ts, sig, ...} (property order preserved).</summary>
     public static JsonObject Signed(string cabinet, string password, long? ts = null)
     {
         var t = ts ?? Wire.UnixNow();
@@ -67,7 +67,7 @@ public static class Signer
     }
 }
 
-/// <summary>Lenient JSON field readers mimicking Python's int()/bool() coercions.</summary>
+/// <summary>Lenient JSON field readers mimicking int()/bool() style coercions.</summary>
 public static class Json
 {
     public static bool Truthy(JsonNode? n) => n switch

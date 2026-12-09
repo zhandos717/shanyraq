@@ -191,7 +191,7 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
         }
     }
 
-    /// <summary>Basename only (Python os.path.basename), with characters invalid on Windows replaced.</summary>
+    /// <summary>Basename only, with characters invalid on Windows replaced.</summary>
     public static string AppNames_SafeName(string name)
     {
         var s = name.Replace('\\', '/');
@@ -200,7 +200,7 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
         return s is "." or ".." ? "" : s;
     }
 
-    /// <summary>"a.txt" → "a (1).txt" → "a (2).txt" … (Python unique()).</summary>
+    /// <summary>"a.txt" → "a (1).txt" → "a (2).txt" ….</summary>
     public static string UniquePath(string path)
     {
         var dir = Path.GetDirectoryName(path)!;

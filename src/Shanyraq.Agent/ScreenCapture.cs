@@ -50,7 +50,7 @@ internal sealed class ScreenCapture : IDisposable
         var key = (small, width, quality);
         if (!changed && _lastJpeg is not null && key == _lastKey) return _lastJpeg;
 
-        // target size and quality — same rules as Python screenshot_bytes()
+        // target size and quality
         int tw = sw, th = sh, q;
         if (small)
         {

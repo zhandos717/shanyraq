@@ -122,7 +122,7 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
         }
     }
 
-    /// <summary>Blob-style request: returns payload or null (also null for an empty payload, like Python).</summary>
+    /// <summary>Blob-style request: returns payload or null (also null for an empty payload).</summary>
     public async Task<byte[]?> GetBlobAsync(string ip, string cmd, JsonObject? extra = null, CancellationToken ct = default)
     {
         var (c, ns) = await ConnectAsync(ip, ct).ConfigureAwait(false);

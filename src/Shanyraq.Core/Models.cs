@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 
 namespace Shanyraq.Core;
 
-/// <summary>A student's "here" reply. <see cref="Ip"/> is the datagram source address (as Python uses).</summary>
+/// <summary>A student's "here" reply. <see cref="Ip"/> is the datagram source address.</summary>
 public sealed record StudentInfo(int Pc, string Ip, string Mac, bool Policy, string App, string Version);
 
 public sealed record AppInfo(int Pid, string Name, string Title)
@@ -43,7 +43,7 @@ public static class Presets
     ];
 }
 
-/// <summary>Process-name rules shared by kill/policy (Python: PROTECTED and norm()).</summary>
+/// <summary>Process-name rules shared by kill/policy.</summary>
 public static class AppNames
 {
     public static readonly HashSet<string> Protected = new(StringComparer.OrdinalIgnoreCase)
@@ -69,7 +69,7 @@ public static class AppNames
 
 public static class Net
 {
-    /// <summary>Primary IPv4: the local address the OS would use to reach 10.255.255.255 (Python local_ip()).</summary>
+    /// <summary>Primary IPv4: the local address the OS would use to reach 10.255.255.255.</summary>
     public static string LocalIp()
     {
         try
@@ -81,7 +81,7 @@ public static class Net
         catch { return "127.0.0.1"; }
     }
 
-    /// <summary>MAC of the NIC owning <see cref="LocalIp"/>, formatted like Python ("aa:bb:cc:dd:ee:ff").</summary>
+    /// <summary>MAC of the NIC owning <see cref="LocalIp"/>, formatted as ("aa:bb:cc:dd:ee:ff").</summary>
     public static string LocalMac()
     {
         try
@@ -100,7 +100,7 @@ public static class Net
         catch { return ""; }
     }
 
-    /// <summary>Wake-on-LAN magic packet to 255.255.255.255 and the /24 broadcast, ports 9 and 7 (as Python wake()).</summary>
+    /// <summary>Wake-on-LAN magic packet to 255.255.255.255 and the /24 broadcast, ports 9 and 7.</summary>
     public static void Wake(string mac)
     {
         var raw = Convert.FromHexString(mac.Replace(":", "").Replace("-", ""));

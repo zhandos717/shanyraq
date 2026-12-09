@@ -1,22 +1,17 @@
 # Shanyraq (formerly «Сынып желісі») — wire protocol (v0.9)
 
-This document describes the network protocol exactly as implemented by the legacy
-Python version (`synyp_zhelisi.py`, v0.9.1, wire version string `"0.9"`).
-The C# rewrite (`Shanyraq.Core`) implements the same bytes in both directions, so
-
-* the new C# teacher can drive old Python students, and
-* an old Python teacher can drive new C# students.
+This document describes the network protocol implemented by `Shanyraq.Core`
+(wire version string `"0.9"`).
 
 Two roles exist:
 
-| Role    | Python                  | C#                  | Listens on                  |
-|---------|-------------------------|---------------------|-----------------------------|
-| student | `synyp_zhelisi student` | `Shanyraq.Agent.exe`   | UDP 50506 and TCP 50505     |
-| teacher | `synyp_zhelisi teacher` | `Shanyraq.Teacher.exe` | nothing (client only)       |
+| Role    | Executable             | Listens on                  |
+|---------|------------------------|-----------------------------|
+| student | `Shanyraq.Agent.exe`   | UDP 50506 and TCP 50505     |
+| teacher | `Shanyraq.Teacher.exe` | nothing (client only)       |
 
-All JSON is UTF-8. The Python teacher emits JSON with `ensure_ascii=True` (non-ASCII as `\uXXXX`)
-and `", "` / `": "` separators; receivers must not depend on whitespace or on escaping.
-The C# side also escapes non-ASCII in headers it sends.
+All JSON is UTF-8. Senders emit JSON with non-ASCII escaped as `\uXXXX`; spaces after the
+`,` and `:` separators are accepted. Receivers must not depend on whitespace or on escaping.
 
 ## 1. Authentication (shared by UDP and TCP)
 
@@ -27,7 +22,7 @@ ts  = int(unix_time_seconds)
 sig = hex( HMAC-SHA256( key = utf8(password), msg = utf8(cab + "|" + str(ts)) ) )   # lowercase hex, 64 chars
 ```
 
-`str(ts)` is the decimal text of the JSON number exactly as it appears (the Python teacher always sends an integer).
+`str(ts)` is the decimal text of the JSON number exactly as it appears (the teacher always sends an integer).
 
 The student accepts a request when **all** hold:
 
@@ -35,7 +30,7 @@ The student accepts a request when **all** hold:
 2. `abs(now - ts) < 60` seconds (clocks of teacher and students must be within one minute),
 3. `sig` equals the expected signature (constant-time compare).
 
-Test vectors (computed with the Python `sign()`):
+Test vectors:
 
 | pw          | cab         | ts         | sig |
 |-------------|-------------|------------|-----|
@@ -62,14 +57,14 @@ signature, and replies **unicast to the sender's address/port** with:
 |-------|--------|---------|
 | `t`   | string | always `"here"` |
 | `pc`  | int    | PC number from student config |
-| `ip`  | string | student's primary IPv4 (the local address used to route to 10.255.255.255). Informational: the Python teacher keys students by the datagram's *source* address, not by this field |
-| `mac` | string | MAC of the machine, lowercase hex, colon-separated (Python: `uuid.getnode()`); used for Wake-on-LAN |
+| `ip`  | string | student's primary IPv4 (the local address used to route to 10.255.255.255). Informational: the teacher keys students by the datagram's *source* address, not by this field |
+| `mac` | string | MAC of the machine, lowercase hex, colon-separated; used for Wake-on-LAN |
 | `pol` | bool   | `true` when the banned-app policy is on **and** the ban list is non-empty |
 | `app` | string | title of the foreground window, stripped, max 80 chars (`""` if unknown) |
-| `ver` | string | wire version. Python teacher compares it with its own `"0.9"`: a mismatch shows "⚠ ескі нұсқа" and blocks remote control. The C# agent therefore reports `"0.9"` |
+| `ver` | string | wire version. The teacher compares it with `"0.9"`: a mismatch shows "⚠ ескі нұсқа" and blocks remote control. Students report wire version `"0.9"` |
 
 Invalid/unauthenticated datagrams are silently ignored. The teacher listens for replies for 1.5 s
-(Python) and repeats the scan every 5 s; a student is "online" if it answered within the last 15 s.
+and repeats the scan every 5 s; a student is "online" if it answered within the last 15 s.
 
 ### Wake-on-LAN
 
@@ -101,7 +96,7 @@ Student socket timeout is 30 s.
 
 ### Reply styles
 
-* **ack** — the ASCII bytes `OK\n`. The Python teacher reads up to 8 bytes and checks `startswith(b"OK")`.
+* **ack** — the ASCII bytes `OK\n`. The teacher reads up to 8 bytes and checks `startswith(b"OK")`.
 * **blob** — `OK <size>\n` followed by exactly `<size>` bytes. The teacher reads the line, requires
   exactly two whitespace-separated tokens with the first being `OK`, then reads `size` bytes.
   A size of `0` is treated as failure by the teacher.
@@ -188,8 +183,8 @@ The student shows the red banner "🖱 Мұғалім компьютерді б�
 
 ## 4. Configuration file
 
-Not part of the wire protocol, but the same keys are used by both versions. Shanyraq uses
-`%USERPROFILE%\.shanyraq.json`; if it does not exist, the legacy `%USERPROFILE%\.synyp_zhelisi.json`
+Not part of the wire protocol. Shanyraq uses
+`%USERPROFILE%\.shanyraq.json`; if it does not exist, the previous config file `%USERPROFILE%\.synyp_zhelisi.json`
 is read once as a migration source (it is never modified). One file is shared by both roles on a machine:
 
 ```json
@@ -203,11 +198,10 @@ is read once as a migration source (it is never modified). One file is shared by
 }
 ```
 
-The legacy Python teacher also stored license keys/stamps (`license`, `st_t0`, `st_t1`); the C# version
-ignores them but preserves unknown keys when it rewrites the file.
+Earlier versions also stored license keys/stamps (`license`, `st_t0`, `st_t1`); these are
+ignored, and unknown keys are preserved when the file is rewritten.
 
 ## 5. Autostart
 
-`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. The legacy Python agent wrote the value
-`SynypZhelisi` = `"<exe>" student`. The Shanyraq agent writes `Shanyraq` = `"<path>\Shanyraq.Agent.exe"` and deletes a
-leftover `SynypZhelisi` value (it accepts and ignores a legacy `student` argument).
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. The agent writes `Shanyraq` = `"<path>\Shanyraq.Agent.exe"` and deletes a
+leftover `SynypZhelisi` value written by earlier versions (it accepts and ignores a `student` argument).

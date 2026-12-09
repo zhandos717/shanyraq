@@ -5,7 +5,7 @@ using static Shanyraq.Agent.Native;
 
 namespace Shanyraq.Agent;
 
-/// <summary>Executes teacher "input" events with SendInput (same semantics as Python do_input()).</summary>
+/// <summary>Executes teacher "input" events with SendInput (mouse, wheel, virtual-key and Unicode character events).</summary>
 internal static class InputInjector
 {
     private static readonly HashSet<int> Extended = [0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2D, 0x2E, 0x5B, 0x5C, 0x6F, 0x90];

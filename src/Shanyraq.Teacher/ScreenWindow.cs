@@ -88,7 +88,7 @@ public sealed class ScreenWindow : ChromeWindow
                 _img.Source = null;
                 _placeholder.Text = "Экран алынбады (компьютер өшірулі?)";
             }
-            // view: ~1 frame/s (as Python); control: immediately after input, otherwise every 0.4 s
+            // view: ~1 frame/s; control: immediately after input, otherwise every 0.4 s
             try { await _wantFrame.WaitAsync(_control ? 400 : 1000, ct); } catch { break; }
         }
     }

@@ -8,10 +8,10 @@ namespace Shanyraq.Agent;
 /// Student agent. Options:
 ///   --config &lt;file&gt;      config path (default %USERPROFILE%\.shanyraq.json)
 ///   --save-dir &lt;dir&gt;     where received files go (default Desktop\Мұғалімнен келген файлдар)
-///   --no-autostart        do not touch HKCU\...\Run (normally writes "Shanyraq", removes legacy "SynypZhelisi")
+///   --no-autostart        do not touch HKCU\...\Run (normally writes "Shanyraq", removes the old "SynypZhelisi")
 ///   --quiet               no popups/explorer/power actions (testing)
 ///   --screenshot &lt;png&gt;   render the setup window to a PNG and exit
-///   student               accepted and ignored (legacy Python command line)
+///   student               accepted and ignored (earlier command line)
 /// </summary>
 internal static class Program
 {
@@ -107,7 +107,7 @@ internal static class Program
         {
             using var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", writable: true);
             k?.SetValue("Shanyraq", $"\"{Environment.ProcessPath}\"");
-            k?.DeleteValue("SynypZhelisi", throwOnMissingValue: false); // legacy Python agent
+            k?.DeleteValue("SynypZhelisi", throwOnMissingValue: false); // value written by earlier versions
         }
         catch { }
     }

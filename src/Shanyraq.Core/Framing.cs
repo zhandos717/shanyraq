@@ -87,7 +87,7 @@ public sealed class FrameReader(Stream stream, int bufferSize = 64 * 1024)
 
 public static class Frames
 {
-    /// <summary>Header line: compact JSON + "\n" (non-ASCII escaped, like Python's json.dumps).</summary>
+    /// <summary>Header line: compact JSON + "\n" (non-ASCII escaped as \uXXXX).</summary>
     public static byte[] Header(JsonObject header)
     {
         var json = header.ToJsonString(Wire.Compact);
@@ -103,7 +103,7 @@ public static class Frames
         catch (System.Text.Json.JsonException) { return null; }
     }
 
-    /// <summary>"OK &lt;size&gt;\n" + data as a single buffer (one send, like Python).</summary>
+    /// <summary>"OK &lt;size&gt;\n" + data as a single buffer (one send).</summary>
     public static byte[] Blob(ReadOnlySpan<byte> data)
     {
         var head = Encoding.ASCII.GetBytes($"OK {data.Length}\n");

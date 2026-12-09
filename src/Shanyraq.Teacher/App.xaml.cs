@@ -10,7 +10,7 @@ namespace Shanyraq.Teacher;
 /// <summary>
 /// Options: --config &lt;file&gt;, --demo (fake classroom, no network, nothing saved),
 /// --screenshot &lt;png&gt; [--view main|wall|procs] (render a window to PNG and exit), --theme &lt;id&gt;.
-/// A legacy "teacher" argument is accepted and ignored.
+/// A "teacher" argument is accepted and ignored.
 /// </summary>
 public partial class App : Application
 {

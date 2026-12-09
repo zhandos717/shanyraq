@@ -90,7 +90,7 @@ public sealed class WallWindow : ChromeWindow
         WindowState = full ? WindowState.Maximized : WindowState.Normal;
     }
 
-    /// <summary>Column count that maximises the 16:9 tile size (same as Python layout()).</summary>
+    /// <summary>Column count that maximises the 16:9 tile size.</summary>
     private void Layout()
     {
         double w = _grid.ActualWidth, h = _grid.ActualHeight;

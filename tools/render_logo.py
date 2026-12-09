@@ -1,7 +1,7 @@
 """Renders the Shanyraq logo (same geometry as assets/logo.svg) into PNGs and a multi-size .ico.
 A shanyraq seen from below: ring, two sets of three crossing arched slats, short radial spokes (uyk).
 Small sizes (16, 24 px) use a simplified variant: no spokes, thicker ring and slats.
-Run with the bundled Python: python -I tools/render_logo.py"""
+Run: tools/render_logo.py (needs Pillow)"""
 import math
 import os
 from PIL import Image, ImageDraw

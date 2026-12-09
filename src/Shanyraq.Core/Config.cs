@@ -5,15 +5,15 @@ using System.Text.Json.Nodes;
 namespace Shanyraq.Core;
 
 /// <summary>
-/// The shared JSON config file (default %USERPROFILE%\.shanyraq.json), same keys as the legacy Python version.
-/// If it does not exist yet, the legacy %USERPROFILE%\.synyp_zhelisi.json is read once as a migration source.
-/// Unknown keys (e.g. legacy license stamps) are preserved on save.
+/// The shared JSON config file (default %USERPROFILE%\.shanyraq.json), same keys as earlier versions.
+/// If it does not exist yet, the previous %USERPROFILE%\.synyp_zhelisi.json is read once as a migration source.
+/// Unknown keys (e.g. old license stamps) are preserved on save.
 /// </summary>
 public sealed class ShanyraqConfig
 {
     private static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     public static string DefaultPath => System.IO.Path.Combine(Home, ".shanyraq.json");
-    public static string LegacyPath => System.IO.Path.Combine(Home, ".synyp_zhelisi.json");
+    public static string PreviousPath => System.IO.Path.Combine(Home, ".synyp_zhelisi.json");
 
     public static string DefaultSaveDir => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Desktop", "Мұғалімнен келген файлдар");
 
@@ -25,11 +25,11 @@ public sealed class ShanyraqConfig
 
     private ShanyraqConfig(string path, JsonObject root) { Path = path; Root = root; }
 
-    public static ShanyraqConfig Load(string? path = null, string? legacyPath = null)
+    public static ShanyraqConfig Load(string? path = null, string? previousPath = null)
     {
-        legacyPath ??= path is null ? LegacyPath : null;
+        previousPath ??= path is null ? PreviousPath : null;
         path ??= DefaultPath;
-        var source = !File.Exists(path) && legacyPath is not null && File.Exists(legacyPath) ? legacyPath : path;
+        var source = !File.Exists(path) && previousPath is not null && File.Exists(previousPath) ? previousPath : path;
         JsonObject root;
         try { root = JsonNode.Parse(File.ReadAllText(source)) as JsonObject ?? []; }
         catch { root = []; }

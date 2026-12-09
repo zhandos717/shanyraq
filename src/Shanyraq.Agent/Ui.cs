@@ -87,7 +87,7 @@ internal static class Theme
     }
 }
 
-/// <summary>First-run setup: cabinet, PC number, password (Python student_setup()).</summary>
+/// <summary>First-run setup: cabinet, PC number, password.</summary>
 internal sealed class SetupForm : Form
 {
     private readonly TextBox _cab = Theme.Field(), _pc = Theme.Field(), _pw = Theme.Field(true);

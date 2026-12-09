@@ -7,18 +7,18 @@ namespace Shanyraq.Core.Tests;
 
 public class SigningTests
 {
-    // Vectors computed with the bundled Python 3 running the exact sign() from synyp_zhelisi.py:
+    // Reference vectors for sign():
     //   hmac.new(pw.encode(), f"{cab}|{ts}".encode(), hashlib.sha256).hexdigest()
     [Theory]
     [InlineData("secret", "214", 1700000000L, "36489f82883b85ab0ccdbf0788ed9d06a2d4854bcb352c6a8fbb27d1447f40f4")]
     [InlineData("Құпия-сөз", "Кабинет 7", 1765280000L, "3287ebb5f997651129a2bd68f72ad9dab6ed4d22a99ce892cb155730ce6d0777")]
-    public void Sign_matches_python(string pw, string cab, long ts, string expected) =>
+    public void Sign_matches_reference_vectors(string pw, string cab, long ts, string expected) =>
         Assert.Equal(expected, Signer.Sign(pw, cab, ts));
 
     [Fact]
-    public void Verify_accepts_python_formatted_header()
+    public void Verify_accepts_spaced_escaped_header()
     {
-        // json.dumps() output of the Python teacher: spaces after separators, ensure_ascii escapes.
+        // Header with spaces after separators and \uXXXX escapes.
         var line = "{\"cab\": \"\\u041a\\u0430\\u0431\\u0438\\u043d\\u0435\\u0442 7\", \"ts\": 1765280000, \"sig\": \"3287ebb5f997651129a2bd68f72ad9dab6ed4d22a99ce892cb155730ce6d0777\", \"cmd\": \"msg\", \"text\": \"\\u0421\\u04d9\\u043b\\u0435\\u043c\"}";
         var h = Frames.ParseHeader(Encoding.ASCII.GetBytes(line))!;
         Assert.True(Signer.Verify(h, "Кабинет 7", "Құпия-сөз", now: 1765280030));
@@ -48,7 +48,7 @@ public class FramingTests
         var bytes = c.Header("file", new JsonObject { ["name"] = "сурет.png", ["size"] = 12345 });
         Assert.Equal((byte)'\n', bytes[^1]);
         Assert.Equal(1, bytes.Count(b => b == '\n'));
-        Assert.All(bytes, b => Assert.True(b < 128)); // non-ASCII escaped like Python ensure_ascii
+        Assert.All(bytes, b => Assert.True(b < 128)); // non-ASCII escaped
         var h = Frames.ParseHeader(bytes[..^1])!;
         Assert.Equal("file", Json.Str(h["cmd"]));
         Assert.Equal("сурет.png", Json.Str(h["name"]));
@@ -83,7 +83,7 @@ public class FramingTests
     }
 
     [Fact]
-    public void Name_rules_match_python()
+    public void Name_rules()
     {
         Assert.Equal(["steam", "discord"], AppNames.NormalizeBanList(["Steam.EXE", @"C:\x\discord.exe", "steam", "explorer", " ", "python"]));
         Assert.Equal("a.txt", StudentServer.AppNames_SafeName("../../a.txt"));
@@ -108,18 +108,18 @@ public class FramingTests
     }
 
     [Fact]
-    public void Config_migrates_from_legacy_file()
+    public void Config_migrates_from_previous_file()
     {
         var dir = Directory.CreateTempSubdirectory().FullName;
-        string legacy = Path.Combine(dir, ".synyp_zhelisi.json"), path = Path.Combine(dir, ".shanyraq.json");
-        File.WriteAllText(legacy, "{\"teacher\": {\"cab\": \"214\", \"pw\": \"p\"}, \"blocklist\": [\"steam\"]}");
-        var c = ShanyraqConfig.Load(path, legacy);
+        string previous = Path.Combine(dir, ".synyp_zhelisi.json"), path = Path.Combine(dir, ".shanyraq.json");
+        File.WriteAllText(previous, "{\"teacher\": {\"cab\": \"214\", \"pw\": \"p\"}, \"blocklist\": [\"steam\"]}");
+        var c = ShanyraqConfig.Load(path, previous);
         Assert.Equal("214", c.Teacher!.Cab);
         c.Enforce = true;
         c.Save();
         Assert.True(File.Exists(path));
-        Assert.DoesNotContain("enforce", File.ReadAllText(legacy)); // legacy file untouched
-        Assert.Equal(["steam"], ShanyraqConfig.Load(path, legacy).Blocklist);
+        Assert.DoesNotContain("enforce", File.ReadAllText(previous)); // previous file untouched
+        Assert.Equal(["steam"], ShanyraqConfig.Load(path, previous).Blocklist);
     }
 }
 

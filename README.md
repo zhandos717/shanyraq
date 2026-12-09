@@ -86,7 +86,7 @@ Shanyraq.sln
 │    Framing.cs         newline-terminated JSON header + raw payload framing
 │    TeacherClient.cs   UDP discovery and every TCP command (file, screen, procs, kill, policy, msg, input, power)
 │    StudentServer.cs   UDP responder + async TCP server; side effects go through IStudentHost
-│    Config.cs          shared JSON config (keeps unknown keys, migrates the legacy file)
+│    Config.cs          shared JSON config (keeps unknown keys, migrates the previous config file)
 │    Models.cs          shared records, UI presets, protected process names, local IP/MAC, Wake-on-LAN
 ├─ src/Shanyraq.Agent         WinForms tray app (student)
 │    ScreenCapture.cs   DXGI Desktop Duplication (Vortice), GDI fallback, reused bitmaps,

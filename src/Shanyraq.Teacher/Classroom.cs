@@ -164,7 +164,7 @@ public sealed class Classroom : Observable
     // ---------------------------------------------------------------- targets
     public IEnumerable<StudentVm> Selected => Students.Where(s => s.Selected);
 
-    /// <summary>Selected students, or everyone if nothing is selected (Python targets()).</summary>
+    /// <summary>Selected students, or everyone if nothing is selected.</summary>
     public List<StudentVm> Targets(bool onlineOnly = true)
     {
         var src = Selected.Any() ? Selected : Students;
