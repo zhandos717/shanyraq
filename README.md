@@ -2,131 +2,138 @@
 
 # Shanyraq
 
-Shanyraq (шаңырақ — the crown of a yurt, under which everyone gathers) is a classroom tool for a school
-computer lab on one LAN or Wi-Fi network. The teacher sees every student PC with a live thumbnail and can:
+Shanyraq (шаңырақ — барлығы астына жиналатын киіз үйдің төбесі) — бір жергілікті желідегі
+(LAN немесе Wi-Fi) мектеп компьютер сыныбына арналған бағдарлама. Мұғалім әр оқушы компьютерін
+тірі суретімен көріп отырады және:
 
-- send files (button or drag & drop onto the window); they land in `Desktop\Мұғалімнен келген файлдар`
-- view one screen, or all screens at once (live grid with speed/quality presets, fps and bandwidth)
-- take remote control of a PC (mouse, keyboard, Unicode text)
-- list a PC's open applications, close them, and add them to a ban list
-- turn on "тұрақты бақылау": the students' agents close banned applications every 5 seconds
-- send a message that pops up on the students' screens
-- chat with each PC separately: students answer from a small window by the tray
-- lock, shut down, restart, and wake up PCs with Wake-on-LAN
+- файл жібере алады (батырмамен немесе терезеге сүйреп тастап); файлдар `Жұмыс үстелі\Мұғалімнен келген файлдар` папкасына түседі
+- бір экранды немесе барлық экранды бірден көре алады (жылдамдық/сапа таңдауы, кадр жиілігі және трафик көрсетіледі)
+- компьютерді қашықтан басқара алады (тінтуір, пернетақта, Unicode мәтін)
+- компьютердегі ашық бағдарламаларды көріп, жаба алады және тыйым тізіміне қоса алады
+- «тұрақты бақылауды» қоса алады: оқушы агенті тыйым салынған бағдарламаларды әр 5 секунд сайын жабады
+- оқушылардың экранына шығатын хабарлама жібере алады
+- әр компьютермен жеке хат алмаса алады: оқушы трей жанындағы шағын терезеден жауап береді
+- компьютерлерді құлыптай, өшіре, қайта қоса және Wake-on-LAN арқылы қоса алады
 
-The UI is in Kazakh. Students' computers need no setup apart from the agent.
+Интерфейс қазақ тілінде. Оқушы компьютерлеріне агенттен басқа ешнәрсе орнатудың қажеті жоқ.
 
-![Teacher main window](docs/screenshots/teacher-main.png)
+![Мұғалімнің негізгі терезесі](docs/screenshots/teacher-main.png)
 
-| All screens | Open applications | Student agent setup |
+| Барлық экран | Ашық бағдарламалар | Оқушы агентін орнату |
 |---|---|---|
 | ![](docs/screenshots/teacher-screens.png) | ![](docs/screenshots/teacher-processes.png) | ![](docs/screenshots/agent-setup.png) |
 
-## Use
+## Қолдану
 
-1. On each student PC run `Shanyraq.Agent.exe` once. Enter the cabinet, the PC number and the cabinet
-   password. The agent then runs in the tray and starts with Windows (`HKCU\…\Run\Shanyraq`).
-   Its tray menu (settings, exit) asks for the cabinet password.
-2. On the teacher PC run `Shanyraq.Teacher.exe` and enter the same cabinet and password.
-   Students appear within a few seconds.
-3. Optional, for Wake-on-LAN: run `wol_setup.bat` as administrator on each student PC (enables
-   wake on magic packet and turns off Fast Startup) and enable Wake-on-LAN in the BIOS.
-   A PC must have been seen online once so the teacher learns its MAC address.
+1. Әр оқушы компьютерінде `Shanyraq.Agent.exe` бағдарламасын бір рет іске қосыңыз. Кабинет нөмірін,
+   компьютер нөмірін және кабинет паролін енгізіңіз. Агент трейде жұмыс істейді және Windows-пен бірге
+   іске қосылады (`HKCU\…\Run\Shanyraq`). Трей мәзірі (баптаулар, шығу) кабинет паролін сұрайды.
+2. Мұғалім компьютерінде `Shanyraq.Teacher.exe` іске қосып, сол кабинет пен парольді енгізіңіз.
+   Оқушылар бірнеше секундта пайда болады.
+3. Қаласаңыз, Wake-on-LAN үшін: әр оқушы компьютерінде `wol_setup.bat` файлын әкімші атынан іске қосыңыз
+   (magic packet арқылы оянуды қосады және жылдам іске қосуды өшіреді), BIOS-та Wake-on-LAN қосыңыз.
+   Мұғалім MAC мекенжайын білуі үшін компьютер кемінде бір рет желіде көрінуі керек.
 
-Requirements: Windows 10/11 x64, all PCs in one subnet, clocks within one minute of each other
-(requests are signed with the cabinet password and a timestamp). Ports: UDP 50506 (discovery) and
-TCP 50505 (commands) must be allowed on the students' firewall; TCP 50507 on the teacher PC makes chat
-replies instant (optional, see Chat).
+Талаптар: Windows 10/11 x64, барлық компьютер бір ішкі желіде, сағаттары бір минуттан артық
+айырмашылықсыз (сұраныстар кабинет паролі мен уақыт белгісімен қол қойылады). Порттар: оқушы
+компьютерлерінің брандмауэрінде UDP 50506 (іздеу) және TCP 50505 (командалар) ашық болуы керек;
+мұғалім компьютеріндегі TCP 50507 хат жауаптарын лезде жеткізеді (міндетті емес, «Хат алмасу» бөлімін қараңыз).
 
-Config is stored in `%USERPROFILE%\.shanyraq.json`. On first start an existing `.synyp_zhelisi.json`
-from the earlier version is read as a migration source; the network protocol is unchanged, so old and
-new versions work with each other.
+Баптаулар `%USERPROFILE%\.shanyraq.json` файлында сақталады. Алғаш іске қосқанда алдыңғы нұсқаның
+`.synyp_zhelisi.json` файлы бар болса, баптаулар содан көшіріледі. Желі хаттамасы өзгерген жоқ,
+сондықтан ескі және жаңа нұсқалар бір-бірімен жұмыс істей береді.
 
-## Chat
+## Хат алмасу
 
-Each student card has a chat button (with an unread badge). It opens a chat window for that PC: history with
-times, a text box, Enter sends and Shift+Enter makes a new line. Several chat windows can be open at once; the
-toolbar's «Хабарлама» still sends a one-way popup to many PCs. History is kept per cabinet and PC in
-`%APPDATA%\Shanyraq\chat` (last 200 lines per PC).
+Әр оқушы карточкасында хат батырмасы бар (оқылмаған хаттар саны көрсетіледі). Ол сол компьютермен
+хат алмасу терезесін ашады: уақыты көрсетілген тарих, мәтін өрісі; Enter — жіберу, Shift+Enter — жаңа жол.
+Бірнеше хат терезесін бірге ашуға болады. «Хабарлама» батырмасы бұрынғыдай бірнеше компьютерге
+бір жақты хабар жібереді. Тарих әр кабинет пен компьютер бойынша `%APPDATA%\Shanyraq\chat` папкасында
+сақталады (әр компьютерге соңғы 200 жол).
 
-On the student PC the teacher's line opens a small window above the tray (it does not take the keyboard
-focus); the student answers there. The tray item «Мұғалімге жазу» starts a chat, if the teacher allows it:
-Баптаулар → «Оқушыларға жазуға рұқсат» (on by default). Agents from before this version still receive the
-lines as a popup, and the chat window says they cannot reply. Replies go to TCP 50507 on the teacher PC; if
-its firewall blocks that port they are collected through the student port within a few seconds instead
-(details in [docs/PROTOCOL.md](docs/PROTOCOL.md#3a-chat-two-way-per-pc)).
+Оқушы компьютерінде мұғалімнің хаты трей үстіндегі шағын терезеде ашылады (пернетақта фокусын
+алмайды); оқушы сонда жауап береді. Трейдегі «Мұғалімге жазу» мәзірі хат алмасуды бастайды, егер мұғалім
+рұқсат етсе: Баптаулар → «Оқушыларға жазуға рұқсат» (әдепкіде қосулы). Бұл нұсқаға дейінгі агенттер
+хатты қалқымалы хабар ретінде алады, ал хат терезесінде олардың жауап бере алмайтыны жазылады.
+Жауаптар мұғалім компьютерінің TCP 50507 портына келеді; брандмауэр бұл портты жапса, жауаптар бірнеше
+секундта оқушы порты арқылы жиналады. Мұғалім алғанын растамайынша, оқушы жауапты өшірмейді, сондықтан
+желі үзілсе де хат жоғалмайды (толығырақ: [docs/PROTOCOL.md](docs/PROTOCOL.md#3a-chat-two-way-per-pc)).
 
-| Teacher | Student |
+| Мұғалім | Оқушы |
 |---|---|
 | ![](docs/screenshots/chat-teacher.png) | ![](docs/screenshots/chat-student.png) |
 
-## Themes
+## Тақырыптар
 
-Баптаулар → ТАҚЫРЫП. Clicking a swatch previews it live; Сақтау keeps it (stored as `"theme"` in `~/.shanyraq.json`), Бас тарту restores the previous one.
+Баптаулар → ТАҚЫРЫП. Үлгіні бассаңыз, бірден көрсетеді; «Сақтау» оны сақтайды (`~/.shanyraq.json`
+файлында `"theme"` ретінде), «Бас тарту» алдыңғысын қайтарады.
 
 | | |
 |---|---|
-| **Шаңырақ** (default): warm graphite, brass | **Киіз**: light felt, terracotta |
+| **Шаңырақ** (әдепкі): жылы графит, жез | **Киіз**: ашық киіз, терракота |
 | ![](docs/screenshots/theme-shanyraq.png) | ![](docs/screenshots/theme-kiiz.png) |
-| **Түн**: dark slate, muted teal | **Дала**: light steppe, olive |
+| **Түн**: қою тақтатас, күңгірт көгілдір | **Дала**: ашық дала, зәйтүн |
 | ![](docs/screenshots/theme-tun.png) | ![](docs/screenshots/theme-dala.png) |
 
-**Жүйе** follows the Windows light/dark setting (Шаңырақ / Киіз) and switches when it changes. The student agent always follows the system setting. Every palette (`src/Shanyraq.Teacher/Themes/*.xaml`) defines the same keys, and the text colours meet WCAG AA contrast. `--theme <id>` overrides the saved theme for one run.
+**Жүйе** Windows-тың ашық/қою баптауына ілеседі (Шаңырақ / Киіз) және ол өзгергенде ауысады.
+Оқушы агенті әрдайым жүйе баптауына ілеседі. Әр палитра (`src/Shanyraq.Teacher/Themes/*.xaml`)
+бірдей кілттерді анықтайды, мәтін түстері WCAG AA контраст талабына сай. `--theme <id>` бір рет іске
+қосуға сақталған тақырыпты ауыстырады.
 
-## Build
+## Жинау
 
-.NET SDK 9 on Windows:
+Windows-та .NET SDK 9:
 
 ```powershell
 dotnet build Shanyraq.sln -c Release
 dotnet test  Shanyraq.sln -c Release
-# self-contained single-file executables into .\publish
+# .\publish папкасына тәуелсіз бір файлды exe
 dotnet publish src/Shanyraq.Teacher -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
 dotnet publish src/Shanyraq.Agent   -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish
 ```
 
-Useful switches:
+Пайдалы кілттер:
 
-| app | switch | effect |
+| бағдарлама | кілт | әсері |
 |---|---|---|
-| Teacher | `--demo` | fake classroom, no network, nothing saved |
-| Teacher | `--screenshot file.png [--view main\|wall\|procs\|chat]` | render a window to PNG and exit (used for the screenshots above) |
-| Teacher, Agent | `--config file.json` | use another config file |
-| Agent | `--no-autostart` | do not touch the `Run` registry key |
-| Agent | `--save-dir dir` | where received files are saved |
-| Agent | `--quiet` | no popups, no Explorer, power commands ignored (testing) |
-| Agent | `--screenshot file.png` | render the setup window and exit |
-| Agent | `--screenshot-chat file.png` | render the chat window with sample lines and exit |
-| Agent | `--tcp-port n`, `--udp-port n` | other ports (tests; a teacher only reaches the defaults) |
-| Agent | `--echo-chat` | answer every teacher chat line with `echo: …` (tests) |
+| Мұғалім | `--demo` | жалған сынып, желісіз, ешнәрсе сақталмайды |
+| Мұғалім | `--screenshot file.png [--view main\|wall\|procs\|chat]` | терезені PNG-ге салып, шығады (жоғарыдағы суреттер осылай алынған) |
+| Мұғалім, Агент | `--config file.json` | басқа баптау файлын қолдану |
+| Агент | `--no-autostart` | `Run` тізілім кілтін өзгертпейді |
+| Агент | `--save-dir dir` | келген файлдар сақталатын папка |
+| Агент | `--quiet` | қалқымалы терезесіз, Explorer-сіз, қуат командалары орындалмайды (тест үшін) |
+| Агент | `--screenshot file.png` | орнату терезесін PNG-ге салып, шығады |
+| Агент | `--screenshot-chat file.png` | үлгі хаттары бар хат терезесін PNG-ге салып, шығады |
+| Агент | `--tcp-port n`, `--udp-port n` | басқа порттар (тест үшін; мұғалім тек әдепкі порттарға қосылады) |
+| Агент | `--echo-chat` | мұғалімнің әр хатына `echo: …` деп жауап береді (тест үшін) |
 
-## Architecture
+## Құрылымы
 
 ```
 Shanyraq.sln
-├─ src/Shanyraq.Core          class library, no UI
-│    Wire.cs            constants, HMAC-SHA256 signing/verification, lenient JSON readers
-│    Framing.cs         newline-terminated JSON header + raw payload framing
-│    TeacherClient.cs   UDP discovery and every TCP command (file, screen, procs, kill, policy, msg, chat, input, power)
-│    Chat.cs            chat messages, teacher-side reply listener, per-PC JSON-lines history
-│    StudentServer.cs   UDP responder + async TCP server; side effects go through IStudentHost
-│    Config.cs          shared JSON config (keeps unknown keys, migrates the previous config file)
-│    Models.cs          shared records, UI presets, protected process names, local IP/MAC, Wake-on-LAN
-├─ src/Shanyraq.Agent         WinForms tray app (student)
-│    ScreenCapture.cs   DXGI Desktop Duplication (Vortice), GDI fallback, reused bitmaps,
-│                       cached JPEG returned when the screen has not changed
-│    InputInjector.cs   SendInput: mouse, wheel, virtual keys, Unicode characters
-│    AgentHost.cs       IStudentHost: processes, kill, ban-list enforcement, notices, power
-│    Ui.cs, Program.cs  setup window, message popup, "teacher is controlling" banner, tray, autostart
-├─ src/Shanyraq.Teacher       WPF app (teacher), own theme in Theme.xaml
-│    Classroom.cs       discovery loop, thumbnails, targets, demo-aware operations
-│    MainWindow         student cards and actions
-│    ScreenWindow       single screen view and remote control
-│    WallWindow         all screens grid
-│    ProcessesWindow    open applications, close, ban
-├─ tests/Shanyraq.Core.Tests  xUnit: signing vectors, framing, config, loopback client ↔ server
-├─ assets/                    logo.svg, PNGs, shanyraq.ico (tools/render_logo.py renders them)
-└─ docs/PROTOCOL.md           exact wire protocol
+├─ src/Shanyraq.Core          UI-сыз кітапхана
+│    Wire.cs            тұрақтылар, HMAC-SHA256 қолтаңба/тексеру, JSON оқу
+│    Framing.cs         жол соңымен аяқталатын JSON тақырып + деректер
+│    TeacherClient.cs   UDP іздеу және барлық TCP командалар (файл, экран, процестер, жабу, саясат, хабар, хат, енгізу, қуат)
+│    Chat.cs            хаттар, мұғалім жағындағы жауап тыңдаушысы, әр компьютердің JSON-lines тарихы
+│    StudentServer.cs   UDP жауап беруші + асинхронды TCP сервер; әрекеттер IStudentHost арқылы
+│    Config.cs          ортақ JSON баптаулар (белгісіз кілттерді сақтайды, алдыңғы файлдан көшіреді)
+│    Models.cs          ортақ жазбалар, UI таңдаулары, қорғалған процестер, IP/MAC, Wake-on-LAN
+├─ src/Shanyraq.Agent         WinForms трей бағдарламасы (оқушы)
+│    ScreenCapture.cs   DXGI Desktop Duplication (Vortice), GDI қосалқы жолы, қайта қолданылатын суреттер,
+│                       экран өзгермесе — кэштегі JPEG
+│    InputInjector.cs   SendInput: тінтуір, дөңгелек, пернелер, Unicode таңбалар
+│    AgentHost.cs       IStudentHost: процестер, жабу, тыйым тізімі, хабарлар, қуат
+│    Ui.cs, Program.cs  орнату терезесі, хабарлама, «мұғалім басқарып отыр» белгісі, трей, автоіске қосу
+├─ src/Shanyraq.Teacher       WPF бағдарламасы (мұғалім), тақырыптары Theme.xaml мен Themes/ ішінде
+│    Classroom.cs       іздеу циклі, суреттер, мақсаттар, демо режимі
+│    MainWindow         оқушы карточкалары мен әрекеттер
+│    ScreenWindow       бір экранды көру және қашықтан басқару
+│    WallWindow         барлық экран торы
+│    ProcessesWindow    ашық бағдарламалар, жабу, тыйым салу
+├─ tests/Shanyraq.Core.Tests  xUnit: қолтаңба үлгілері, фрейминг, баптаулар, клиент ↔ сервер
+├─ assets/                    logo.svg, PNG, shanyraq.ico (tools/render_logo.py салады)
+└─ docs/PROTOCOL.md           желі хаттамасының толық сипаттамасы
 ```
 
-Everything is async: no network call runs on a UI thread.
+Бәрі асинхронды: желі сұраныстарының ешқайсысы UI ағынында орындалмайды.
