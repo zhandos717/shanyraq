@@ -1,6 +1,19 @@
 <p align="center"><img src="assets/logo-128.png" width="96" alt="Shanyraq"></p>
 
-# Shanyraq
+<h1 align="center">Shanyraq</h1>
+
+<p align="center">
+  <a href="https://github.com/zhandos717/shanyraq/releases/latest/download/Shanyraq.Teacher.exe"><img src="https://img.shields.io/badge/%D0%9C%D2%B1%D2%93%D0%B0%D0%BB%D1%96%D0%BC%D0%B3%D0%B5-%D0%B6%D2%AF%D0%BA%D1%82%D0%B5%D1%83-C9A15B?style=for-the-badge&logo=windows&logoColor=white" alt="Мұғалімге жүктеу"></a>
+  <a href="https://github.com/zhandos717/shanyraq/releases/latest/download/Shanyraq.Agent.exe"><img src="https://img.shields.io/badge/%D0%9E%D2%9B%D1%83%D1%88%D1%8B%D2%93%D0%B0-%D0%B6%D2%AF%D0%BA%D1%82%D0%B5%D1%83-6F7F3E?style=for-the-badge&logo=windows&logoColor=white" alt="Оқушыға жүктеу"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/zhandos717/shanyraq/actions/workflows/build.yml"><img src="https://github.com/zhandos717/shanyraq/actions/workflows/build.yml/badge.svg" alt="build"></a>
+  <a href="https://github.com/zhandos717/shanyraq/releases/latest"><img src="https://img.shields.io/github/v/release/zhandos717/shanyraq?label=%D0%BD%D2%B1%D1%81%D2%9B%D0%B0" alt="нұсқа"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-6F675C" alt="license"></a>
+</p>
+
+<p align="center">Windows 10/11 x64 · .NET орнатудың қажеті жоқ · <a href="https://github.com/zhandos717/shanyraq/releases">барлық нұсқалар</a></p>
 
 Shanyraq (шаңырақ — барлығы астына жиналатын киіз үйдің төбесі) — бір жергілікті желідегі
 (LAN немесе Wi-Fi) мектеп компьютер сыныбына арналған бағдарлама. Мұғалім әр оқушы компьютерін
