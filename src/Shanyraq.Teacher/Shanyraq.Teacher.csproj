@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>..\..\assets\shanyraq.ico</ApplicationIcon>
+    <AssemblyTitle>Shanyraq — Мұғалім</AssemblyTitle>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Shanyraq.Core\Shanyraq.Core.csproj" />
+    <Resource Include="..\..\assets\shanyraq.ico" Link="Assets\shanyraq.ico" />
+    <Resource Include="..\..\assets\logo-32.png" Link="Assets\logo-32.png" />
+    <Resource Include="..\..\assets\logo-128.png" Link="Assets\logo-128.png" />
+  </ItemGroup>
+</Project>

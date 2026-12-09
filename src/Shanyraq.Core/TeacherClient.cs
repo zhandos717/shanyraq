@@ -1,0 +1,178 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Text.Json.Nodes;
+
+namespace Shanyraq.Core;
+
+/// <summary>Teacher side of the protocol: discovery and per-command TCP requests.</summary>
+public sealed class TeacherClient(string cabinet, string password, int tcpPort = Wire.TcpPort, int udpPort = Wire.UdpPort)
+{
+    public string Cabinet { get; } = cabinet;
+    public string Password { get; } = password;
+
+    public static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(5);
+
+    // ------------------------------------------------------------- discovery
+    public static byte[] DiscoverPacket(string cab, string pw, long? ts = null)
+    {
+        var o = new JsonObject { ["t"] = "discover" };
+        foreach (var kv in Signer.Signed(cab, pw, ts)) o[kv.Key] = kv.Value?.DeepClone();
+        return Json.Utf8(o);
+    }
+
+    /// <summary>Broadcasts "discover" and collects "here" replies for <paramref name="timeout"/>.</summary>
+    public async Task<List<StudentInfo>> ScanAsync(TimeSpan? timeout = null, IPAddress? target = null, CancellationToken ct = default)
+    {
+        using var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { EnableBroadcast = true };
+        s.Bind(new IPEndPoint(IPAddress.Any, 0));
+        await s.SendToAsync(DiscoverPacket(Cabinet, Password), new IPEndPoint(target ?? IPAddress.Broadcast, udpPort), ct).ConfigureAwait(false);
+        var found = new List<StudentInfo>();
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        cts.CancelAfter(timeout ?? TimeSpan.FromSeconds(1.5));
+        var buf = new byte[4096];
+        while (!cts.IsCancellationRequested)
+        {
+            try
+            {
+                var r = await s.ReceiveFromAsync(buf, new IPEndPoint(IPAddress.Any, 0), cts.Token).ConfigureAwait(false);
+                if (ParseHere(buf.AsSpan(0, r.ReceivedBytes), ((IPEndPoint)r.RemoteEndPoint).Address.ToString()) is { } info)
+                    found.Add(info);
+            }
+            catch (OperationCanceledException) { break; }
+            catch (SocketException) { /* e.g. ICMP port unreachable on loopback */ }
+        }
+        return found;
+    }
+
+    public static StudentInfo? ParseHere(ReadOnlySpan<byte> data, string sourceIp)
+    {
+        try
+        {
+            if (JsonNode.Parse(data) is not JsonObject r || r["pc"] is null) return null;
+            return new StudentInfo(Json.Int(r["pc"], 0), sourceIp, Json.Str(r["mac"]), Json.Truthy(r["pol"]), Json.Str(r["app"]), Json.Str(r["ver"], "?"));
+        }
+        catch { return null; }
+    }
+
+    // ------------------------------------------------------------- TCP
+    public byte[] Header(string cmd, JsonObject? extra = null)
+    {
+        var h = Signer.Signed(Cabinet, Password);
+        h["cmd"] = cmd;
+        if (extra is not null)
+            foreach (var kv in extra) h[kv.Key] = kv.Value?.DeepClone();
+        return Frames.Header(h);
+    }
+
+    private async Task<(TcpClient, NetworkStream)> ConnectAsync(string ip, CancellationToken ct)
+    {
+        var c = new TcpClient { NoDelay = true };
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        cts.CancelAfter(ConnectTimeout);
+        try { await c.ConnectAsync(IPAddress.Parse(ip), tcpPort, cts.Token).ConfigureAwait(false); }
+        catch { c.Dispose(); throw; }
+        return (c, c.GetStream());
+    }
+
+    private static async Task<bool> ReadAckAsync(NetworkStream ns, TimeSpan timeout, CancellationToken ct)
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        cts.CancelAfter(timeout);
+        var buf = new byte[8];
+        var got = 0;
+        while (got < 2)
+        {
+            var n = await ns.ReadAsync(buf.AsMemory(got), cts.Token).ConfigureAwait(false);
+            if (n == 0) break;
+            got += n;
+        }
+        return got >= 2 && buf[0] == 'O' && buf[1] == 'K';
+    }
+
+    /// <summary>"file" command: header + raw bytes, waits for "OK".</summary>
+    public async Task<bool> SendFileAsync(string ip, string path, IProgress<long>? progress = null, CancellationToken ct = default)
+    {
+        var (c, ns) = await ConnectAsync(ip, ct).ConfigureAwait(false);
+        using (c)
+        {
+            await using var f = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, useAsync: true);
+            await ns.WriteAsync(Header("file", new JsonObject { ["name"] = System.IO.Path.GetFileName(path), ["size"] = f.Length }), ct).ConfigureAwait(false);
+            var buf = new byte[1 << 16];
+            long sent = 0;
+            int n;
+            while ((n = await f.ReadAsync(buf, ct).ConfigureAwait(false)) > 0)
+            {
+                await ns.WriteAsync(buf.AsMemory(0, n), ct).ConfigureAwait(false);
+                sent += n;
+                progress?.Report(sent);
+            }
+            return await ReadAckAsync(ns, TimeSpan.FromSeconds(20), ct).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Ack-style commands: shutdown, restart, lock.</summary>
+    public async Task<bool> SendCommandAsync(string ip, string cmd, CancellationToken ct = default)
+    {
+        var (c, ns) = await ConnectAsync(ip, ct).ConfigureAwait(false);
+        using (c)
+        {
+            await ns.WriteAsync(Header(cmd), ct).ConfigureAwait(false);
+            return await ReadAckAsync(ns, TimeSpan.FromSeconds(10), ct).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Blob-style request: returns payload or null (also null for an empty payload, like Python).</summary>
+    public async Task<byte[]?> GetBlobAsync(string ip, string cmd, JsonObject? extra = null, CancellationToken ct = default)
+    {
+        var (c, ns) = await ConnectAsync(ip, ct).ConfigureAwait(false);
+        using (c)
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(TimeSpan.FromSeconds(25));
+            await ns.WriteAsync(Header(cmd, extra), cts.Token).ConfigureAwait(false);
+            var reader = new FrameReader(ns, 16 * 1024);
+            var line = await reader.ReadLineAsync(256, cts.Token).ConfigureAwait(false);
+            if (line is null) return null;
+            var size = Frames.ParseBlobLine(line);
+            if (size <= 0 || size > 512L * 1024 * 1024) return null;
+            var data = new byte[size];
+            return await reader.ReadExactAsync(data, cts.Token).ConfigureAwait(false) == size ? data : null;
+        }
+    }
+
+    public async Task<JsonNode?> RequestAsync(string ip, string cmd, JsonObject? extra = null, CancellationToken ct = default)
+    {
+        var data = await GetBlobAsync(ip, cmd, extra, ct).ConfigureAwait(false);
+        return data is null ? null : JsonNode.Parse(data);
+    }
+
+    // ------------------------------------------------------------- typed helpers
+    public Task<byte[]?> GetScreenAsync(string ip, bool small = false, int w = 1280, int q = 70, CancellationToken ct = default) =>
+        GetBlobAsync(ip, "screen", new JsonObject { ["small"] = small, ["w"] = w, ["q"] = q }, ct);
+
+    public async Task<List<AppInfo>?> GetAppsAsync(string ip, CancellationToken ct = default) =>
+        await RequestAsync(ip, "procs", null, ct).ConfigureAwait(false) is JsonArray a
+            ? a.Select(AppInfo.FromJson).OfType<AppInfo>().ToList()
+            : null;
+
+    public async Task<int?> KillAsync(string ip, IEnumerable<int> pids, IEnumerable<string> names, CancellationToken ct = default)
+    {
+        var r = await RequestAsync(ip, "kill", new JsonObject
+        {
+            ["pids"] = new JsonArray(pids.Select(p => (JsonNode)p).ToArray()),
+            ["names"] = new JsonArray(names.Select(n => (JsonNode)n).ToArray()),
+        }, ct).ConfigureAwait(false);
+        return r is JsonObject o ? Json.Int(o["killed"], 0) : null;
+    }
+
+    public async Task<bool> PolicyAsync(string ip, bool on, IEnumerable<string> names, CancellationToken ct = default) =>
+        await RequestAsync(ip, "policy", new JsonObject { ["on"] = on, ["names"] = new JsonArray(names.Select(n => (JsonNode)n).ToArray()) }, ct).ConfigureAwait(false) is not null;
+
+    public async Task<bool> MessageAsync(string ip, string text, CancellationToken ct = default) =>
+        await RequestAsync(ip, "msg", new JsonObject { ["text"] = text.Length > Wire.MaxMessageChars ? text[..Wire.MaxMessageChars] : text }, ct).ConfigureAwait(false) is not null;
+
+    /// <summary>Sends input events; returns the number the student accepted, or null.</summary>
+    public async Task<int?> InputAsync(string ip, JsonArray events, CancellationToken ct = default) =>
+        await RequestAsync(ip, "input", new JsonObject { ["events"] = events }, ct).ConfigureAwait(false) is JsonObject o ? Json.Int(o["ok"], 0) : null;
+}

@@ -1,0 +1,85 @@
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Shanyraq.Core;
+
+namespace Shanyraq.Teacher;
+
+/// <summary>Fake classroom for --demo (UI preview and screenshots). No network traffic.</summary>
+internal static class DemoData
+{
+    private static readonly string[] Apps_ =
+    [
+        "Microsoft Word — Шығарма.docx", "Google Chrome — Kundelik.kz", "Scratch 3.0", "PowerPoint — Жоба",
+        "Python IDLE — esep.py", "Excel — Кесте", "Paint", "GeoGebra", "Chrome — Wikipedia", "Блокнот", "", "",
+    ];
+
+    public static void Fill(Classroom room)
+    {
+        for (var i = 1; i <= 12; i++)
+        {
+            var s = room.Add($"192.168.1.{100 + i}", i, $"aa:bb:cc:00:00:{i:x2}");
+            var online = i is not (6 or 11);
+            if (online) (s.Seen, s.App, s.Ver) = (DateTime.UtcNow.AddHours(1), Apps_[i - 1], i == 9 ? "0.8" : Wire.Version);
+            s.Pol = online && i % 4 == 0;
+            s.Refresh();
+            if (online) s.Thumb = Imaging.Decode(Screen(s, 480)!);
+            s.Selected = i is 2 or 3;
+        }
+    }
+
+    public static List<AppInfo> Apps() =>
+    [
+        new(4120, "WINWORD", "Шығарма.docx - Word"),
+        new(5532, "chrome", "Kundelik.kz - Google Chrome"),
+        new(7710, "Scratch 3", "Scratch 3.0"),
+        new(8824, "steam", "Steam"),
+    ];
+
+    /// <summary>Renders a fake desktop for the student as a JPEG.</summary>
+    public static byte[]? Screen(StudentVm s, int width)
+    {
+        const int W = 1280, H = 720;
+        var dv = new DrawingVisual();
+        using (var dc = dv.RenderOpen())
+        {
+            // calm, desaturated desktop mockup: warm grey wallpaper, ivory windows, dark taskbar
+            var shade = (byte)(70 + s.Pc * 7 % 28);
+            dc.DrawRectangle(new LinearGradientBrush(Color.FromRgb((byte)(shade + 18), (byte)(shade + 14), (byte)(shade + 8)), Color.FromRgb((byte)(shade - 22), (byte)(shade - 24), (byte)(shade - 27)), 70), null, new Rect(0, 0, W, H));
+            var rnd = new Random(s.Pc);
+            if (s.Pc % 3 == 0) Window(dc, new Rect(700, 120, 460, 360), "Explorer", rnd);
+            var win = new Rect(110 + s.Pc * 23 % 120, 60 + s.Pc * 17 % 70, 820, 540);
+            Window(dc, win, string.IsNullOrEmpty(s.App) ? "Жұмыс үстелі" : s.App, rnd);
+            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x23, 0x21, 0x1E)), null, new Rect(0, H - 46, W, 46));
+            for (var k = 0; k < 6; k++)
+                dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0x8C, 0x85, 0x79)), null, new Rect(W / 2 - 140 + k * 48, H - 34, 24, 24), 5, 5);
+        }
+        var rtb = new RenderTargetBitmap(W, H, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(dv);
+        BitmapSource src = rtb;
+        if (width > 0 && width < W) src = new TransformedBitmap(rtb, new ScaleTransform(width / (double)W, width / (double)W));
+        var enc = new JpegBitmapEncoder { QualityLevel = 80 };
+        enc.Frames.Add(BitmapFrame.Create(src));
+        using var ms = new MemoryStream();
+        enc.Save(ms);
+        return ms.ToArray();
+    }
+
+    private static void Window(DrawingContext dc, Rect r, string title, Random rnd)
+    {
+        dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(60, 0, 0, 0)), null, new Rect(r.X + 4, r.Y + 8, r.Width, r.Height), 10, 10);
+        dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0xEC, 0xE7, 0xDE)), null, r, 10, 10);
+        dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromRgb(0xD9, 0xD2, 0xC5)), null, new Rect(r.X, r.Y, r.Width, 40), 10, 10);
+        dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0xD9, 0xD2, 0xC5)), null, new Rect(r.X, r.Y + 30, r.Width, 10));
+        dc.DrawText(Text(title, 17, new SolidColorBrush(Color.FromRgb(0x3A, 0x35, 0x2E))), new Point(r.X + 18, r.Y + 9));
+        var line = new SolidColorBrush(Color.FromRgb(0xCF, 0xC8, 0xBB));
+        for (var y = r.Y + 70; y < r.Bottom - 30; y += 34)
+            dc.DrawRoundedRectangle(line, null, new Rect(r.X + 28, y, Math.Min(r.Width - 56, 160 + rnd.Next((int)r.Width - 200)), 12), 6, 6);
+    }
+
+    private static FormattedText Text(string s, double size, Brush b) =>
+        new(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI Semibold"), size, b, 1.0);
+
+}
