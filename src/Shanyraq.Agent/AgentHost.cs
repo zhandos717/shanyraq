@@ -104,7 +104,7 @@ internal sealed class AgentHost(ShanyraqConfig config, ShanyraqConfig.StudentSet
                 if (!KillByName(name)) continue;
                 if (_lastBanNotice.TryGetValue(name, out var t) && DateTime.UtcNow - t < TimeSpan.FromSeconds(60)) continue;
                 _lastBanNotice[name] = DateTime.UtcNow;
-                Show("Shanyraq", $"«{name}» бағдарламасына тыйым салынған. Ол жабылды.", Theme.Danger, 12);
+                Show("Shanyraq", L.F("BlockedClosed", name), Theme.Danger, 12);
             }
         }
     });
@@ -116,11 +116,11 @@ internal sealed class AgentHost(ShanyraqConfig config, ShanyraqConfig.StudentSet
         ui.Post(_ => new NoticeForm(title, text, color, size).Show(), null);
     }
 
-    public void ShowMessage(string text) => Show("Мұғалімнен хабарлама", text, Theme.Accent);
+    public void ShowMessage(string text) => Show(L.T("MsgFromTeacher"), text, Theme.Accent);
 
     public void FileReceived(string path)
     {
-        Show("Shanyraq", "Мұғалім файл жіберді:\n" + Path.GetFileName(path), Theme.Accent, 12);
+        Show("Shanyraq", L.F("FileFromTeacher", Path.GetFileName(path)), Theme.Accent, 12);
         if (!quiet) Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = false });
     }
 

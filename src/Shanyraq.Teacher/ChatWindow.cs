@@ -8,7 +8,7 @@ using Shanyraq.Core;
 namespace Shanyraq.Teacher;
 
 /// <summary>Two-way chat with one student PC. Several can be open at once (one per PC).</summary>
-public sealed class ChatWindow : ChromeWindow
+public sealed class ChatWindow : AppWindow
 {
     private readonly Classroom _room;
     private readonly StudentVm _s;
@@ -17,21 +17,21 @@ public sealed class ChatWindow : ChromeWindow
     private readonly TextBox _input = new() { TextWrapping = TextWrapping.Wrap, MaxLength = ChatWire.MaxChars, MinHeight = 40, MaxHeight = 120, VerticalContentAlignment = VerticalAlignment.Center, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     private readonly TextBlock _status = new() { FontSize = 12, Margin = new Thickness(0, 3, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly TextBlock _notice = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
-    private readonly TextBlock _empty = new() { Text = "Әзірге хабарлама жоқ. Төменге жазып, Enter басыңыз.", FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 40, 0, 0) };
+    private readonly TextBlock _empty = new() { Text = L.T("ChatEmpty"), FontSize = 13, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 40, 0, 0) };
 
     public ChatWindow(Classroom room, StudentVm s, Window owner)
     {
         (_room, _s) = (room, s);
-        Title = $"{s.Name} — хат алмасу";
+        Title = L.F("ChatTitle", s.Name);
         (Width, Height, MinWidth, MinHeight) = (440, 600, 340, 380);
         Owner = null; // independent windows: the teacher keeps several open beside the main window
         WindowStartupLocation = WindowStartupLocation.Manual;
         var n = owner.OwnedWindows.Count + Application.Current.Windows.OfType<ChatWindow>().Count();
         (Left, Top) = (owner.Left + owner.ActualWidth - Width - 40 - n * 28, owner.Top + 90 + n * 28);
 
-        _status.SetResourceReference(TextBlock.ForegroundProperty, "Text2");
-        _notice.SetResourceReference(TextBlock.ForegroundProperty, "Warn");
-        _empty.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+        _status.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
+        _notice.SetResourceReference(TextBlock.ForegroundProperty, "SystemFillColorCautionBrush");
+        _empty.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
 
         var root = new DockPanel();
         Content = root;
@@ -42,12 +42,12 @@ public sealed class ChatWindow : ChromeWindow
         head.Children.Add(_status);
         head.Children.Add(_notice);
         var headBorder = new Border { Child = head, BorderThickness = new Thickness(0, 0, 0, 1) };
-        headBorder.SetResourceReference(Border.BorderBrushProperty, "Line");
+        headBorder.SetResourceReference(Border.BorderBrushProperty, "CardStrokeColorDefaultBrush");
         DockPanel.SetDock(headBorder, Dock.Top);
         root.Children.Add(headBorder);
 
         // input row
-        var send = Dialogs.Button("Жіберу", "", () => _ = Send(), "Primary");
+        var send = Dialogs.Button(L.T("Send"), "", () => _ = Send(), "Primary");
         send.Margin = new Thickness(10, 0, 0, 0);
         send.VerticalAlignment = VerticalAlignment.Bottom;
         send.MinHeight = 40;
@@ -55,14 +55,14 @@ public sealed class ChatWindow : ChromeWindow
         DockPanel.SetDock(send, Dock.Right);
         row.Children.Add(send);
         row.Children.Add(_input);
-        var hint = new TextBlock { Text = "Enter — жіберу · Shift+Enter — жаңа жол", FontSize = 11, Margin = new Thickness(20, 0, 18, 12) };
-        hint.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+        var hint = new TextBlock { Text = L.T("ChatHint"), FontSize = 11, Margin = new Thickness(20, 0, 18, 12) };
+        hint.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
         var bottom = new StackPanel();
         bottom.Children.Add(row);
         bottom.Children.Add(hint);
         var bottomBorder = new Border { Child = bottom, BorderThickness = new Thickness(0, 1, 0, 0) };
-        bottomBorder.SetResourceReference(Border.BorderBrushProperty, "Line");
-        bottomBorder.SetResourceReference(Border.BackgroundProperty, "Surface");
+        bottomBorder.SetResourceReference(Border.BorderBrushProperty, "CardStrokeColorDefaultBrush");
+        bottomBorder.SetResourceReference(Border.BackgroundProperty, "CardBackgroundFillColorDefaultBrush");
         DockPanel.SetDock(bottomBorder, Dock.Bottom);
         root.Children.Add(bottomBorder);
 
@@ -97,14 +97,14 @@ public sealed class ChatWindow : ChromeWindow
 
     private void UpdateStatus()
     {
-        _status.Text = (_s.Online ? "Қосулы" : "Өшірулі") + " · " + _s.Ip;
+        _status.Text = L.T(_s.Online ? "StateOn" : "StateOff") + " · " + _s.Ip;
         _notice.Text = _s.Online && !_s.CanChat
-            ? "Бұл компьютердегі оқушы бағдарламасы ескі: хабарлама экранға шығады, бірақ оқушы жауап жаза алмайды."
+            ? L.T("ChatOld")
             : "";
         _notice.Visibility = _notice.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void SetInfo(string text) => _status.Text = (_s.Online ? "Қосулы" : "Өшірулі") + " · " + _s.Ip + (text.Length > 0 ? " · " + text : "");
+    private void SetInfo(string text) => _status.Text = L.T(_s.Online ? "StateOn" : "StateOff") + " · " + _s.Ip + (text.Length > 0 ? " · " + text : "");
 
     /// <summary>Adds one line to the view (history, sent or received).</summary>
     public void Append(ChatMessage m, bool scroll = true)
@@ -112,23 +112,23 @@ public sealed class ChatWindow : ChromeWindow
         _list.Children.Remove(_empty);
         var mine = m.FromTeacher;
         var text = new TextBlock { Text = m.Text, TextWrapping = TextWrapping.Wrap, FontSize = 14, LineHeight = 20 };
-        text.SetResourceReference(TextBlock.ForegroundProperty, mine ? "OnAccent" : "Text");
+        text.SetResourceReference(TextBlock.ForegroundProperty, mine ? "TextOnAccentFillColorPrimaryBrush" : "TextFillColorPrimaryBrush");
         var bubble = new Border
         {
             Child = text, CornerRadius = mine ? new CornerRadius(12, 12, 3, 12) : new CornerRadius(12, 12, 12, 3),
             Padding = new Thickness(13, 8, 13, 9), MaxWidth = 300, BorderThickness = new Thickness(mine ? 0 : 1),
             HorizontalAlignment = mine ? HorizontalAlignment.Right : HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0),
         };
-        bubble.SetResourceReference(Border.BackgroundProperty, mine ? "AccentFill" : "Surface2");
-        bubble.SetResourceReference(Border.BorderBrushProperty, "Line");
+        bubble.SetResourceReference(Border.BackgroundProperty, mine ? "AccentFillColorDefaultBrush" : "CardBackgroundFillColorSecondaryBrush");
+        bubble.SetResourceReference(Border.BorderBrushProperty, "CardStrokeColorDefaultBrush");
         var local = m.At.ToLocalTime();
         var when = local.Date == DateTime.Today ? local.ToString("HH:mm") : local.ToString("dd.MM HH:mm");
         var meta = new TextBlock
         {
-            Text = (mine ? "Мұғалім" : _s.Name) + " · " + when, FontSize = 11, Margin = new Thickness(4, 3, 4, 0),
+            Text = (mine ? L.T("Teacher") : _s.Name) + " · " + when, FontSize = 11, Margin = new Thickness(4, 3, 4, 0),
             HorizontalAlignment = bubble.HorizontalAlignment,
         };
-        meta.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+        meta.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
         _list.Children.Add(bubble);
         _list.Children.Add(meta);
         if (scroll) _scroll.ScrollToEnd();
@@ -138,9 +138,9 @@ public sealed class ChatWindow : ChromeWindow
     {
         var text = _input.Text.Trim();
         if (text.Length == 0) return;
-        if (!_s.Online) { SetInfo("компьютер өшірулі"); return; }
+        if (!_s.Online) { SetInfo(L.T("ChatPcOff")); return; }
         _input.Clear();
-        SetInfo("жіберілуде…");
+        SetInfo(L.T("ChatSending"));
         var ok = await _room.SendChatAsync(_s, text);
         if (ok)
         {
@@ -151,7 +151,7 @@ public sealed class ChatWindow : ChromeWindow
         {
             _input.Text = text;
             _input.CaretIndex = text.Length;
-            SetInfo("жіберілмеді");
+            SetInfo(L.T("ChatFailed"));
         }
     }
 

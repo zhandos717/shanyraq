@@ -1,27 +1,42 @@
+using Shanyraq.Core;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 
 namespace Shanyraq.Agent;
 
-/// <summary>Dark flat look for the agent's small windows.</summary>
+/// <summary>Native Windows 11 look for the agent's small windows: system light/dark, the user's accent colour, Segoe UI Variable.</summary>
 internal static class Theme
 {
-    // warm graphite, ivory text, one brass accent (same palette as the teacher app)
-    /// <summary>Follows Windows app light/dark ("Жүйе"): Шаңырақ palette when dark, Киіз when light.</summary>
-    public static readonly bool Light = Shanyraq.Core.SystemTheme.AppsUseLight();
-    public static readonly Color Bg = Light ? Color.FromArgb(0xF4, 0xEF, 0xE6) : Color.FromArgb(0x1C, 0x1A, 0x17);
-    public static readonly Color Card = Light ? Color.FromArgb(0xFB, 0xF8, 0xF2) : Color.FromArgb(0x24, 0x21, 0x1D);
-    public static readonly Color FieldBg = Light ? Color.FromArgb(0xFF, 0xFF, 0xFF) : Color.FromArgb(0x2C, 0x28, 0x23);
-    public static readonly Color Text = Light ? Color.FromArgb(0x2A, 0x25, 0x1F) : Color.FromArgb(0xED, 0xE6, 0xDA);
-    public static readonly Color Muted = Light ? Color.FromArgb(0x6E, 0x64, 0x57) : Color.FromArgb(0xA3, 0x9A, 0x8C);
-    public static readonly Color Accent = Light ? Color.FromArgb(0xA6, 0x5A, 0x33) : Color.FromArgb(0xC9, 0xA1, 0x5B);
-    public static readonly Color AccentHover = Light ? Color.FromArgb(0x8F, 0x4B, 0x29) : Color.FromArgb(0xD8, 0xB2, 0x6E);
-    public static readonly Color OnAccent = Light ? Color.White : Color.FromArgb(0x1C, 0x1A, 0x17);
-    public static readonly Color Danger = Light ? Color.FromArgb(0xA3, 0x40, 0x2A) : Color.FromArgb(0xB5, 0x52, 0x3B);
+    /// <summary>Follows Windows app light/dark mode.</summary>
+    public static readonly bool Light = ThemeArg() is { } t ? t == "light" : SystemTheme.AppsUseLight();
 
-    public static Font Font(float size, FontStyle style = FontStyle.Regular) => new("Segoe UI", size, style);
+    /// <summary>"--theme light|dark" (screenshots only).</summary>
+    private static string? ThemeArg() =>
+        Environment.GetCommandLineArgs() is var a && Array.IndexOf(a, "--theme") is var i and >= 0 && i + 1 < a.Length ? a[i + 1] : null;
+    // Windows 11 (Fluent) neutral tokens: Mica fallback, layer/card, control fill, primary and secondary text
+    public static readonly Color Bg = Light ? Color.FromArgb(0xF3, 0xF3, 0xF3) : Color.FromArgb(0x20, 0x20, 0x20);
+    public static readonly Color Card = Light ? Color.FromArgb(0xFB, 0xFB, 0xFB) : Color.FromArgb(0x2B, 0x2B, 0x2B);
+    public static readonly Color FieldBg = Light ? Color.White : Color.FromArgb(0x2D, 0x2D, 0x2D);
+    public static readonly Color Text = Light ? Color.FromArgb(0x1B, 0x1B, 0x1B) : Color.White;
+    public static readonly Color Muted = Light ? Color.FromArgb(0x5F, 0x5F, 0x5F) : Color.FromArgb(0xC5, 0xC5, 0xC5);
+    private static readonly Color SystemAccent = Color.FromArgb(unchecked((int)0xFF000000) | SystemTheme.AccentRgb());
+    /// <summary>Accent fill as Windows draws it: a darker shade on light, a lighter one on dark.</summary>
+    public static readonly Color Accent = Shade(SystemAccent, Light ? -0.18 : 0.35);
+    public static readonly Color AccentHover = Shade(Accent, Light ? 0.1 : -0.1);
+    public static readonly Color OnAccent = Light ? Color.White : Color.Black;
+    public static readonly Color Danger = Color.FromArgb(0xC4, 0x2B, 0x1C);
 
+    private static Color Shade(Color c, double k)
+    {
+        int F(int v) => (int)Math.Clamp(k >= 0 ? v + (255 - v) * k : v * (1 + k), 0, 255);
+        return Color.FromArgb(F(c.R), F(c.G), F(c.B));
+    }
+
+    private static readonly string Family =
+        FontFamily.Families.Any(f => f.Name == "Segoe UI Variable Text") ? "Segoe UI Variable Text" : "Segoe UI";
+
+    public static Font Font(float size, FontStyle style = FontStyle.Regular) => new(Family, size, style);
     public static Icon AppIcon
     {
         get
@@ -33,8 +48,8 @@ internal static class Theme
 
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
-    /// <summary>Dark title bar and rounded corners on Windows 11.</summary>
-    public static void Apply(Form f)
+    /// <summary>Title bar in the app's light/dark mode, rounded corners and a Mica (or, for popups, acrylic) caption on Windows 11.</summary>
+    public static void Apply(Form f, bool popup = false)
     {
         f.BackColor = Bg;
         f.ForeColor = Text;
@@ -46,6 +61,8 @@ internal static class Theme
             DwmSetWindowAttribute(f.Handle, 20, ref on, sizeof(int));
             var round = 2;
             DwmSetWindowAttribute(f.Handle, 33, ref round, sizeof(int));
+            var backdrop = popup ? 3 : 2; // DWMWA_SYSTEMBACKDROP_TYPE: Mica / acrylic; ignored before Windows 11 22H2
+            DwmSetWindowAttribute(f.Handle, 38, ref backdrop, sizeof(int));
         };
     }
 
@@ -54,20 +71,41 @@ internal static class Theme
         var b = new Button
         {
             Text = text, FlatStyle = FlatStyle.Flat, BackColor = back, ForeColor = back == Accent ? OnAccent : Text,
-            Font = Font(10.5f, FontStyle.Bold), Height = 36, Cursor = Cursors.Hand, AutoSize = false,
+            Font = Font(10), Height = 34, Cursor = Cursors.Hand, AutoSize = false,
         };
         b.FlatAppearance.BorderSize = 0;
         b.FlatAppearance.MouseOverBackColor = hover;
         b.FlatAppearance.MouseDownBackColor = back;
-        b.Paint += (_, _) => b.Region = Round(b.ClientRectangle, 6);
+        b.Paint += (_, _) => b.Region = Round(b.ClientRectangle, 4);
         return b;
     }
 
     public static TextBox Field(bool password = false) => new()
     {
-        BorderStyle = BorderStyle.FixedSingle, BackColor = FieldBg, ForeColor = Text,
+        BorderStyle = BorderStyle.None, BackColor = FieldBg, ForeColor = Text,
         Font = Font(11), UseSystemPasswordChar = password, Width = 240,
     };
+
+    /// <summary>Windows 11 text box frame around a borderless field: rounded 1px stroke, darker bottom line (accent while focused).</summary>
+    public static Panel Frame(TextBox box)
+    {
+        var p = new Panel { BackColor = FieldBg, Padding = new Padding(10, 7, 10, 4), Height = 34 };
+        box.Dock = DockStyle.Fill;
+        p.Controls.Add(box);
+        p.Click += (_, _) => box.Focus();
+        box.GotFocus += (_, _) => p.Invalidate();
+        box.LostFocus += (_, _) => p.Invalidate();
+        p.Resize += (_, _) => p.Region = Round(new Rectangle(0, 0, p.Width + 1, p.Height + 1), 4);
+        p.Paint += (_, e) =>
+        {
+            using var stroke = new Pen(Light ? Color.FromArgb(0xE5, 0xE5, 0xE5) : Color.FromArgb(0x3A, 0x3A, 0x3A));
+            e.Graphics.DrawRectangle(stroke, 0, 0, p.Width - 1, p.Height - 1);
+            var focused = box.Focused;
+            using var bottom = new Pen(focused ? Accent : Light ? Color.FromArgb(0x86, 0x86, 0x86) : Color.FromArgb(0x9A, 0x9A, 0x9A), focused ? 2 : 1);
+            e.Graphics.DrawLine(bottom, 1, p.Height - 1, p.Width - 2, p.Height - 1);
+        };
+        return p;
+    }
 
     public static Label Label(string text, float size = 10, FontStyle style = FontStyle.Regular, Color? color = null) => new()
     {
@@ -87,48 +125,71 @@ internal static class Theme
     }
 }
 
-/// <summary>First-run setup: cabinet, PC number, password.</summary>
+/// <summary>First-run setup (also the password-protected settings): cabinet, PC number, password, UI language.</summary>
 internal sealed class SetupForm : Form
 {
     private readonly TextBox _cab = Theme.Field(), _pc = Theme.Field(), _pw = Theme.Field(true);
-    public Shanyraq.Core.ShanyraqConfig.StudentSettings? Result { get; private set; }
+    private readonly ComboBox _lang = new() { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = Theme.Light ? FlatStyle.System : FlatStyle.Flat, Font = Theme.Font(10.5f), Width = 400 };
+    private readonly List<(Control C, string Key)> _texts = [];
+    public ShanyraqConfig.StudentSettings? Result { get; private set; }
+    /// <summary>The chosen UI language id.</summary>
+    public string Lang => L.Languages[Math.Max(0, _lang.SelectedIndex)].Id;
 
-    public SetupForm(Shanyraq.Core.ShanyraqConfig.StudentSettings? current = null)
+    public SetupForm(ShanyraqConfig.StudentSettings? current = null)
     {
         Theme.Apply(this);
-        Text = "Shanyraq — Оқушы — орнату";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(460, 400);
+        ClientSize = new Size(460, 466);
 
         var title = Theme.Label("Shanyraq", 18, FontStyle.Bold);
         title.Location = new Point(28, 22);
-        var sub = Theme.Label("Бұл компьютер қай кабинетте және нешінші компьютер?", 10, color: Theme.Muted);
+        var sub = Text_(Theme.Label("", 10, color: Theme.Muted), "SetupSub");
         sub.Location = new Point(30, 62);
         Controls.AddRange([title, sub]);
 
         var y = 104;
-        foreach (var (label, box) in new[] { ("Кабинет нөмірі:", _cab), ("Компьютер нөмірі:", _pc), ("Кабинет паролі:", _pw) })
+        foreach (var (label, box) in new (string, Control)[] { ("RoomNoLabel", _cab), ("PcNoLabel", _pc), ("RoomPwLabel", _pw), ("LangLabel", _lang) })
         {
-            var l = Theme.Label(label, 10, color: Theme.Muted);
+            var l = Text_(Theme.Label("", 10, color: Theme.Muted), label);
             l.Location = new Point(30, y);
-            box.Location = new Point(30, y + 24);
-            box.Width = 400;
-            Controls.AddRange([l, box]);
+            Control c = box is TextBox t ? Theme.Frame(t) : box;
+            c.Location = new Point(30, y + 24);
+            c.Width = 400;
+            Controls.AddRange([l, c]);
             y += 66;
         }
-        var hint = Theme.Label("Пароль мұғалім компьютеріндегімен бірдей болуы керек.", 9, color: Theme.Muted);
+        var hint = Text_(Theme.Label("", 9, color: Theme.Muted), "PwHint");
         hint.Location = new Point(30, y + 2);
-        var ok = Theme.Button("Орнату", Theme.Accent, Theme.AccentHover);
+        var ok = Text_(Theme.Button("", Theme.Accent, Theme.AccentHover), "Install");
         ok.SetBounds(290, y + 36, 140, 40);
         ok.Click += (_, _) => Submit();
         AcceptButton = ok;
         Controls.AddRange([hint, ok]);
 
+        foreach (var (_, name) in L.Languages) _lang.Items.Add(name);
+        _lang.BackColor = Theme.FieldBg;
+        _lang.ForeColor = Theme.Text;
+        _lang.SelectedIndex = Array.FindIndex(L.Languages, x => x.Id == L.Lang);
+        _lang.SelectedIndexChanged += (_, _) => { L.Set(Lang); Relabel(); }; // the form switches at once
+        Relabel();
+
         if (current is not null) { _cab.Text = current.Cab; _pc.Text = current.Pc.ToString(); _pw.Text = current.Pw; }
         Shown += (_, _) => { ActiveControl = ok; _cab.SelectionLength = 0; };
+    }
+
+    private T Text_<T>(T c, string key) where T : Control
+    {
+        _texts.Add((c, key));
+        return c;
+    }
+
+    private void Relabel()
+    {
+        Text = L.T("SetupTitle");
+        foreach (var (c, key) in _texts) c.Text = L.T(key);
     }
 
     private void Submit()
@@ -137,7 +198,7 @@ internal sealed class SetupForm : Form
         var pw = _pw.Text.Trim();
         if (cab.Length == 0 || pw.Length == 0 || !int.TryParse(_pc.Text.Trim(), out var pc) || pc < 0)
         {
-            MessageBox.Show(this, "Барлық өрісті толтырыңыз (компьютер нөмірі — сан).", "Қате", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(this, L.T("FillAll"), L.T("Error"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
         Result = new(cab, pc, pw);
@@ -150,7 +211,7 @@ internal sealed class NoticeForm : Form
 {
     public NoticeForm(string title, string text, Color titleColor, float textSize = 16)
     {
-        Theme.Apply(this);
+        Theme.Apply(this, popup: true);
         Text = title;
         TopMost = true;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -167,7 +228,7 @@ internal sealed class NoticeForm : Form
         body.MaximumSize = new Size(560, 0);
         body.Margin = new Padding(0, 14, 0, 18);
         panel.Controls.Add(body);
-        var ok = Theme.Button("Түсінікті", Theme.Accent, Theme.AccentHover);
+        var ok = Theme.Button(L.T("GotIt"), Theme.Accent, Theme.AccentHover);
         ok.Width = 150;
         ok.Click += (_, _) => Close();
         panel.Controls.Add(ok);
@@ -195,7 +256,7 @@ internal sealed class Banner : Form
         BackColor = Theme.Danger;
         AutoSize = true;
         AutoSizeMode = AutoSizeMode.GrowAndShrink;
-        var l = Theme.Label("Мұғалім компьютерді басқарып жатыр", 11, FontStyle.Bold);
+        var l = Theme.Label(L.T("Controlling"), 11, FontStyle.Bold);
         l.Margin = new Padding(16, 8, 16, 8);
         Controls.Add(new FlowLayoutPanel { AutoSize = true, Controls = { l }, BackColor = Theme.Danger });
         _hide.Tick += (_, _) => { _hide.Stop(); Hide(); };

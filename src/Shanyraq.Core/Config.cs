@@ -105,11 +105,18 @@ public sealed class ShanyraqConfig
         set => Root["blocklist"] = new JsonArray(value.Select(b => (JsonNode)b).ToArray());
     }
 
-    /// <summary>Teacher UI theme id (shanyraq, kiiz, tun, dala, system).</summary>
+    /// <summary>Teacher UI theme id: system, light or dark (older palette ids are read as system).</summary>
     public string? Theme
     {
         get => Root["theme"] is null ? null : Json.Str(Root["theme"]);
         set => Root["theme"] = value;
+    }
+
+    /// <summary>UI language: kk, ru or en (key "lang"; missing = Windows language if ru/en, else kk).</summary>
+    public string? Lang
+    {
+        get => Root["lang"] is null ? null : Json.Str(Root["lang"]);
+        set => Root["lang"] = value;
     }
 
     /// <summary>"Оқушыларға жазуға рұқсат": students may start a chat (key "chat_students", default true).</summary>

@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTeacher" xml:space="preserve"><value>Shanyraq — Учитель</value></data>
+  <data name="AppStudent" xml:space="preserve"><value>Shanyraq — Ученик</value></data>
+  <data name="PcName" xml:space="preserve"><value>ПК-{0:00}</value></data>
+  <data name="StateOn" xml:space="preserve"><value>В сети</value></data>
+  <data name="StateOff" xml:space="preserve"><value>Не в сети</value></data>
+  <data name="StateSelected" xml:space="preserve"><value>Выбран</value></data>
+  <data name="ToggleOn" xml:space="preserve"><value>Вкл.</value></data>
+  <data name="ToggleOff" xml:space="preserve"><value>Откл.</value></data>
+  <data name="Teacher" xml:space="preserve"><value>Учитель</value></data>
+  <data name="Me" xml:space="preserve"><value>Я</value></data>
+  <data name="Send" xml:space="preserve"><value>Отправить</value></data>
+  <data name="Ok" xml:space="preserve"><value>ОК</value></data>
+  <data name="Yes" xml:space="preserve"><value>Да</value></data>
+  <data name="No" xml:space="preserve"><value>Нет</value></data>
+  <data name="Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Подтверждение</value></data>
+  <data name="Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="More" xml:space="preserve"><value>Ещё</value></data>
+  <data name="Error" xml:space="preserve"><value>Ошибка</value></data>
+  <data name="ErrorFmt" xml:space="preserve"><value>Ошибка: {0}</value></data>
+  <data name="Loading" xml:space="preserve"><value>Загрузка…</value></data>
+  <data name="Quality" xml:space="preserve"><value>Качество:</value></data>
+  <data name="Speed" xml:space="preserve"><value>Скорость:</value></data>
+  <data name="QFast" xml:space="preserve"><value>Быстрое</value></data>
+  <data name="QMedium" xml:space="preserve"><value>Среднее</value></data>
+  <data name="QHigh" xml:space="preserve"><value>Высокое (Full HD)</value></data>
+  <data name="QFull" xml:space="preserve"><value>Полный размер</value></data>
+  <data name="SLight" xml:space="preserve"><value>Низкая (≈2 к/с)</value></data>
+  <data name="SMedium" xml:space="preserve"><value>Средняя (≈4 к/с)</value></data>
+  <data name="SFast" xml:space="preserve"><value>Высокая (≈8 к/с)</value></data>
+  <data name="TLight" xml:space="preserve"><value>Низкое</value></data>
+  <data name="TMedium" xml:space="preserve"><value>Среднее</value></data>
+  <data name="THigh" xml:space="preserve"><value>Высокое</value></data>
+  <data name="NavPcs" xml:space="preserve"><value>Компьютеры</value></data>
+  <data name="NavWall" xml:space="preserve"><value>Все экраны</value></data>
+  <data name="NavChat" xml:space="preserve"><value>Чат</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Параметры</value></data>
+  <data name="RoomTitle" xml:space="preserve"><value>Кабинет {0}</value></data>
+  <data name="OnlineCount" xml:space="preserve"><value>В сети {0} из {1} компьютеров</value></data>
+  <data name="InfoHint" xml:space="preserve"><value>Щёлкните плитку, чтобы выбрать компьютер. Если ничего не выбрано, действие применяется ко всем. Файлы можно перетащить в окно.</value></data>
+  <data name="SendFiles" xml:space="preserve"><value>Отправить файлы</value></data>
+  <data name="SendFilesTip" xml:space="preserve"><value>На выбранные компьютеры (если ничего не выбрано — на все компьютеры в сети)</value></data>
+  <data name="Screen" xml:space="preserve"><value>Экран</value></data>
+  <data name="Control" xml:space="preserve"><value>Управление</value></data>
+  <data name="Message" xml:space="preserve"><value>Сообщение</value></data>
+  <data name="Apps" xml:space="preserve"><value>Программы</value></data>
+  <data name="Lock" xml:space="preserve"><value>Блокировать</value></data>
+  <data name="Shutdown" xml:space="preserve"><value>Выключить</value></data>
+  <data name="Wake" xml:space="preserve"><value>Включить (Wake-on-LAN)</value></data>
+  <data name="Restart" xml:space="preserve"><value>Перезагрузить</value></data>
+  <data name="CloseBanned" xml:space="preserve"><value>Закрыть запрещённые программы</value></data>
+  <data name="Banlist" xml:space="preserve"><value>Список запретов…</value></data>
+  <data name="Enforce" xml:space="preserve"><value>Постоянный контроль</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>Выбрано: {0}</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Выбрать все</value></data>
+  <data name="ClearSel" xml:space="preserve"><value>Снять выбор</value></data>
+  <data name="ChatWith" xml:space="preserve"><value>Переписка</value></data>
+  <data name="OldVersion" xml:space="preserve"><value>старая версия ({0})</value></data>
+  <data name="Monitored" xml:space="preserve"><value>Под контролем</value></data>
+  <data name="NoStudents" xml:space="preserve"><value>Компьютеры учеников не найдены…</value></data>
+  <data name="ChatPageHint" xml:space="preserve"><value>Нажмите, чтобы открыть переписку с учеником.</value></data>
+  <data name="SecRoom" xml:space="preserve"><value>Кабинет</value></data>
+  <data name="RoomCard" xml:space="preserve"><value>Номер и пароль кабинета</value></data>
+  <data name="RoomCardDesc" xml:space="preserve"><value>Должны совпадать с настройками на компьютерах учеников</value></data>
+  <data name="RoomNo" xml:space="preserve"><value>Номер кабинета</value></data>
+  <data name="RoomPw" xml:space="preserve"><value>Пароль кабинета</value></data>
+  <data name="SecLook" xml:space="preserve"><value>Оформление</value></data>
+  <data name="ThemeT" xml:space="preserve"><value>Тема</value></data>
+  <data name="ThemeD" xml:space="preserve"><value>«Системная» следует светлому или тёмному режиму Windows</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>Системная</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Светлая</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Тёмная</value></data>
+  <data name="LangT" xml:space="preserve"><value>Тіл / Язык / Language</value></data>
+  <data name="LangD" xml:space="preserve"><value>Язык интерфейса программы</value></data>
+  <data name="LiveT" xml:space="preserve"><value>Живые эскизы</value></data>
+  <data name="LiveD" xml:space="preserve"><value>Снимки экранов на плитках постоянно обновляются</value></data>
+  <data name="AllowT" xml:space="preserve"><value>Ученики могут писать первыми</value></data>
+  <data name="AllowD" xml:space="preserve"><value>Если выключено, ученик может только отвечать учителю</value></data>
+  <data name="SecSystem" xml:space="preserve"><value>Система</value></data>
+  <data name="TrayT" xml:space="preserve"><value>Сворачивать в трей при закрытии</value></data>
+  <data name="TrayD" xml:space="preserve"><value>После закрытия окна программа продолжает работать в значке рядом с часами</value></data>
+  <data name="AutoT" xml:space="preserve"><value>Запускать вместе с Windows</value></data>
+  <data name="AutoD" xml:space="preserve"><value>При включении компьютера программа запускается свёрнутой в трей</value></data>
+  <data name="FillRoom" xml:space="preserve"><value>Укажите номер и пароль кабинета.</value></data>
+  <data name="SavedRoom" xml:space="preserve"><value>Сохранено: кабинет {0}.</value></data>
+  <data name="AutoFail" xml:space="preserve"><value>Не удалось сохранить автозапуск: {0}</value></data>
+  <data name="PickFiles" xml:space="preserve"><value>Файлы для отправки</value></data>
+  <data name="NoOnlineOrFile" xml:space="preserve"><value>Нет компьютеров в сети или файлов.</value></data>
+  <data name="Sending" xml:space="preserve"><value>Отправка: файлов {0} → компьютеров {1}…</value></data>
+  <data name="SentResult" xml:space="preserve"><value>Готово: успешно {0}, с ошибкой {1}</value></data>
+  <data name="NoOnline" xml:space="preserve"><value>Нет компьютеров в сети.</value></data>
+  <data name="ConfirmShutdown" xml:space="preserve"><value>Выключить компьютеры ({0})?</value></data>
+  <data name="ConfirmRestart" xml:space="preserve"><value>Перезагрузить компьютеры ({0})?</value></data>
+  <data name="ConfirmLock" xml:space="preserve"><value>Заблокировать компьютеры ({0})?</value></data>
+  <data name="CmdDone" xml:space="preserve"><value>Команда выполнена: {0}/{1}</value></data>
+  <data name="WakeNone" xml:space="preserve"><value>Нет выключенных компьютеров, которые можно включить (MAC-адрес запоминается, когда компьютер хотя бы раз был в сети).</value></data>
+  <data name="WakeSent" xml:space="preserve"><value>Сигнал включения отправлен: компьютеров {0} (в BIOS должен быть включён Wake-on-LAN).</value></data>
+  <data name="PickOneScreen" xml:space="preserve"><value>Выберите один компьютер, чтобы посмотреть его экран.</value></data>
+  <data name="PickOneControl" xml:space="preserve"><value>Выберите один компьютер для управления.</value></data>
+  <data name="PickOneApps" xml:space="preserve"><value>Выберите один компьютер, чтобы увидеть список программ.</value></data>
+  <data name="PcOff" xml:space="preserve"><value>Компьютер выключен.</value></data>
+  <data name="OldAgent" xml:space="preserve"><value>На компьютере {0} устаревшая программа (версия {1}, нужна {2}).
+
+Переустановите программу ученика на этом компьютере.</value></data>
+  <data name="OldAgentTitle" xml:space="preserve"><value>Устаревшая версия</value></data>
+  <data name="MsgPrompt" xml:space="preserve"><value>Сообщение ученикам (компьютеров: {0}):</value></data>
+  <data name="MsgText" xml:space="preserve"><value>Текст:</value></data>
+  <data name="MsgSent" xml:space="preserve"><value>Сообщение отправлено: {0}/{1}</value></data>
+  <data name="BanTitle" xml:space="preserve"><value>Список запретов</value></data>
+  <data name="BanPrompt" xml:space="preserve"><value>Названия программ, которые нужно закрывать (через запятую).
+Например: steam, discord, cs2, telegram</value></data>
+  <data name="BanNames" xml:space="preserve"><value>Названия:</value></data>
+  <data name="BanSaved" xml:space="preserve"><value>Список запретов сохранён: программ {0}.</value></data>
+  <data name="EnforceAskOn" xml:space="preserve"><value>Включить постоянный контроль на компьютерах ({0})?
+Запрещённые программы закрываются автоматически каждые 5 секунд.</value></data>
+  <data name="EnforceAskOff" xml:space="preserve"><value>Выключить постоянный контроль на компьютерах ({0})?
+Запрещённые программы больше не будут закрываться автоматически.</value></data>
+  <data name="EnforcedOn" xml:space="preserve"><value>Контроль включён: компьютеров {0}.</value></data>
+  <data name="EnforcedOff" xml:space="preserve"><value>Контроль выключен: компьютеров {0}.</value></data>
+  <data name="CloseBannedAsk" xml:space="preserve"><value>Закрыть эти программы на компьютерах ({0})?
+{1}</value></data>
+  <data name="Closing" xml:space="preserve"><value>Закрытие…</value></data>
+  <data name="ClosedResult" xml:space="preserve"><value>Готово: закрыто программ: {0} (компьютеров: {1}).</value></data>
+  <data name="FirstRun" xml:space="preserve"><value>Введите номер и пароль кабинета (такие же, как на компьютерах учеников).</value></data>
+  <data name="RoomNoLabel" xml:space="preserve"><value>Номер кабинета:</value></data>
+  <data name="RoomPwLabel" xml:space="preserve"><value>Пароль кабинета:</value></data>
+  <data name="PcNoLabel" xml:space="preserve"><value>Номер компьютера:</value></data>
+  <data name="TrayHint" xml:space="preserve"><value>Shanyraq работает в трее</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>Открыть</value></data>
+  <data name="Exit" xml:space="preserve"><value>Выход</value></data>
+  <data name="TrayTip" xml:space="preserve"><value>Кабинет {0} · в сети {1}/{2}</value></data>
+  <data name="ChatEmpty" xml:space="preserve"><value>Сообщений пока нет. Напишите внизу и нажмите Enter.</value></data>
+  <data name="ChatTitle" xml:space="preserve"><value>{0} — переписка</value></data>
+  <data name="ChatHint" xml:space="preserve"><value>Enter — отправить · Shift+Enter — новая строка</value></data>
+  <data name="ChatOld" xml:space="preserve"><value>Программа ученика на этом компьютере устарела: сообщение появится на экране, но ученик не сможет ответить.</value></data>
+  <data name="ChatPcOff" xml:space="preserve"><value>компьютер выключен</value></data>
+  <data name="ChatSending" xml:space="preserve"><value>отправка…</value></data>
+  <data name="ChatFailed" xml:space="preserve"><value>не отправлено</value></data>
+  <data name="ChatQueued" xml:space="preserve"><value>в очереди</value></data>
+  <data name="ChatWithTeacher" xml:space="preserve"><value>Переписка с учителем · {0}</value></data>
+  <data name="ProcsTitle" xml:space="preserve"><value>{0} — открытые программы</value></data>
+  <data name="ColApp" xml:space="preserve"><value>Программа</value></data>
+  <data name="ColTitle" xml:space="preserve"><value>Заголовок окна</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Обновить</value></data>
+  <data name="CloseSelected" xml:space="preserve"><value>Закрыть выбранные</value></data>
+  <data name="AddBan" xml:space="preserve"><value>Добавить в запреты</value></data>
+  <data name="ProcsFail" xml:space="preserve"><value>Не удалось получить список (компьютер выключен?)</value></data>
+  <data name="ProcsCount" xml:space="preserve"><value>Открыто программ: {0}</value></data>
+  <data name="ProcsAsk" xml:space="preserve"><value>Закрыть программы ({0})? Несохранённые данные будут потеряны.</value></data>
+  <data name="ProcsClosed" xml:space="preserve"><value>Закрыто: {0}</value></data>
+  <data name="ProcsBanned" xml:space="preserve"><value>Добавлено в запреты: {0}</value></data>
+  <data name="ScreenTitle" xml:space="preserve"><value>{0} — экран</value></data>
+  <data name="ControlTitle" xml:space="preserve"><value>{0} — управление (мышь и клавиатура работают в этом окне)</value></data>
+  <data name="Waiting" xml:space="preserve"><value>Ожидание действий…</value></data>
+  <data name="ScreenStat" xml:space="preserve"><value>{0} КБ · {1:0.0} с</value></data>
+  <data name="ScreenFail" xml:space="preserve"><value>Не удалось получить экран (компьютер выключен?)</value></data>
+  <data name="NoAck" xml:space="preserve"><value>Компьютер ученика не ответил (возможно, программа устарела)</value></data>
+  <data name="Acked" xml:space="preserve"><value>Компьютер ученика принял действий: {0}</value></data>
+  <data name="WallTitle" xml:space="preserve"><value>Все экраны — компьютеров: {0}  (двойной щелчок — управление, F11 — во весь экран)</value></data>
+  <data name="TileFps" xml:space="preserve"><value>{0} · {1:0.0} к/с</value></data>
+  <data name="WallFail" xml:space="preserve"><value>Не удалось получить экран…</value></data>
+  <data name="WallStats" xml:space="preserve"><value>видно {0}/{1} · в среднем {2:0.0} к/с · сеть ≈ {3:0.0} МБ/с ({4:0} Мбит/с)</value></data>
+  <data name="BlockedClosed" xml:space="preserve"><value>Программа «{0}» запрещена и была закрыта.</value></data>
+  <data name="MsgFromTeacher" xml:space="preserve"><value>Сообщение от учителя</value></data>
+  <data name="FileFromTeacher" xml:space="preserve"><value>Учитель отправил файл:
+{0}</value></data>
+  <data name="PortBusy" xml:space="preserve"><value>Сетевой порт занят ({0}/{1}): {2}</value></data>
+  <data name="TrayRoomPc" xml:space="preserve"><value>Кабинет {0} · {1}</value></data>
+  <data name="WriteTeacher" xml:space="preserve"><value>Написать учителю</value></data>
+  <data name="ChatDisabled" xml:space="preserve"><value>Учитель запретил ученикам писать</value></data>
+  <data name="NoTeacher" xml:space="preserve"><value>Программа учителя не найдена</value></data>
+  <data name="SettingsEll" xml:space="preserve"><value>Параметры…</value></data>
+  <data name="SetupTitle" xml:space="preserve"><value>Shanyraq — Ученик — настройка</value></data>
+  <data name="SetupSub" xml:space="preserve"><value>В каком кабинете этот компьютер и какой у него номер?</value></data>
+  <data name="PwHint" xml:space="preserve"><value>Пароль должен совпадать с паролем на компьютере учителя.</value></data>
+  <data name="Install" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="FillAll" xml:space="preserve"><value>Заполните все поля (номер компьютера — число).</value></data>
+  <data name="GotIt" xml:space="preserve"><value>Понятно</value></data>
+  <data name="Controlling" xml:space="preserve"><value>Учитель управляет компьютером</value></data>
+  <data name="LangLabel" xml:space="preserve"><value>Тіл / Язык / Language:</value></data>
+</root>

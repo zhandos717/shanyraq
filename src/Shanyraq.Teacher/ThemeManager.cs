@@ -1,62 +1,69 @@
+using Shanyraq.Core;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
-using Microsoft.Win32;
-using Shanyraq.Core;
+using System.Windows.Media;
 
 namespace Shanyraq.Teacher;
 
-/// <summary>Swaps the palette dictionary (Themes/*.xaml, all with the same keys) at runtime.</summary>
+#pragma warning disable WPF0001 // ThemeMode (Fluent) is marked experimental in .NET 9
+
+/// <summary>
+/// Windows 11 look: WPF's built-in Fluent theme via <see cref="Application.ThemeMode"/> ("System" follows Windows
+/// light/dark; the accent is the user's Windows accent colour), Mica behind main windows, acrylic behind dialogs.
+/// </summary>
 public static class ThemeManager
 {
-    public sealed record Theme(string Id, string Name, string? File);
-
-    public const string Default = "shanyraq";
-
-    public static readonly Theme[] All =
-    [
-        new("shanyraq", "Шаңырақ", "Shanyraq"),
-        new("kiiz", "Киіз", "Kiiz"),
-        new("tun", "Түн", "Tun"),
-        new("dala", "Дала", "Dala"),
-        new("system", "Жүйе", null), // follows Windows: Шаңырақ when dark, Киіз when light
-    ];
-
-    public static string Current { get; private set; } = Default;
-
-    public static bool IsDark => Application.Current.Resources["IsDark"] is true;
-
-    static ThemeManager()
+    public sealed record Theme(string Id, string Key)
     {
-        SystemEvents.UserPreferenceChanged += (_, e) =>
-        {
-            if (Current == "system" && e.Category is UserPreferenceCategory.General or UserPreferenceCategory.Color)
-                Application.Current.Dispatcher.BeginInvoke(() => Apply("system"));
-        };
+        public string Name => L.T(Key);
     }
 
+    public static readonly Theme[] All = [new("system", "ThemeSystem"), new("light", "ThemeLight"), new("dark", "ThemeDark")];
+
+    public static string Current { get; private set; } = "system";
+
+    /// <summary>Unknown ids (also the old palettes: shanyraq, kiiz, tun, dala) map to "system".</summary>
     public static Theme Find(string? id) => All.FirstOrDefault(t => t.Id == id) ?? All[0];
-
-    /// <summary>The concrete palette file for a theme id ("system" resolves to a light or dark palette).</summary>
-    private static string FileOf(string id) => Find(id) is { File: { } f } ? f : SystemTheme.AppsUseLight() ? "Kiiz" : "Shanyraq";
-
-    public static ResourceDictionary Palette(string id) => new() { Source = new Uri($"pack://application:,,,/Themes/{FileOf(id)}.xaml") };
 
     public static void Apply(string? id)
     {
         Current = Find(id).Id;
-        Application.Current.Resources.MergedDictionaries[0] = Palette(Current);
-        foreach (Window w in Application.Current.Windows) UpdateTitleBar(w);
+        var app = Application.Current;
+        app.ThemeMode = Current switch { "light" => ThemeMode.Light, "dark" => ThemeMode.Dark, _ => ThemeMode.System };
+        EnsureStyles(app.Resources);
+    }
+
+    private static bool _styled;
+
+    /// <summary>Button styles derived from Fluent's (built once: they only reference theme brushes dynamically).</summary>
+    private static void EnsureStyles(ResourceDictionary res)
+    {
+        if (_styled) return;
+        _styled = true;
+        var glyph = (DataTemplate)res["GlyphContent"];
+        var baseStyle = (Style)(res["DefaultButtonStyle"] ?? Application.Current.FindResource(typeof(Button)));
+        Style Derived(Style basedOn, params (DependencyProperty P, object V)[] setters)
+        {
+            var s = new Style(typeof(Button), basedOn);
+            s.Setters.Add(new Setter(ContentControl.ContentTemplateProperty, glyph));
+            foreach (var (p, v) in setters) s.Setters.Add(new Setter(p, v));
+            return s;
+        }
+        res[typeof(Button)] = Derived(baseStyle);
+        res["Primary"] = Derived((Style)res["AccentButtonStyle"]);
+        res["Quiet"] = Derived(baseStyle, (Control.BackgroundProperty, Brushes.Transparent), (Control.BorderBrushProperty, Brushes.Transparent));
     }
 
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
-    /// <summary>DWMWA_USE_IMMERSIVE_DARK_MODE (20) matching the palette (affects the frame and shadow).</summary>
-    public static void UpdateTitleBar(Window w)
+    /// <summary>DWMWA_SYSTEMBACKDROP_TYPE: 2 = Mica (main windows), 3 = acrylic (dialogs). No effect before Windows 11 22H2.</summary>
+    public static void SetBackdrop(Window w, bool dialog)
     {
         var h = new WindowInteropHelper(w).Handle;
         if (h == IntPtr.Zero) return;
-        var dark = IsDark ? 1 : 0;
-        DwmSetWindowAttribute(h, 20, ref dark, sizeof(int));
+        var type = dialog ? 3 : 2;
+        DwmSetWindowAttribute(h, 38, ref type, sizeof(int));
     }
 }

@@ -21,29 +21,29 @@ public sealed record AppInfo(int Pid, string Name, string Title)
         : null;
 }
 
-/// <summary>Screen presets used by the teacher UI (label → max width, JPEG quality).</summary>
+/// <summary>Screen presets used by the teacher UI (string key → max width, JPEG quality).</summary>
 public static class Presets
 {
-    public static readonly (string Label, int W, int Q)[] Quality =
+    public static readonly (string Key, int W, int Q)[] Quality =
     [
-        ("Жылдам", 960, 50),
-        ("Орташа", 1280, 70),
-        ("Жоғары (Full HD)", 1920, 85),
-        ("Толық өлшем", 0, 92),
+        ("QFast", 960, 50),
+        ("QMedium", 1280, 70),
+        ("QHigh", 1920, 85),
+        ("QFull", 0, 92),
     ];
 
-    public static readonly (string Label, double Interval)[] Speeds =
+    public static readonly (string Key, double Interval)[] Speeds =
     [
-        ("Жеңіл (≈2 к/с)", 0.5),
-        ("Орташа (≈4 к/с)", 0.25),
-        ("Жылдам (≈8 к/с)", 0.12),
+        ("SLight", 0.5),
+        ("SMedium", 0.25),
+        ("SFast", 0.12),
     ];
 
-    public static readonly (string Label, double Scale, int Q)[] TileQuality =
+    public static readonly (string Key, double Scale, int Q)[] TileQuality =
     [
-        ("Жеңіл", 0.9, 40),
-        ("Орташа", 1.25, 55),
-        ("Жоғары", 1.8, 70),
+        ("TLight", 0.9, 40),
+        ("TMedium", 1.25, 55),
+        ("THigh", 1.8, 70),
     ];
 }
 

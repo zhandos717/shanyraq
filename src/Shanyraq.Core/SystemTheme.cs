@@ -16,4 +16,17 @@ public static class SystemTheme
         }
         catch { return false; }
     }
+
+    /// <summary>The user's Windows accent colour as 0xRRGGBB (Settings → Personalization → Colors); Windows default blue if unknown.</summary>
+    public static int AccentRgb()
+    {
+        try
+        {
+            using var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\DWM");
+            if (k?.GetValue("AccentColor") is int abgr) // stored as 0xAABBGGRR
+                return (abgr & 0xFF) << 16 | (abgr >> 8 & 0xFF) << 8 | (abgr >> 16 & 0xFF);
+        }
+        catch { }
+        return 0x0078D4;
+    }
 }

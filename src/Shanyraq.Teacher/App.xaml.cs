@@ -9,7 +9,7 @@ namespace Shanyraq.Teacher;
 
 /// <summary>
 /// Options: --config &lt;file&gt;, --demo (fake classroom, no network, nothing saved),
-/// --screenshot &lt;png&gt; [--view main|wall|procs|chat|chat-old] (render a window to PNG and exit), --theme &lt;id&gt;,
+/// --screenshot &lt;png&gt; [--view main|chats|settings|wall|procs|chat|chat-old] (render a window to PNG and exit), --theme system|light|dark, --lang kk|ru|en (not saved),
 /// --tray (start hidden in the tray, used by autostart), --selftest-tray &lt;log&gt; (hide, reopen, exit; for tests).
 /// A "teacher" argument is accepted and ignored.
 /// </summary>
@@ -26,11 +26,12 @@ public partial class App : Application
 
         var config = demo ? ShanyraqConfig.InMemory() : ShanyraqConfig.Load(Opt("--config"));
         if (demo) config.Teacher = new("214", "demo");
+        L.Set(Opt("--lang") ?? config.Lang);
         ThemeManager.Apply(Opt("--theme") ?? config.Theme);
         if (config.Teacher is null)
         {
-            var r = Dialogs.Prompt(null, "Shanyraq", "Кабинет нөмірі мен паролін енгізіңіз (оқушы компьютерлеріндегімен бірдей).",
-                ("Кабинет нөмірі:", ""), ("*Кабинет паролі:", ""));
+            var r = Dialogs.Prompt(null, "Shanyraq", L.T("FirstRun"),
+                (L.T("RoomNoLabel"), ""), ("*" + L.T("RoomPwLabel"), ""));
             if (r is null || r[0].Trim().Length == 0 || r[1].Trim().Length == 0) { Shutdown(); return; }
             config.Update(_ => config.Teacher = new(r[0].Trim(), r[1].Trim()));
         }
@@ -51,7 +52,7 @@ public partial class App : Application
                 if (!config.TrayHintShown)
                 {
                     config.Update(_ => config.TrayHintShown = true);
-                    _tray.Hint("Shanyraq трейде жұмыс істеп тұр");
+                    _tray.Hint(L.T("TrayHint"));
                 }
             };
             main.Closed += (_, _) => Quit();
@@ -86,8 +87,10 @@ public partial class App : Application
                 "procs" => new ProcessesWindow(room, room.Students[1], main),
                 "chat" => room.OpenChat(room.Students.First(s => s.Pc == 3), main),
                 "chat-old" => room.OpenChat(room.Students.First(s => s.Pc == 9), main),
+                "settings" or "chats" => main,
                 _ => main,
             };
+            if (Opt("--view") is "settings" or "chats") main.ShowPage(Opt("--view")!);
             if (target != main) { target.Show(); target.Activate(); }
             var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(args.Contains("--demo") ? 2.5 : 8) };
             timer.Tick += (_, _) => { timer.Stop(); Save(target, png); Shutdown(); };
@@ -140,21 +143,31 @@ public partial class App : Application
         }) { IsBackground = true, Name = "activation" }.Start();
     }
 
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmGetWindowAttribute(IntPtr h, int attr, out NativeRect r, int size);
+    private struct NativeRect { public int Left, Top, Right, Bottom; }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
+
+    /// <summary>Renders the window itself (PW_RENDERFULLCONTENT, title bar included) to a PNG, whatever covers it on screen.</summary>
     private static void Save(Window w, string path)
     {
-        var el = (FrameworkElement)VisualTreeHelper.GetChild(w, 0); // template root: includes the title bar
-        var dpi = VisualTreeHelper.GetDpi(w);
-        var rtb = new RenderTargetBitmap((int)(el.ActualWidth * dpi.DpiScaleX), (int)(el.ActualHeight * dpi.DpiScaleY), dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
-        var dv = new DrawingVisual();
-        using (var dc = dv.RenderOpen())
+        w.UpdateLayout();
+        var h = new System.Windows.Interop.WindowInteropHelper(w).Handle;
+        DwmGetWindowAttribute(h, 9, out var r, 16); // DWMWA_EXTENDED_FRAME_BOUNDS: visible frame without the shadow
+        GetWindowRect(h, out var wr);
+        using var full = new System.Drawing.Bitmap(wr.Right - wr.Left, wr.Bottom - wr.Top);
+        using (var g = System.Drawing.Graphics.FromImage(full))
         {
-            dc.DrawRectangle(w.Background, null, new Rect(0, 0, el.ActualWidth, el.ActualHeight));
-            dc.DrawRectangle(new VisualBrush(el), null, new Rect(0, 0, el.ActualWidth, el.ActualHeight));
+            var dc = g.GetHdc();
+            PrintWindow(h, dc, 2);
+            g.ReleaseHdc(dc);
         }
-        rtb.Render(dv);
-        var enc = new PngBitmapEncoder();
-        enc.Frames.Add(BitmapFrame.Create(rtb));
-        using var f = File.Create(path);
-        enc.Save(f);
+        using var bmp = full.Clone(new System.Drawing.Rectangle(r.Left - wr.Left, r.Top - wr.Top, r.Right - r.Left, r.Bottom - r.Top), full.PixelFormat);
+        bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr h, out NativeRect r);
 }

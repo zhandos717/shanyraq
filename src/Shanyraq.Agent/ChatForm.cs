@@ -31,7 +31,7 @@ internal sealed class ChatForm : Form
     {
         (_send, _delivered) = (send, delivered);
         Theme.Apply(this);
-        Text = $"Мұғаліммен хат алмасу · ПК-{pc:00}";
+        Text = L.F("ChatWithTeacher", L.Pc(pc));
         FormBorderStyle = FormBorderStyle.FixedToolWindow;
         MaximizeBox = MinimizeBox = false;
         TopMost = true;
@@ -41,7 +41,7 @@ internal sealed class ChatForm : Form
         ClientSize = new Size(360, 460);
 
         var bottom = new Panel { Dock = DockStyle.Bottom, Height = 84, BackColor = Theme.Card, Padding = new Padding(12, 10, 12, 6) };
-        var sendBtn = Theme.Button("Жіберу", Theme.Accent, Theme.AccentHover);
+        var sendBtn = Theme.Button(L.T("Send"), Theme.Accent, Theme.AccentHover);
         sendBtn.Dock = DockStyle.Right;
         sendBtn.Width = 92;
         sendBtn.Click += (_, _) => _ = SendAsync();
@@ -50,7 +50,7 @@ internal sealed class ChatForm : Form
         var gap = new Panel { Dock = DockStyle.Right, Width = 8, BackColor = Theme.Card };
         var row = new Panel { Dock = DockStyle.Top, Height = 44, BackColor = Theme.Card };
         row.Controls.AddRange([field, gap, sendBtn]);
-        _hint.Text = "Enter — жіберу, Shift+Enter — жаңа жол";
+        _hint.Text = L.T("ChatHint");
         _hint.Dock = DockStyle.Bottom;
         _hint.AutoSize = false;
         _hint.Height = 20;
@@ -118,7 +118,7 @@ internal sealed class ChatForm : Form
     }
 
     private static string Meta(ChatMessage m, bool pending) =>
-        (m.FromTeacher ? "Мұғалім · " : "Мен · ") + m.At.ToLocalTime().ToString("HH:mm") + (pending ? " · кезекте" : "");
+        L.T(m.FromTeacher ? "Teacher" : "Me") + " · " + m.At.ToLocalTime().ToString("HH:mm") + (pending ? " · " + L.T("ChatQueued") : "");
 
     /// <summary>Own lines go to the right edge, teacher lines stay left.</summary>
     private void Relayout()
@@ -138,7 +138,7 @@ internal sealed class ChatForm : Form
         _input.Clear();
         ChatMessage m;
         try { m = await _send(text); }
-        catch { _hint.Text = "Жіберілмеді"; return; }
+        catch { _hint.Text = L.T("ChatFailed"); return; }
         Add(m, !_delivered(m.Id));
     }
 
@@ -148,7 +148,7 @@ internal sealed class ChatForm : Form
         {
             var (id, meta, at) = _pending[i];
             if (!_delivered(id)) continue;
-            meta.Text = "Мен · " + at.ToLocalTime().ToString("HH:mm");
+            meta.Text = L.T("Me") + " · " + at.ToLocalTime().ToString("HH:mm");
             _pending.RemoveAt(i);
         }
     }

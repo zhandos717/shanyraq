@@ -5,7 +5,7 @@ using Shanyraq.Core;
 namespace Shanyraq.Teacher;
 
 /// <summary>Open applications on one student: refresh, close selected, add to the ban list.</summary>
-public sealed class ProcessesWindow : ChromeWindow
+public sealed class ProcessesWindow : AppWindow
 {
     private readonly Classroom _room;
     private readonly StudentVm _s;
@@ -14,26 +14,26 @@ public sealed class ProcessesWindow : ChromeWindow
         AutoGenerateColumns = false, IsReadOnly = true, SelectionMode = DataGridSelectionMode.Extended,
         HeadersVisibility = DataGridHeadersVisibility.Column, Margin = new Thickness(16, 0, 16, 8),
     };
-    private readonly TextBlock _info = new() { Text = "Жүктелуде…", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), Style = Dialogs.StyleOf("Secondary") };
+    private readonly TextBlock _info = new() { Text = L.T("Loading"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), Style = Dialogs.StyleOf("Secondary") };
 
     public ProcessesWindow(Classroom room, StudentVm s, Window owner)
     {
         (_room, _s) = (room, s);
-        Title = $"{s.Name} — ашық бағдарламалар";
+        Title = L.F("ProcsTitle", s.Name);
         (Width, Height) = (820, 520);
         Owner = owner;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-        _grid.Columns.Add(new DataGridTextColumn { Header = "БАҒДАРЛАМА", Binding = new System.Windows.Data.Binding(nameof(AppInfo.Name)), Width = 170 });
-        _grid.Columns.Add(new DataGridTextColumn { Header = "ТЕРЕЗЕ АТАУЫ", Binding = new System.Windows.Data.Binding(nameof(AppInfo.Title)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        _grid.Columns.Add(new DataGridTextColumn { Header = L.T("ColApp"), Binding = new System.Windows.Data.Binding(nameof(AppInfo.Name)), Width = 170 });
+        _grid.Columns.Add(new DataGridTextColumn { Header = L.T("ColTitle"), Binding = new System.Windows.Data.Binding(nameof(AppInfo.Title)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
         _grid.Columns.Add(new DataGridTextColumn { Header = "PID", Binding = new System.Windows.Data.Binding(nameof(AppInfo.Pid)), Width = 80 });
 
         var root = new DockPanel();
         Content = root;
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(16, 0, 16, 14) };
-        row.Children.Add(Dialogs.Button("Жаңарту", "", () => _ = Load()));
-        row.Children.Add(Dialogs.Button("Белгіленгенді жабу", "", () => _ = CloseSelected(), "Destructive"));
-        row.Children.Add(Dialogs.Button("Тыйым тізіміне қосу", "", Ban));
+        row.Children.Add(Dialogs.Button(L.T("Refresh"), "", () => _ = Load()));
+        row.Children.Add(Dialogs.Button(L.T("CloseSelected"), "", () => _ = CloseSelected()));
+        row.Children.Add(Dialogs.Button(L.T("AddBan"), "", Ban));
         row.Children.Add(_info);
         DockPanel.SetDock(row, Dock.Bottom);
         root.Children.Add(row);
@@ -48,16 +48,16 @@ public sealed class ProcessesWindow : ChromeWindow
         List<AppInfo>? apps = null;
         try { apps = await _room.GetAppsAsync(_s); } catch { }
         _grid.ItemsSource = apps;
-        _info.Text = apps is null ? "Тізім алынбады (компьютер өшірулі?)" : $"Ашық бағдарлама: {apps.Count}";
+        _info.Text = apps is null ? L.T("ProcsFail") : L.F("ProcsCount", apps.Count);
     }
 
     private async Task CloseSelected()
     {
         var pids = Picked.Select(a => a.Pid).ToList();
-        if (pids.Count == 0 || !Dialogs.Confirm(this, $"{pids.Count} бағдарлама жабылсын? Сақталмаған жұмыс жоғалады.")) return;
+        if (pids.Count == 0 || !Dialogs.Confirm(this, L.F("ProcsAsk", pids.Count))) return;
         int? n = null;
         try { n = _room.Demo ? pids.Count : await _room.Client.KillAsync(_s.Ip, pids, []); } catch { }
-        _info.Text = $"Жабылды: {n ?? 0}";
+        _info.Text = L.F("ProcsClosed", n ?? 0);
         await Task.Delay(1500);
         await Load();
     }
@@ -69,6 +69,6 @@ public sealed class ProcessesWindow : ChromeWindow
         var bl = _room.Config.Blocklist;
         bl.AddRange(names.Where(n => !bl.Contains(n, StringComparer.OrdinalIgnoreCase)));
         _room.Config.Update(_ => _room.Config.Blocklist = bl);
-        _info.Text = "Тыйым тізіміне қосылды: " + string.Join(", ", names.Order());
+        _info.Text = L.F("ProcsBanned", string.Join(", ", names.Order()));
     }
 }

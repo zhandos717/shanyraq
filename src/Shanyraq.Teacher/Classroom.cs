@@ -18,22 +18,25 @@ public sealed class StudentVm(string ip, int pc, string mac) : Observable
     public DateTime Seen = DateTime.MinValue;
 
     public int Pc { get => _pc; set { if (Set(ref _pc, value)) Raise(nameof(Name)); } }
-    public string Name => $"ПК-{Pc:00}";
+    public string Name => L.Pc(Pc);
     public string Mac { get => _mac; set => Set(ref _mac, value); }
     public string App { get => _app; set => Set(ref _app, value); }
     public string Ver { get => _ver; set { if (Set(ref _ver, value)) Raise(nameof(IsOld), nameof(OldText)); } }
     public bool Pol { get => _pol; set => Set(ref _pol, value); }
     public bool IsOld => Online && Ver != Wire.Version;
-    public string OldText => $"ескі нұсқа ({Ver})";
+    public string OldText => L.F("OldVersion", Ver);
     public bool Selected { get => _selected; set { if (Set(ref _selected, value)) Raise(nameof(StateText)); } }
     public bool Online { get => _online; private set { if (Set(ref _online, value)) Raise(nameof(StateText), nameof(IsOld)); } }
-    public string StateText => Selected ? "Белгіленді" : Online ? "Қосулы" : "Өшірулі";
+    public string StateText => L.T(Selected ? "StateSelected" : Online ? "StateOn" : "StateOff");
     public ImageSource? Thumb { get => _thumb; set => Set(ref _thumb, value); }
     /// <summary>The agent advertised "chat" in its last here reply (otherwise chat falls back to one-way "msg").</summary>
     public bool CanChat { get => _canChat; set => Set(ref _canChat, value); }
     public int Unread { get => _unread; set { if (Set(ref _unread, value)) Raise(nameof(HasUnread), nameof(UnreadText)); } }
     public bool HasUnread => Unread > 0;
     public string UnreadText => Unread > 9 ? "9+" : Unread.ToString();
+
+    /// <summary>Re-reads the texts after a language change.</summary>
+    public void Relabel() => Raise(nameof(Name), nameof(StateText), nameof(OldText));
 
     public void Refresh()
     {
@@ -61,6 +64,8 @@ public sealed class Classroom : Observable
     public ShanyraqConfig Config => _config;
     public string Cabinet => Client.Cabinet;
     public int OnlineCount => Students.Count(s => s.Online);
+    public string RoomTitle => L.F("RoomTitle", Cabinet);
+    public string OnlineText => L.F("OnlineCount", OnlineCount, Students.Count);
     public int SelectedCount => Students.Count(s => s.Selected);
     public bool LiveThumbs { get => _liveThumbs; set => Set(ref _liveThumbs, value); }
 
@@ -73,6 +78,11 @@ public sealed class Classroom : Observable
         History = new ChatHistory(demo ? null : ChatHistory.DefaultDirectory);
         foreach (var (ip, d) in config.Known) Add(ip, d.Pc, d.Mac);
         if (demo) DemoData.Fill(this);
+        L.Changed += () =>
+        {
+            Raise(nameof(RoomTitle), nameof(OnlineText));
+            foreach (var s in Students) s.Relabel();
+        };
     }
 
     internal StudentVm Add(string ip, int pc, string mac)
@@ -96,7 +106,7 @@ public sealed class Classroom : Observable
     {
         _config.Update(_ => _config.Teacher = new(cab, pw));
         Client = new TeacherClient(cab, pw) { ChatPort = Client.ChatPort, StudentsMayWrite = _config.StudentsMayWrite };
-        Raise(nameof(Cabinet));
+        Raise(nameof(Cabinet), nameof(RoomTitle));
     }
 
     /// <summary>A student line arrived (after it was stored); the tray shows it while the window is hidden.</summary>
@@ -240,7 +250,7 @@ public sealed class Classroom : Observable
         _wasOn.Clear();
         _wasOn.UnionWith(nowOn);
         if (changed) _config.Update(_ => _config.Known = Students.ToDictionary(s => s.Ip, s => (s.Pc, s.Mac)));
-        Raise(nameof(OnlineCount));
+        Raise(nameof(OnlineCount), nameof(OnlineText));
     }
 
     // ---------------------------------------------------------------- thumbnails

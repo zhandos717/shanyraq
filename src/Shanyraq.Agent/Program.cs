@@ -14,6 +14,7 @@ namespace Shanyraq.Agent;
 ///   --echo-chat           answer every teacher chat line with "echo: …" (testing)
 ///   --screenshot-chat &lt;png&gt; render the chat window with sample lines to a PNG and exit
 ///   --screenshot &lt;png&gt;   render the setup window to a PNG and exit
+///   --lang kk|ru|en       UI language for this run; --theme light|dark  colours for this run (screenshots)
 ///   student               accepted and ignored (earlier command line)
 /// </summary>
 internal static class Program
@@ -25,16 +26,13 @@ internal static class Program
         bool Flag(string name) => args.Contains(name);
 
         ApplicationConfiguration.Initialize();
+        L.Set(Opt("--lang") ?? ShanyraqConfig.Load(Opt("--config")).Lang);
 
         if (Opt("--screenshot") is { } png)
         {
             using var f = new SetupForm(new("214", 7, "secret"));
-            f.CreateControl();
             f.Show();
-            Application.DoEvents();
-            using var bmp = new Bitmap(f.Width, f.Height);
-            f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
-            bmp.Save(png, System.Drawing.Imaging.ImageFormat.Png);
+            Snap(f, png);
             return 0;
         }
 
@@ -44,10 +42,7 @@ internal static class Program
             f.Show();
             Application.DoEvents();
             f.Place();
-            Application.DoEvents();
-            using var bmp = new Bitmap(f.Width, f.Height);
-            f.DrawToBitmap(bmp, new Rectangle(0, 0, f.Width, f.Height));
-            bmp.Save(chatPng, System.Drawing.Imaging.ImageFormat.Png);
+            Snap(f, chatPng);
             return 0;
         }
 
@@ -65,7 +60,7 @@ internal static class Program
             using var setup = new SetupForm();
             if (setup.ShowDialog() != DialogResult.OK || setup.Result is null) return 1;
             settings = setup.Result;
-            config.Update(_ => config.Student = settings);
+            config.Update(_ => { config.Student = settings; config.Lang = setup.Lang; });
         }
         if (!Flag("--no-autostart")) AddAutostart();
 
@@ -80,7 +75,7 @@ internal static class Program
         catch (Exception ex)
         {
             if (Flag("--quiet")) return 2;
-            MessageBox.Show($"Желі порты бос емес ({tcpPort}/{udpPort}): {ex.Message}", "Shanyraq", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(L.F("PortBusy", tcpPort, udpPort, ex.Message), "Shanyraq", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 2;
         }
         host.StartEnforcement();
@@ -94,27 +89,27 @@ internal static class Program
     private static NotifyIcon BuildTray(ShanyraqConfig config, ShanyraqConfig.StudentSettings s, AgentHost host, StudentServer server)
     {
         var menu = new ContextMenuStrip();
-        menu.Items.Add(new ToolStripMenuItem($"Кабинет {s.Cab} · ПК-{s.Pc:00}") { Enabled = false });
+        menu.Items.Add(new ToolStripMenuItem(L.F("TrayRoomPc", s.Cab, L.Pc(s.Pc))) { Enabled = false });
         menu.Items.Add(new ToolStripSeparator());
         // starting a chat needs a teacher that was heard recently and allows it ("sc")
-        var write = new ToolStripMenuItem("Мұғалімге жазу", null, (_, _) => host.OpenChat().FocusInput());
+        var write = new ToolStripMenuItem(L.T("WriteTeacher"), null, (_, _) => host.OpenChat().FocusInput());
         menu.Items.Add(write);
         menu.Opening += (_, _) =>
         {
             write.Enabled = server.TeacherKnown && server.ChatAllowed;
-            write.ToolTipText = write.Enabled ? null : server.TeacherKnown ? "Мұғалім оқушылардың жазуын өшірген" : "Мұғалім бағдарламасы табылмады";
+            write.ToolTipText = write.Enabled ? null : L.T(server.TeacherKnown ? "ChatDisabled" : "NoTeacher");
         };
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Баптаулар…", null, (_, _) =>
+        menu.Items.Add(L.T("SettingsEll"), null, (_, _) =>
         {
             if (!AskPassword(s.Pw)) return;
             using var f = new SetupForm(s);
-            if (f.ShowDialog() != DialogResult.OK || f.Result is null) return;
-            config.Update(_ => config.Student = f.Result);
+            if (f.ShowDialog() != DialogResult.OK || f.Result is null) { L.Set(config.Lang); return; } // undo a language tried in the form
+            config.Update(_ => { config.Student = f.Result; config.Lang = f.Lang; });
             Application.Restart();
         });
-        menu.Items.Add("Шығу", null, (_, _) => { if (AskPassword(s.Pw)) Application.Exit(); });
-        return new NotifyIcon { Icon = Theme.AppIcon, Text = $"Shanyraq — Оқушы · ПК-{s.Pc:00}", Visible = true, ContextMenuStrip = menu };
+        menu.Items.Add(L.T("Exit"), null, (_, _) => { if (AskPassword(s.Pw)) Application.Exit(); });
+        return new NotifyIcon { Icon = Theme.AppIcon, Text = L.T("AppStudent") + " · " + L.Pc(s.Pc), Visible = true, ContextMenuStrip = menu };
     }
 
     /// <summary>Settings and exit are protected by the cabinet password so students cannot turn the agent off.</summary>
@@ -122,7 +117,7 @@ internal static class Program
     {
         using var f = new Form { Text = "Shanyraq", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterScreen, ClientSize = new Size(340, 150), TopMost = true };
         Theme.Apply(f);
-        var l = Theme.Label("Кабинет паролі:", 10, color: Theme.Muted);
+        var l = Theme.Label(L.T("RoomPwLabel"), 10, color: Theme.Muted);
         l.Location = new Point(20, 18);
         var box = Theme.Field(true);
         box.SetBounds(20, 44, 300, 28);
@@ -132,6 +127,28 @@ internal static class Program
         f.Controls.AddRange([l, box, ok]);
         f.AcceptButton = ok;
         return f.ShowDialog() == DialogResult.OK && box.Text.Trim() == expected;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint flags);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr h, out Rect r);
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr h, int attr, out Rect r, int size);
+    private struct Rect { public int Left, Top, Right, Bottom; }
+
+    /// <summary>Renders a shown window with its real Windows 11 frame (PW_RENDERFULLCONTENT), without the shadow.</summary>
+    private static void Snap(Form f, string path)
+    {
+        for (var i = 0; i < 20; i++) { Application.DoEvents(); Thread.Sleep(25); }
+        GetWindowRect(f.Handle, out var w);
+        DwmGetWindowAttribute(f.Handle, 9, out var r, 16); // DWMWA_EXTENDED_FRAME_BOUNDS
+        using var full = new Bitmap(w.Right - w.Left, w.Bottom - w.Top);
+        using (var g = Graphics.FromImage(full))
+        {
+            var dc = g.GetHdc();
+            PrintWindow(f.Handle, dc, 2);
+            g.ReleaseHdc(dc);
+        }
+        using var bmp = full.Clone(new Rectangle(r.Left - w.Left, r.Top - w.Top, r.Right - r.Left, r.Bottom - r.Top), full.PixelFormat);
+        bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
     }
 
     private static void AddAutostart()

@@ -1,5 +1,7 @@
+using Shanyraq.Core;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -14,7 +16,7 @@ public static class Dialogs
     public static Grid Thumb(params UIElement[] children)
     {
         var g = new Grid();
-        g.SetResourceReference(Panel.BackgroundProperty, "ThumbBg");
+        g.SetResourceReference(Panel.BackgroundProperty, "SubtleFillColorSecondaryBrush");
         foreach (var c in children) g.Children.Add(c);
         return g;
     }
@@ -27,35 +29,41 @@ public static class Dialogs
         return b;
     }
 
-    private static (ChromeWindow, StackPanel, StackPanel) Shell(Window? owner, string title, string text, double width = 460)
+    /// <summary>ContentDialog-like window: title and content on the acrylic backdrop, buttons in an equal-width footer band.</summary>
+    private static (AppWindow, StackPanel, Panel) Shell(Window? owner, string title, string text, double width = 460)
     {
-        var w = new ChromeWindow
+        var w = new AppWindow
         {
-            Title = title, Width = width, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, Owner = owner,
+            Title = title, Width = width, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, Owner = owner, IsDialog = true,
             WindowStartupLocation = owner is null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner,
+            ShowInTaskbar = owner is null,
         };
-        var body = new StackPanel { Margin = new Thickness(26, 6, 26, 22) };
+        var body = new StackPanel { Margin = new Thickness(24, 12, 24, 24) };
+        body.Children.Add(new TextBlock { Text = title, Style = StyleOf("SubtitleText"), Margin = new Thickness(0, 0, 0, 12) });
         if (text.Length > 0)
-            body.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 14, LineHeight = 21, Margin = new Thickness(0, 0, 0, 16) });
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, -8, 0) };
-        w.Content = body;
+            body.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 14, LineHeight = 20, Margin = new Thickness(0, 0, 0, 16) });
+        var buttons = new UniformGrid { Rows = 1, Margin = new Thickness(24, 24, 20, 24) };
+        var footer = new Border { Child = buttons, BorderThickness = new Thickness(0, 1, 0, 0) };
+        footer.SetResourceReference(Border.BackgroundProperty, "SolidBackgroundFillColorBaseBrush");
+        footer.SetResourceReference(Border.BorderBrushProperty, "CardStrokeColorDefaultBrush");
+        DockPanel.SetDock(footer, Dock.Bottom);
+        w.Content = new DockPanel { Children = { footer, body } };
         return (w, body, buttons);
     }
-
     private static Button Action(string text, Action click, string? style = null)
     {
         var b = Button(text, null, click, style);
-        b.MinWidth = 104;
+        b.Margin = new Thickness(0, 0, 4, 0);
+        b.HorizontalAlignment = HorizontalAlignment.Stretch;
         return b;
     }
 
-    public static bool Confirm(Window owner, string text, string title = "Растау")
+    public static bool Confirm(Window owner, string text, string? title = null)
     {
         var ok = false;
-        var (w, body, buttons) = Shell(owner, title, text);
-        buttons.Children.Add(Action("Иә", () => { ok = true; w.Close(); }, "Primary"));
-        buttons.Children.Add(Action("Жоқ", w.Close));
-        body.Children.Add(buttons);
+        var (w, body, buttons) = Shell(owner, title ?? L.T("Confirm"), text);
+        buttons.Children.Add(Action(L.T("Yes"), () => { ok = true; w.Close(); }, "Primary"));
+        buttons.Children.Add(Action(L.T("No"), w.Close));
         w.ShowDialog();
         return ok;
     }
@@ -63,8 +71,7 @@ public static class Dialogs
     public static void Info(Window owner, string text, string title = "Shanyraq")
     {
         var (w, body, buttons) = Shell(owner, title, text, 520);
-        buttons.Children.Add(Action("Жарайды", w.Close, "Primary"));
-        body.Children.Add(buttons);
+        buttons.Children.Add(Action(L.T("Ok"), w.Close, "Primary"));
         w.ShowDialog();
     }
 
@@ -82,7 +89,7 @@ public static class Dialogs
         foreach (var (label, value) in fields)
         {
             var pw = label.StartsWith('*');
-            body.Children.Add(new TextBlock { Text = (pw ? label[1..] : label).TrimEnd(':').ToUpperInvariant(), Style = StyleOf("Caps"), Margin = new Thickness(0, 2, 0, 6) });
+            body.Children.Add(new TextBlock { Text = (pw ? label[1..] : label).TrimEnd(':'), Margin = new Thickness(0, 2, 0, 6) });
             Control box;
             if (pw) { var p = new PasswordBox { Password = value }; getters.Add(() => p.Password); box = p; }
             else { var t = new TextBox { Text = value, TextWrapping = TextWrapping.Wrap }; getters.Add(() => t.Text); box = t; }
@@ -92,9 +99,8 @@ public static class Dialogs
         }
         if (extra is not null) body.Children.Add(extra);
         void Ok() { result = getters.Select(g => g()).ToArray(); w.Close(); }
-        buttons.Children.Add(Action("Сақтау", Ok, "Primary"));
-        buttons.Children.Add(Action("Болдырмау", w.Close));
-        body.Children.Add(buttons);
+        buttons.Children.Add(Action(L.T("Save"), Ok, "Primary"));
+        buttons.Children.Add(Action(L.T("Cancel"), w.Close));
         w.PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Enter) { e.Handled = true; Ok(); }

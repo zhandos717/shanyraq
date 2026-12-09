@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTeacher" xml:space="preserve"><value>Shanyraq — Мұғалім</value></data>
+  <data name="AppStudent" xml:space="preserve"><value>Shanyraq — Оқушы</value></data>
+  <data name="PcName" xml:space="preserve"><value>ПК-{0:00}</value></data>
+  <data name="StateOn" xml:space="preserve"><value>Қосулы</value></data>
+  <data name="StateOff" xml:space="preserve"><value>Өшірулі</value></data>
+  <data name="StateSelected" xml:space="preserve"><value>Белгіленді</value></data>
+  <data name="ToggleOn" xml:space="preserve"><value>Қосулы</value></data>
+  <data name="ToggleOff" xml:space="preserve"><value>Өшірулі</value></data>
+  <data name="Teacher" xml:space="preserve"><value>Мұғалім</value></data>
+  <data name="Me" xml:space="preserve"><value>Мен</value></data>
+  <data name="Send" xml:space="preserve"><value>Жіберу</value></data>
+  <data name="Ok" xml:space="preserve"><value>Жарайды</value></data>
+  <data name="Yes" xml:space="preserve"><value>Иә</value></data>
+  <data name="No" xml:space="preserve"><value>Жоқ</value></data>
+  <data name="Save" xml:space="preserve"><value>Сақтау</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Болдырмау</value></data>
+  <data name="Confirm" xml:space="preserve"><value>Растау</value></data>
+  <data name="Close" xml:space="preserve"><value>Жабу</value></data>
+  <data name="More" xml:space="preserve"><value>Тағы</value></data>
+  <data name="Error" xml:space="preserve"><value>Қате</value></data>
+  <data name="ErrorFmt" xml:space="preserve"><value>Қате: {0}</value></data>
+  <data name="Loading" xml:space="preserve"><value>Жүктелуде…</value></data>
+  <data name="Quality" xml:space="preserve"><value>Сапа:</value></data>
+  <data name="Speed" xml:space="preserve"><value>Жылдамдық:</value></data>
+  <data name="QFast" xml:space="preserve"><value>Жылдам</value></data>
+  <data name="QMedium" xml:space="preserve"><value>Орташа</value></data>
+  <data name="QHigh" xml:space="preserve"><value>Жоғары (Full HD)</value></data>
+  <data name="QFull" xml:space="preserve"><value>Толық өлшем</value></data>
+  <data name="SLight" xml:space="preserve"><value>Жеңіл (≈2 к/с)</value></data>
+  <data name="SMedium" xml:space="preserve"><value>Орташа (≈4 к/с)</value></data>
+  <data name="SFast" xml:space="preserve"><value>Жылдам (≈8 к/с)</value></data>
+  <data name="TLight" xml:space="preserve"><value>Жеңіл</value></data>
+  <data name="TMedium" xml:space="preserve"><value>Орташа</value></data>
+  <data name="THigh" xml:space="preserve"><value>Жоғары</value></data>
+  <data name="NavPcs" xml:space="preserve"><value>Компьютерлер</value></data>
+  <data name="NavWall" xml:space="preserve"><value>Барлық экран</value></data>
+  <data name="NavChat" xml:space="preserve"><value>Хат</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Баптаулар</value></data>
+  <data name="RoomTitle" xml:space="preserve"><value>Кабинет {0}</value></data>
+  <data name="OnlineCount" xml:space="preserve"><value>{0} / {1} компьютер қосулы</value></data>
+  <data name="InfoHint" xml:space="preserve"><value>Плиткаға басып компьютерді белгілеңіз. Ештеңе белгіленбесе — әрекет барлығына қолданылады. Файлды терезеге сүйреп тастауға болады.</value></data>
+  <data name="SendFiles" xml:space="preserve"><value>Файл жіберу</value></data>
+  <data name="SendFilesTip" xml:space="preserve"><value>Белгіленген компьютерлерге (ештеңе белгіленбесе — барлық қосулы компьютерге)</value></data>
+  <data name="Screen" xml:space="preserve"><value>Экран</value></data>
+  <data name="Control" xml:space="preserve"><value>Басқару</value></data>
+  <data name="Message" xml:space="preserve"><value>Хабарлама</value></data>
+  <data name="Apps" xml:space="preserve"><value>Бағдарламалар</value></data>
+  <data name="Lock" xml:space="preserve"><value>Құлыптау</value></data>
+  <data name="Shutdown" xml:space="preserve"><value>Өшіру</value></data>
+  <data name="Wake" xml:space="preserve"><value>Қосу (Wake-on-LAN)</value></data>
+  <data name="Restart" xml:space="preserve"><value>Қайта қосу</value></data>
+  <data name="CloseBanned" xml:space="preserve"><value>Тыйым салынғандарды жабу</value></data>
+  <data name="Banlist" xml:space="preserve"><value>Тыйым тізімі…</value></data>
+  <data name="Enforce" xml:space="preserve"><value>Тұрақты бақылау</value></data>
+  <data name="SelectedCount" xml:space="preserve"><value>{0} белгіленді</value></data>
+  <data name="SelectAll" xml:space="preserve"><value>Барлығын белгілеу</value></data>
+  <data name="ClearSel" xml:space="preserve"><value>Белгіні алу</value></data>
+  <data name="ChatWith" xml:space="preserve"><value>Хат алмасу</value></data>
+  <data name="OldVersion" xml:space="preserve"><value>ескі нұсқа ({0})</value></data>
+  <data name="Monitored" xml:space="preserve"><value>Бақылауда</value></data>
+  <data name="NoStudents" xml:space="preserve"><value>Оқушы компьютерлері табылған жоқ…</value></data>
+  <data name="ChatPageHint" xml:space="preserve"><value>Оқушымен хат алмасу терезесін ашу үшін басыңыз.</value></data>
+  <data name="SecRoom" xml:space="preserve"><value>Кабинет</value></data>
+  <data name="RoomCard" xml:space="preserve"><value>Кабинет нөмірі мен паролі</value></data>
+  <data name="RoomCardDesc" xml:space="preserve"><value>Оқушы компьютерлеріндегімен бірдей болуы керек</value></data>
+  <data name="RoomNo" xml:space="preserve"><value>Кабинет нөмірі</value></data>
+  <data name="RoomPw" xml:space="preserve"><value>Кабинет паролі</value></data>
+  <data name="SecLook" xml:space="preserve"><value>Көрініс</value></data>
+  <data name="ThemeT" xml:space="preserve"><value>Тақырып</value></data>
+  <data name="ThemeD" xml:space="preserve"><value>«Жүйе» Windows-тағы ашық не қараңғы режимге ілеседі</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>Жүйе</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Ашық</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Қараңғы</value></data>
+  <data name="LangT" xml:space="preserve"><value>Тіл / Язык / Language</value></data>
+  <data name="LangD" xml:space="preserve"><value>Бағдарлама интерфейсінің тілі</value></data>
+  <data name="LiveT" xml:space="preserve"><value>Тірі суреттер</value></data>
+  <data name="LiveD" xml:space="preserve"><value>Плиткалардағы экран суреттері үнемі жаңарып тұрады</value></data>
+  <data name="AllowT" xml:space="preserve"><value>Оқушыларға жазуға рұқсат</value></data>
+  <data name="AllowD" xml:space="preserve"><value>Өшірулі болса, оқушы тек мұғалім жазғанда ғана жауап бере алады</value></data>
+  <data name="SecSystem" xml:space="preserve"><value>Жүйе</value></data>
+  <data name="TrayT" xml:space="preserve"><value>Жапқанда трейге жасыру</value></data>
+  <data name="TrayD" xml:space="preserve"><value>Терезені жапқанда бағдарлама сағат жанындағы белгіде жұмысын жалғастырады</value></data>
+  <data name="AutoT" xml:space="preserve"><value>Windows-пен бірге іске қосу</value></data>
+  <data name="AutoD" xml:space="preserve"><value>Компьютер қосылғанда бағдарлама трейде жасырын іске қосылады</value></data>
+  <data name="FillRoom" xml:space="preserve"><value>Кабинет нөмірі мен паролін толтырыңыз.</value></data>
+  <data name="SavedRoom" xml:space="preserve"><value>Сақталды: кабинет {0}.</value></data>
+  <data name="AutoFail" xml:space="preserve"><value>Автоқосу сақталмады: {0}</value></data>
+  <data name="PickFiles" xml:space="preserve"><value>Жіберілетін файлдар</value></data>
+  <data name="NoOnlineOrFile" xml:space="preserve"><value>Қосулы компьютер немесе файл жоқ.</value></data>
+  <data name="Sending" xml:space="preserve"><value>Жіберілуде: {0} файл → {1} компьютер…</value></data>
+  <data name="SentResult" xml:space="preserve"><value>Дайын: {0} сәтті, {1} қате</value></data>
+  <data name="NoOnline" xml:space="preserve"><value>Қосулы компьютер жоқ.</value></data>
+  <data name="ConfirmShutdown" xml:space="preserve"><value>{0} компьютер өшірілсін?</value></data>
+  <data name="ConfirmRestart" xml:space="preserve"><value>{0} компьютер қайта қосылсын?</value></data>
+  <data name="ConfirmLock" xml:space="preserve"><value>{0} компьютер құлыпталсын?</value></data>
+  <data name="CmdDone" xml:space="preserve"><value>Команда орындалды: {0}/{1}</value></data>
+  <data name="WakeNone" xml:space="preserve"><value>Қосатын өшірулі компьютер жоқ (MAC бір рет қосулы кезде үйренілуі керек).</value></data>
+  <data name="WakeSent" xml:space="preserve"><value>Қосу сигналы жіберілді: {0} компьютер (BIOS-та Wake-on-LAN қосулы болуы керек).</value></data>
+  <data name="PickOneScreen" xml:space="preserve"><value>Экранды көру үшін бір компьютерді белгілеңіз.</value></data>
+  <data name="PickOneControl" xml:space="preserve"><value>Басқару үшін бір компьютерді белгілеңіз.</value></data>
+  <data name="PickOneApps" xml:space="preserve"><value>Бағдарламалар тізімі үшін бір компьютерді белгілеңіз.</value></data>
+  <data name="PcOff" xml:space="preserve"><value>Компьютер өшірулі.</value></data>
+  <data name="OldAgent" xml:space="preserve"><value>{0} компьютеріндегі бағдарлама ескі (нұсқасы: {1}, керегі: {2}).
+
+Осы компьютерде оқушы агентін қайта орнатыңыз.</value></data>
+  <data name="OldAgentTitle" xml:space="preserve"><value>Ескі нұсқа</value></data>
+  <data name="MsgPrompt" xml:space="preserve"><value>Оқушыларға хабарлама ({0} компьютер):</value></data>
+  <data name="MsgText" xml:space="preserve"><value>Мәтін:</value></data>
+  <data name="MsgSent" xml:space="preserve"><value>Хабарлама жіберілді: {0}/{1}</value></data>
+  <data name="BanTitle" xml:space="preserve"><value>Тыйым тізімі</value></data>
+  <data name="BanPrompt" xml:space="preserve"><value>Жабылатын бағдарлама атаулары (үтір арқылы).
+Мысалы: steam, discord, cs2, telegram</value></data>
+  <data name="BanNames" xml:space="preserve"><value>Атаулар:</value></data>
+  <data name="BanSaved" xml:space="preserve"><value>Тыйым тізімі сақталды: {0} бағдарлама.</value></data>
+  <data name="EnforceAskOn" xml:space="preserve"><value>{0} компьютерде тұрақты бақылау қосылсын?
+Тыйым салынған бағдарламалар әр 5 секунд сайын автоматты жабылады.</value></data>
+  <data name="EnforceAskOff" xml:space="preserve"><value>{0} компьютерде тұрақты бақылау өшірілсін?
+Тыйым салынған бағдарламалар әр 5 секунд сайын автоматты жабылады.</value></data>
+  <data name="EnforcedOn" xml:space="preserve"><value>Бақылау қосылды: {0} компьютер.</value></data>
+  <data name="EnforcedOff" xml:space="preserve"><value>Бақылау өшірілді: {0} компьютер.</value></data>
+  <data name="CloseBannedAsk" xml:space="preserve"><value>{0} компьютерде мына бағдарламалар жабылсын?
+{1}</value></data>
+  <data name="Closing" xml:space="preserve"><value>Жабылуда…</value></data>
+  <data name="ClosedResult" xml:space="preserve"><value>Дайын: {0} бағдарлама жабылды ({1} компьютерде).</value></data>
+  <data name="FirstRun" xml:space="preserve"><value>Кабинет нөмірі мен паролін енгізіңіз (оқушы компьютерлеріндегімен бірдей).</value></data>
+  <data name="RoomNoLabel" xml:space="preserve"><value>Кабинет нөмірі:</value></data>
+  <data name="RoomPwLabel" xml:space="preserve"><value>Кабинет паролі:</value></data>
+  <data name="PcNoLabel" xml:space="preserve"><value>Компьютер нөмірі:</value></data>
+  <data name="TrayHint" xml:space="preserve"><value>Shanyraq трейде жұмыс істеп тұр</value></data>
+  <data name="TrayOpen" xml:space="preserve"><value>Ашу</value></data>
+  <data name="Exit" xml:space="preserve"><value>Шығу</value></data>
+  <data name="TrayTip" xml:space="preserve"><value>Кабинет {0} · {1}/{2} қосулы</value></data>
+  <data name="ChatEmpty" xml:space="preserve"><value>Әзірге хабарлама жоқ. Төменге жазып, Enter басыңыз.</value></data>
+  <data name="ChatTitle" xml:space="preserve"><value>{0} — хат алмасу</value></data>
+  <data name="ChatHint" xml:space="preserve"><value>Enter — жіберу · Shift+Enter — жаңа жол</value></data>
+  <data name="ChatOld" xml:space="preserve"><value>Бұл компьютердегі оқушы бағдарламасы ескі: хабарлама экранға шығады, бірақ оқушы жауап жаза алмайды.</value></data>
+  <data name="ChatPcOff" xml:space="preserve"><value>компьютер өшірулі</value></data>
+  <data name="ChatSending" xml:space="preserve"><value>жіберілуде…</value></data>
+  <data name="ChatFailed" xml:space="preserve"><value>жіберілмеді</value></data>
+  <data name="ChatQueued" xml:space="preserve"><value>кезекте</value></data>
+  <data name="ChatWithTeacher" xml:space="preserve"><value>Мұғаліммен хат алмасу · {0}</value></data>
+  <data name="ProcsTitle" xml:space="preserve"><value>{0} — ашық бағдарламалар</value></data>
+  <data name="ColApp" xml:space="preserve"><value>Бағдарлама</value></data>
+  <data name="ColTitle" xml:space="preserve"><value>Терезе атауы</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Жаңарту</value></data>
+  <data name="CloseSelected" xml:space="preserve"><value>Белгіленгенді жабу</value></data>
+  <data name="AddBan" xml:space="preserve"><value>Тыйым тізіміне қосу</value></data>
+  <data name="ProcsFail" xml:space="preserve"><value>Тізім алынбады (компьютер өшірулі?)</value></data>
+  <data name="ProcsCount" xml:space="preserve"><value>Ашық бағдарлама: {0}</value></data>
+  <data name="ProcsAsk" xml:space="preserve"><value>{0} бағдарлама жабылсын? Сақталмаған жұмыс жоғалады.</value></data>
+  <data name="ProcsClosed" xml:space="preserve"><value>Жабылды: {0}</value></data>
+  <data name="ProcsBanned" xml:space="preserve"><value>Тыйым тізіміне қосылды: {0}</value></data>
+  <data name="ScreenTitle" xml:space="preserve"><value>{0} — экран</value></data>
+  <data name="ControlTitle" xml:space="preserve"><value>{0} — басқару (тінтуір мен пернетақта осы терезеде жұмыс істейді)</value></data>
+  <data name="Waiting" xml:space="preserve"><value>Әрекет күтілуде…</value></data>
+  <data name="ScreenStat" xml:space="preserve"><value>{0} КБ · {1:0.0} с</value></data>
+  <data name="ScreenFail" xml:space="preserve"><value>Экран алынбады (компьютер өшірулі?)</value></data>
+  <data name="NoAck" xml:space="preserve"><value>Оқушы жауап бермеді (агент ескі нұсқа болуы мүмкін)</value></data>
+  <data name="Acked" xml:space="preserve"><value>Оқушы {0} әрекетті қабылдады</value></data>
+  <data name="WallTitle" xml:space="preserve"><value>Барлық экран — {0} компьютер  (қос шерту — басқару, F11 — толық экран)</value></data>
+  <data name="TileFps" xml:space="preserve"><value>{0} · {1:0.0} к/с</value></data>
+  <data name="WallFail" xml:space="preserve"><value>Экран алынбады…</value></data>
+  <data name="WallStats" xml:space="preserve"><value>{0}/{1} көрінеді · орташа {2:0.0} к/с · желі ≈ {3:0.0} МБ/с ({4:0} Мбит/с)</value></data>
+  <data name="BlockedClosed" xml:space="preserve"><value>«{0}» бағдарламасына тыйым салынған. Ол жабылды.</value></data>
+  <data name="MsgFromTeacher" xml:space="preserve"><value>Мұғалімнен хабарлама</value></data>
+  <data name="FileFromTeacher" xml:space="preserve"><value>Мұғалім файл жіберді:
+{0}</value></data>
+  <data name="PortBusy" xml:space="preserve"><value>Желі порты бос емес ({0}/{1}): {2}</value></data>
+  <data name="TrayRoomPc" xml:space="preserve"><value>Кабинет {0} · {1}</value></data>
+  <data name="WriteTeacher" xml:space="preserve"><value>Мұғалімге жазу</value></data>
+  <data name="ChatDisabled" xml:space="preserve"><value>Мұғалім оқушылардың жазуын өшірген</value></data>
+  <data name="NoTeacher" xml:space="preserve"><value>Мұғалім бағдарламасы табылмады</value></data>
+  <data name="SettingsEll" xml:space="preserve"><value>Баптаулар…</value></data>
+  <data name="SetupTitle" xml:space="preserve"><value>Shanyraq — Оқушы — орнату</value></data>
+  <data name="SetupSub" xml:space="preserve"><value>Бұл компьютер қай кабинетте және нешінші компьютер?</value></data>
+  <data name="PwHint" xml:space="preserve"><value>Пароль мұғалім компьютеріндегімен бірдей болуы керек.</value></data>
+  <data name="Install" xml:space="preserve"><value>Орнату</value></data>
+  <data name="FillAll" xml:space="preserve"><value>Барлық өрісті толтырыңыз (компьютер нөмірі — сан).</value></data>
+  <data name="GotIt" xml:space="preserve"><value>Түсінікті</value></data>
+  <data name="Controlling" xml:space="preserve"><value>Мұғалім компьютерді басқарып жатыр</value></data>
+  <data name="LangLabel" xml:space="preserve"><value>Тіл / Язык / Language:</value></data>
+</root>

@@ -11,13 +11,13 @@ using Shanyraq.Core;
 namespace Shanyraq.Teacher;
 
 /// <summary>One student's screen: view only, or remote control (mouse + keyboard forwarded as "input" events).</summary>
-public sealed class ScreenWindow : ChromeWindow
+public sealed class ScreenWindow : AppWindow
 {
     private readonly Classroom _room;
     private readonly StudentVm _s;
     private readonly bool _control;
     private readonly Image _img = new() { Stretch = Stretch.Uniform, Focusable = true };
-    private readonly TextBlock _placeholder = new() { Text = "Жүктелуде…", FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _placeholder = new() { Text = L.T("Loading"), FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _status = new() { Style = Dialogs.StyleOf("Secondary"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0) };
     private readonly ComboBox _quality = new() { Width = 190 };
     private readonly CancellationTokenSource _cts = new();
@@ -29,18 +29,18 @@ public sealed class ScreenWindow : ChromeWindow
     public ScreenWindow(Classroom room, StudentVm s, bool control, Window owner)
     {
         (_room, _s, _control) = (room, s, control);
-        Title = control ? $"{s.Name} — басқару (тінтуір мен пернетақта осы терезеде жұмыс істейді)" : $"{s.Name} — экран";
+        Title = L.F(control ? "ControlTitle" : "ScreenTitle", s.Name);
         Owner = owner;
         var wa = SystemParameters.WorkArea;
         (Width, Height, Left, Top) = (wa.Width * 0.85, wa.Height * 0.85, wa.Left + 30, wa.Top + 30);
 
-        foreach (var p in Presets.Quality) _quality.Items.Add(p.Label);
+        foreach (var p in Presets.Quality) _quality.Items.Add(L.T(p.Key));
         _quality.SelectedIndex = control ? 1 : 2;
 
         var root = new DockPanel();
         Content = root;
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 0, 12, 8) };
-        bar.Children.Add(new TextBlock { Text = "Сапа:", Style = Dialogs.StyleOf("Secondary"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+        bar.Children.Add(new TextBlock { Text = L.T("Quality"), Style = Dialogs.StyleOf("Secondary"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
         bar.Children.Add(_quality);
         bar.Children.Add(_status);
         DockPanel.SetDock(bar, Dock.Top);
@@ -49,7 +49,7 @@ public sealed class ScreenWindow : ChromeWindow
 
         if (control)
         {
-            _status.Text = "Әрекет күтілуде…";
+            _status.Text = L.T("Waiting");
             _img.MouseMove += OnMove;
             _img.MouseDown += (_, e) => OnButton(e, true);
             _img.MouseUp += (_, e) => OnButton(e, false);
@@ -81,12 +81,12 @@ public sealed class ScreenWindow : ChromeWindow
                 var img = await Task.Run(() => Imaging.Decode(data));
                 _img.Source = img;
                 _placeholder.Text = "";
-                if (!_control) _status.Text = $"{data.Length / 1024} КБ · {sw.Elapsed.TotalSeconds:0.0} с";
+                if (!_control) _status.Text = L.F("ScreenStat", data.Length / 1024, sw.Elapsed.TotalSeconds);
             }
             else
             {
                 _img.Source = null;
-                _placeholder.Text = "Экран алынбады (компьютер өшірулі?)";
+                _placeholder.Text = L.T("ScreenFail");
             }
             // view: ~1 frame/s; control: immediately after input, otherwise every 0.4 s
             try { await _wantFrame.WaitAsync(_control ? 400 : 1000, ct); } catch { break; }
@@ -171,10 +171,10 @@ public sealed class ScreenWindow : ChromeWindow
                 try
                 {
                     var n = _room.Demo ? batch.Count : await _room.Client.InputAsync(_s.Ip, batch, ct);
-                    msg = n is null ? "Оқушы жауап бермеді (агент ескі нұсқа болуы мүмкін)" : $"Оқушы {n} әрекетті қабылдады";
+                    msg = n is null ? L.T("NoAck") : L.F("Acked", n);
                 }
                 catch (OperationCanceledException) { break; }
-                catch (Exception ex) { msg = "Қате: " + ex.Message; }
+                catch (Exception ex) { msg = L.F("ErrorFmt", ex.Message); }
                 _ = Dispatcher.InvokeAsync(() => _status.Text = msg);
                 _wantFrame.Release();
             }

@@ -29,11 +29,15 @@ public sealed class Tray : IDisposable
         _plain = LoadIcon();
         _dotted = WithDot(_plain);
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("Ашу", null, (_, _) => ShowMain());
-        menu.Items.Add("Барлық экран", null, (_, _) => { ShowMain(); main.ShowWall(); });
-        menu.Items.Add("Хабарлама", null, (_, _) => { ShowMain(); main.ShowMessage(); });
-        menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("Шығу", null, (_, _) => exit());
+        var items = new (string Key, Action Click)[]
+        {
+            ("TrayOpen", ShowMain), ("NavWall", () => { ShowMain(); main.ShowWall(); }),
+            ("Message", () => { ShowMain(); main.ShowMessage(); }), ("", () => { }), ("Exit", exit),
+        };
+        foreach (var (key, click) in items)
+            menu.Items.Add(key.Length == 0 ? new Forms.ToolStripSeparator() : new Forms.ToolStripMenuItem(L.T(key), null, (_, _) => click()) { Tag = key });
+        // the menu follows a live language change
+        menu.Opening += (_, _) => { foreach (Forms.ToolStripItem i in menu.Items) if (i.Tag is string k) i.Text = L.T(k); };
         _icon = new Forms.NotifyIcon { Icon = _plain, ContextMenuStrip = menu, Visible = true };
         _icon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) ShowMain(); };
         _icon.BalloonTipClicked += (_, _) =>
@@ -52,7 +56,7 @@ public sealed class Tray : IDisposable
     private void Refresh()
     {
         if (_disposed) return;
-        var text = $"Shanyraq — Мұғалім · Кабинет {_room.Cabinet} · {_room.OnlineCount}/{_room.Students.Count} қосулы";
+        var text = L.T("AppTeacher") + " · " + L.F("TrayTip", _room.Cabinet, _room.OnlineCount, _room.Students.Count);
         _icon.Text = text.Length > 127 ? text[..127] : text;
         var icon = _room.Students.Any(s => s.Unread > 0) ? _dotted : _plain;
         if (_icon.Icon != icon) _icon.Icon = icon;

@@ -9,7 +9,7 @@ using Shanyraq.Core;
 namespace Shanyraq.Teacher;
 
 /// <summary>Live mosaic of all (selected) screens with speed/quality presets, fps and bandwidth.</summary>
-public sealed class WallWindow : ChromeWindow
+public sealed class WallWindow : AppWindow
 {
     private sealed class Tile
     {
@@ -33,22 +33,22 @@ public sealed class WallWindow : ChromeWindow
     {
         _room = room;
         _tiles = students.Select(s => new Tile { S = s }).ToList();
-        Title = $"Барлық экран — {students.Count} компьютер  (қос шерту — басқару, F11 — толық экран)";
+        Title = L.F("WallTitle", students.Count);
         Owner = owner;
         var wa = SystemParameters.WorkArea;
         (Width, Height, Left, Top) = (wa.Width * 0.92, wa.Height * 0.9, wa.Left + 20, wa.Top + 20);
 
-        foreach (var p in Presets.Speeds) _speed.Items.Add(p.Label);
-        foreach (var p in Presets.TileQuality) _quality.Items.Add(p.Label);
+        foreach (var p in Presets.Speeds) _speed.Items.Add(L.T(p.Key));
+        foreach (var p in Presets.TileQuality) _quality.Items.Add(L.T(p.Key));
         _speed.SelectedIndex = 1;
         _quality.SelectedIndex = 1;
 
         var root = new DockPanel();
         Content = root;
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 0, 12, 8) };
-        bar.Children.Add(new TextBlock { Text = "Жылдамдық:", Style = Dialogs.StyleOf("Secondary"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+        bar.Children.Add(new TextBlock { Text = L.T("Speed"), Style = Dialogs.StyleOf("Secondary"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
         bar.Children.Add(_speed);
-        bar.Children.Add(new TextBlock { Text = "Сапа:", Style = Dialogs.StyleOf("Secondary"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 8, 0) });
+        bar.Children.Add(new TextBlock { Text = L.T("Quality"), Style = Dialogs.StyleOf("Secondary"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 8, 0) });
         bar.Children.Add(_quality);
         bar.Children.Add(_info);
         DockPanel.SetDock(bar, Dock.Top);
@@ -62,8 +62,8 @@ public sealed class WallWindow : ChromeWindow
             panel.Children.Add(t.Title);
             panel.Children.Add(Dialogs.Thumb(t.Placeholder, t.Img));
             var border = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(3), Child = panel, ClipToBounds = true };
-            border.SetResourceReference(Border.BackgroundProperty, "Surface");
-            border.SetResourceReference(Border.BorderBrushProperty, "Line");
+            border.SetResourceReference(Border.BackgroundProperty, "CardBackgroundFillColorDefaultBrush");
+            border.SetResourceReference(Border.BorderBrushProperty, "CardStrokeColorDefaultBrush");
             border.MouseLeftButtonDown += (_, e) => { if (e.ClickCount == 2) owner.OpenControl(t.S); };
             t.Title.Text = t.S.Name;
             _grid.Children.Add(border);
@@ -128,13 +128,13 @@ public sealed class WallWindow : ChromeWindow
                 t.Img.Source = await Task.Run(() => Imaging.Decode(data, Math.Min(decodeW, w)));
                 t.Placeholder.Text = "";
                 t.Fps = Math.Min(t.Fps == 0 ? 1 / dt : 0.7 * t.Fps + 0.3 / dt, 1 / interval);
-                t.Title.Text = $"{t.S.Name} · {t.Fps:0.0} к/с";
+                t.Title.Text = L.F("TileFps", t.S.Name, t.Fps);
             }
             else
             {
                 t.Fps = 0;
                 t.Img.Source = null;
-                t.Placeholder.Text = "Экран алынбады…";
+                t.Placeholder.Text = L.T("WallFail");
                 t.Title.Text = $"{t.S.Name} · —";
             }
             try { await Task.Delay(TimeSpan.FromSeconds(data is null ? 2.0 : Math.Max(0, interval - dt)), ct); } catch { break; }
@@ -150,7 +150,7 @@ public sealed class WallWindow : ChromeWindow
             {
                 var live = _tiles.Where(t => t.Fps > 0).ToList();
                 var mb = Interlocked.Exchange(ref _bytes, 0) / 1048576.0;
-                _info.Text = $"{live.Count}/{_tiles.Count} көрінеді · орташа {(live.Count > 0 ? live.Average(t => t.Fps) : 0):0.0} к/с · желі ≈ {mb:0.0} МБ/с ({mb * 8:0} Мбит/с)";
+                _info.Text = L.F("WallStats", live.Count, _tiles.Count, live.Count > 0 ? live.Average(t => t.Fps) : 0, mb, mb * 8);
             }
         }
         catch (OperationCanceledException) { }
