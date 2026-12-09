@@ -14,9 +14,9 @@ public sealed class WallWindow : ChromeWindow
     private sealed class Tile
     {
         public required StudentVm S;
-        public readonly TextBlock Title = new() { Foreground = Dialogs.Res("Text"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(8, 4, 8, 4) };
+        public readonly TextBlock Title = new() { FontWeight = FontWeights.SemiBold, Margin = new Thickness(8, 4, 8, 4) };
         public readonly Image Img = new() { Stretch = Stretch.Uniform };
-        public readonly TextBlock Placeholder = new() { Text = "…", Foreground = Dialogs.Res("Muted"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        public readonly TextBlock Placeholder = new() { Text = "…", Style = Dialogs.StyleOf("MutedText"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         public double Fps;
     }
 
@@ -24,7 +24,7 @@ public sealed class WallWindow : ChromeWindow
     private readonly List<Tile> _tiles;
     private readonly UniformGrid _grid = new();
     private readonly ComboBox _speed = new() { Width = 170 }, _quality = new() { Width = 120 };
-    private readonly TextBlock _info = new() { Foreground = Dialogs.Res("Text2"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 0, 0) };
+    private readonly TextBlock _info = new() { Style = Dialogs.StyleOf("Secondary"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 0, 0) };
     private readonly CancellationTokenSource _cts = new();
     private long _bytes;
     private int _tileW = 300, _tileH = 170;
@@ -34,7 +34,6 @@ public sealed class WallWindow : ChromeWindow
         _room = room;
         _tiles = students.Select(s => new Tile { S = s }).ToList();
         Title = $"Барлық экран — {students.Count} компьютер  (қос шерту — басқару, F11 — толық экран)";
-        Background = Dialogs.Res("Bg");
         Owner = owner;
         var wa = SystemParameters.WorkArea;
         (Width, Height, Left, Top) = (wa.Width * 0.92, wa.Height * 0.9, wa.Left + 20, wa.Top + 20);
@@ -47,9 +46,9 @@ public sealed class WallWindow : ChromeWindow
         var root = new DockPanel();
         Content = root;
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 0, 12, 8) };
-        bar.Children.Add(new TextBlock { Text = "Жылдамдық:", Foreground = Dialogs.Res("Text2"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+        bar.Children.Add(new TextBlock { Text = "Жылдамдық:", Style = Dialogs.StyleOf("Secondary"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
         bar.Children.Add(_speed);
-        bar.Children.Add(new TextBlock { Text = "Сапа:", Foreground = Dialogs.Res("Text2"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 8, 0) });
+        bar.Children.Add(new TextBlock { Text = "Сапа:", Style = Dialogs.StyleOf("Secondary"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 8, 0) });
         bar.Children.Add(_quality);
         bar.Children.Add(_info);
         DockPanel.SetDock(bar, Dock.Top);
@@ -61,8 +60,10 @@ public sealed class WallWindow : ChromeWindow
             var panel = new DockPanel();
             DockPanel.SetDock(t.Title, Dock.Top);
             panel.Children.Add(t.Title);
-            panel.Children.Add(new Grid { Background = new SolidColorBrush(Color.FromRgb(0x14, 0x13, 0x11)), Children = { t.Placeholder, t.Img } });
-            var border = new Border { Background = Dialogs.Res("Surface"), BorderBrush = Dialogs.Res("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(3), Child = panel, ClipToBounds = true };
+            panel.Children.Add(Dialogs.Thumb(t.Placeholder, t.Img));
+            var border = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Margin = new Thickness(3), Child = panel, ClipToBounds = true };
+            border.SetResourceReference(Border.BackgroundProperty, "Surface");
+            border.SetResourceReference(Border.BorderBrushProperty, "Line");
             border.MouseLeftButtonDown += (_, e) => { if (e.ClickCount == 2) owner.OpenControl(t.S); };
             t.Title.Text = t.S.Name;
             _grid.Children.Add(border);

@@ -32,7 +32,7 @@ public partial class MainWindow : ChromeWindow
         SelectionText.Text = _room.SelectedCount > 0 ? $"{_room.SelectedCount} белгіленді" : "";
         var on = _room.Config.Enforce;
         EnforceBtn.Content = on ? "Тұрақты бақылау: қосулы" : "Тұрақты бақылау: өшірулі";
-        EnforceBtn.Foreground = (System.Windows.Media.Brush)FindResource(on ? "Brass" : "Text");
+        EnforceBtn.SetResourceReference(ForegroundProperty, on ? "Accent" : "Text");
         EmptyText.Visibility = _room.Students.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -66,11 +66,18 @@ public partial class MainWindow : ChromeWindow
     private void Settings_Click(object sender, RoutedEventArgs e)
     {
         var t = _room.Config.Teacher!;
-        var r = Dialogs.Prompt(this, "Баптаулар", "Кабинет нөмірі мен паролі оқушы компьютерлеріндегімен бірдей болуы керек.",
+        var before = ThemeManager.Current;
+        var picker = new ThemePicker(before);
+        var r = Dialogs.Prompt(this, "Баптаулар", "Кабинет нөмірі мен паролі оқушы компьютерлеріндегімен бірдей болуы керек.", picker,
             ("Кабинет нөмірі:", t.Cab), ("*Кабинет паролі:", t.Pw));
-        if (r is null || r[0].Trim().Length == 0 || r[1].Trim().Length == 0) return;
+        if (r is null || r[0].Trim().Length == 0 || r[1].Trim().Length == 0)
+        {
+            ThemeManager.Apply(before); // the picker previews live; cancel restores
+            return;
+        }
+        _room.Config.Update(_ => _room.Config.Theme = ThemeManager.Current);
         _room.ChangeCabinet(r[0].Trim(), r[1].Trim());
-        Say($"Сақталды: кабинет {r[0].Trim()}.");
+        Say($"Сақталды: кабинет {r[0].Trim()}, тақырып «{ThemeManager.Find(ThemeManager.Current).Name}».");
     }
 
     // ---------------------------------------------------------------- files

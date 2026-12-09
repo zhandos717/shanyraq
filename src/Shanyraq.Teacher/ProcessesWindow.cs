@@ -14,14 +14,13 @@ public sealed class ProcessesWindow : ChromeWindow
         AutoGenerateColumns = false, IsReadOnly = true, SelectionMode = DataGridSelectionMode.Extended,
         HeadersVisibility = DataGridHeadersVisibility.Column, Margin = new Thickness(16, 0, 16, 8),
     };
-    private readonly TextBlock _info = new() { Text = "Жүктелуде…", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), Foreground = Dialogs.Res("Text2") };
+    private readonly TextBlock _info = new() { Text = "Жүктелуде…", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0), Style = Dialogs.StyleOf("Secondary") };
 
     public ProcessesWindow(Classroom room, StudentVm s, Window owner)
     {
         (_room, _s) = (room, s);
         Title = $"{s.Name} — ашық бағдарламалар";
         (Width, Height) = (820, 520);
-        Background = Dialogs.Res("Bg");
         Owner = owner;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 

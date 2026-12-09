@@ -17,8 +17,8 @@ public sealed class ScreenWindow : ChromeWindow
     private readonly StudentVm _s;
     private readonly bool _control;
     private readonly Image _img = new() { Stretch = Stretch.Uniform, Focusable = true };
-    private readonly TextBlock _placeholder = new() { Text = "Жүктелуде…", Foreground = Brushes.White, FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-    private readonly TextBlock _status = new() { Foreground = Dialogs.Res("Text2"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0) };
+    private readonly TextBlock _placeholder = new() { Text = "Жүктелуде…", FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _status = new() { Style = Dialogs.StyleOf("Secondary"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0) };
     private readonly ComboBox _quality = new() { Width = 190 };
     private readonly CancellationTokenSource _cts = new();
     private readonly Channel<JsonObject> _events = Channel.CreateUnbounded<JsonObject>();
@@ -30,7 +30,6 @@ public sealed class ScreenWindow : ChromeWindow
     {
         (_room, _s, _control) = (room, s, control);
         Title = control ? $"{s.Name} — басқару (тінтуір мен пернетақта осы терезеде жұмыс істейді)" : $"{s.Name} — экран";
-        Background = Dialogs.Res("Bg");
         Owner = owner;
         var wa = SystemParameters.WorkArea;
         (Width, Height, Left, Top) = (wa.Width * 0.85, wa.Height * 0.85, wa.Left + 30, wa.Top + 30);
@@ -41,12 +40,12 @@ public sealed class ScreenWindow : ChromeWindow
         var root = new DockPanel();
         Content = root;
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 0, 12, 8) };
-        bar.Children.Add(new TextBlock { Text = "Сапа:", Foreground = Dialogs.Res("Text2"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+        bar.Children.Add(new TextBlock { Text = "Сапа:", Style = Dialogs.StyleOf("Secondary"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
         bar.Children.Add(_quality);
         bar.Children.Add(_status);
         DockPanel.SetDock(bar, Dock.Top);
         root.Children.Add(bar);
-        root.Children.Add(new Grid { Background = new SolidColorBrush(Color.FromRgb(0x14, 0x13, 0x11)), Children = { _placeholder, _img } });
+        root.Children.Add(Dialogs.Thumb(_placeholder, _img));
 
         if (control)
         {

@@ -8,11 +8,16 @@ namespace Shanyraq.Teacher;
 /// <summary>Small dialogs (confirm / info / text prompts) and helpers shared by all teacher windows.</summary>
 public static class Dialogs
 {
-    public static Brush Res(string key) => (Brush)Application.Current.Resources[key];
     public static Style StyleOf(string key) => (Style)Application.Current.Resources[key];
 
-    public static TextBlock Label(string text, string brush = "Text2", double margin = 0) =>
-        new() { Text = text, Foreground = Res(brush), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(margin, 0, 8, 0) };
+    /// <summary>Dark-neutral area behind screen images (follows the theme).</summary>
+    public static Grid Thumb(params UIElement[] children)
+    {
+        var g = new Grid();
+        g.SetResourceReference(Panel.BackgroundProperty, "ThumbBg");
+        foreach (var c in children) g.Children.Add(c);
+        return g;
+    }
 
     public static Button Button(string text, string? glyph, Action click, string? style = null)
     {
@@ -31,7 +36,7 @@ public static class Dialogs
         };
         var body = new StackPanel { Margin = new Thickness(26, 6, 26, 22) };
         if (text.Length > 0)
-            body.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 14, Foreground = Res("Text"), LineHeight = 21, Margin = new Thickness(0, 0, 0, 16) });
+            body.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 14, LineHeight = 21, Margin = new Thickness(0, 0, 0, 16) });
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, -8, 0) };
         w.Content = body;
         return (w, body, buttons);
@@ -64,7 +69,11 @@ public static class Dialogs
     }
 
     /// <summary>Asks for one or more text values; returns null if cancelled. A field label starting with '*' is a password.</summary>
-    public static string[]? Prompt(Window? owner, string title, string text, params (string Label, string Value)[] fields)
+    public static string[]? Prompt(Window? owner, string title, string text, params (string Label, string Value)[] fields) =>
+        Prompt(owner, title, text, null, fields);
+
+    /// <summary>Like <see cref="Prompt(Window?, string, string, ValueTuple{string, string}[])"/> with an extra element below the fields.</summary>
+    public static string[]? Prompt(Window? owner, string title, string text, UIElement? extra, params (string Label, string Value)[] fields)
     {
         string[]? result = null;
         var (w, body, buttons) = Shell(owner, title, text, 480);
@@ -81,6 +90,7 @@ public static class Dialogs
             first ??= box;
             body.Children.Add(box);
         }
+        if (extra is not null) body.Children.Add(extra);
         void Ok() { result = getters.Select(g => g()).ToArray(); w.Close(); }
         buttons.Children.Add(Action("Сақтау", Ok, "Primary"));
         buttons.Children.Add(Action("Болдырмау", w.Close));

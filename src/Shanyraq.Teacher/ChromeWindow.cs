@@ -9,6 +9,7 @@ public class ChromeWindow : Window
     public ChromeWindow()
     {
         Style = (Style)Application.Current.FindResource("ChromeWindow");
+        SourceInitialized += (_, _) => ThemeManager.UpdateTitleBar(this);
         CommandBindings.Add(new CommandBinding(SystemCommands.CloseWindowCommand, (_, _) => SystemCommands.CloseWindow(this)));
         CommandBindings.Add(new CommandBinding(SystemCommands.MinimizeWindowCommand, (_, _) => SystemCommands.MinimizeWindow(this)));
         CommandBindings.Add(new CommandBinding(SystemCommands.MaximizeWindowCommand, (_, _) =>

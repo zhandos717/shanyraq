@@ -105,6 +105,13 @@ public sealed class ShanyraqConfig
         set => Root["blocklist"] = new JsonArray(value.Select(b => (JsonNode)b).ToArray());
     }
 
+    /// <summary>Teacher UI theme id (shanyraq, kiiz, tun, dala, system).</summary>
+    public string? Theme
+    {
+        get => Root["theme"] is null ? null : Json.Str(Root["theme"]);
+        set => Root["theme"] = value;
+    }
+
     public bool Enforce
     {
         get => Json.Truthy(Root["enforce"]);

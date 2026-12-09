@@ -8,15 +8,17 @@ namespace Shanyraq.Agent;
 internal static class Theme
 {
     // warm graphite, ivory text, one brass accent (same palette as the teacher app)
-    public static readonly Color Bg = Color.FromArgb(0x1C, 0x1A, 0x17);
-    public static readonly Color Card = Color.FromArgb(0x24, 0x21, 0x1D);
-    public static readonly Color FieldBg = Color.FromArgb(0x2C, 0x28, 0x23);
-    public static readonly Color Text = Color.FromArgb(0xED, 0xE6, 0xDA);
-    public static readonly Color Muted = Color.FromArgb(0xA3, 0x9A, 0x8C);
-    public static readonly Color Accent = Color.FromArgb(0xC9, 0xA1, 0x5B);
-    public static readonly Color AccentHover = Color.FromArgb(0xD8, 0xB2, 0x6E);
-    public static readonly Color OnAccent = Color.FromArgb(0x1C, 0x1A, 0x17);
-    public static readonly Color Danger = Color.FromArgb(0xB5, 0x52, 0x3B);
+    /// <summary>Follows Windows app light/dark ("Жүйе"): Шаңырақ palette when dark, Киіз when light.</summary>
+    public static readonly bool Light = Shanyraq.Core.SystemTheme.AppsUseLight();
+    public static readonly Color Bg = Light ? Color.FromArgb(0xF4, 0xEF, 0xE6) : Color.FromArgb(0x1C, 0x1A, 0x17);
+    public static readonly Color Card = Light ? Color.FromArgb(0xFB, 0xF8, 0xF2) : Color.FromArgb(0x24, 0x21, 0x1D);
+    public static readonly Color FieldBg = Light ? Color.FromArgb(0xFF, 0xFF, 0xFF) : Color.FromArgb(0x2C, 0x28, 0x23);
+    public static readonly Color Text = Light ? Color.FromArgb(0x2A, 0x25, 0x1F) : Color.FromArgb(0xED, 0xE6, 0xDA);
+    public static readonly Color Muted = Light ? Color.FromArgb(0x6E, 0x64, 0x57) : Color.FromArgb(0xA3, 0x9A, 0x8C);
+    public static readonly Color Accent = Light ? Color.FromArgb(0xA6, 0x5A, 0x33) : Color.FromArgb(0xC9, 0xA1, 0x5B);
+    public static readonly Color AccentHover = Light ? Color.FromArgb(0x8F, 0x4B, 0x29) : Color.FromArgb(0xD8, 0xB2, 0x6E);
+    public static readonly Color OnAccent = Light ? Color.White : Color.FromArgb(0x1C, 0x1A, 0x17);
+    public static readonly Color Danger = Light ? Color.FromArgb(0xA3, 0x40, 0x2A) : Color.FromArgb(0xB5, 0x52, 0x3B);
 
     public static Font Font(float size, FontStyle style = FontStyle.Regular) => new("Segoe UI", size, style);
 
@@ -40,7 +42,7 @@ internal static class Theme
         f.Icon = AppIcon;
         f.HandleCreated += (_, _) =>
         {
-            var on = 1;
+            var on = Light ? 0 : 1;
             DwmSetWindowAttribute(f.Handle, 20, ref on, sizeof(int));
             var round = 2;
             DwmSetWindowAttribute(f.Handle, 33, ref round, sizeof(int));

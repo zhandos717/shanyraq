@@ -9,7 +9,7 @@ namespace Shanyraq.Teacher;
 
 /// <summary>
 /// Options: --config &lt;file&gt;, --demo (fake classroom, no network, nothing saved),
-/// --screenshot &lt;png&gt; [--view main|wall|procs] (render a window to PNG and exit).
+/// --screenshot &lt;png&gt; [--view main|wall|procs] (render a window to PNG and exit), --theme &lt;id&gt;.
 /// A legacy "teacher" argument is accepted and ignored.
 /// </summary>
 public partial class App : Application
@@ -24,6 +24,7 @@ public partial class App : Application
 
         var config = demo ? ShanyraqConfig.InMemory() : ShanyraqConfig.Load(Opt("--config"));
         if (demo) config.Teacher = new("214", "demo");
+        ThemeManager.Apply(Opt("--theme") ?? config.Theme);
         if (config.Teacher is null)
         {
             var r = Dialogs.Prompt(null, "Shanyraq", "Кабинет нөмірі мен паролін енгізіңіз (оқушы компьютерлеріндегімен бірдей).",

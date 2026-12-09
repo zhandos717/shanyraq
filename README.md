@@ -40,6 +40,19 @@ Config is stored in `%USERPROFILE%\.shanyraq.json`. On first start an existing `
 from the earlier version is read as a migration source; the network protocol is unchanged, so old and
 new versions work with each other.
 
+## Themes
+
+Баптаулар → ТАҚЫРЫП. Clicking a swatch previews it live; Сақтау keeps it (stored as `"theme"` in `~/.shanyraq.json`), Бас тарту restores the previous one.
+
+| | |
+|---|---|
+| **Шаңырақ** (default): warm graphite, brass | **Киіз**: light felt, terracotta |
+| ![](docs/screenshots/theme-shanyraq.png) | ![](docs/screenshots/theme-kiiz.png) |
+| **Түн**: dark slate, muted teal | **Дала**: light steppe, olive |
+| ![](docs/screenshots/theme-tun.png) | ![](docs/screenshots/theme-dala.png) |
+
+**Жүйе** follows the Windows light/dark setting (Шаңырақ / Киіз) and switches when it changes. The student agent always follows the system setting. Every palette (`src/Shanyraq.Teacher/Themes/*.xaml`) defines the same keys, and the text colours meet WCAG AA contrast. `--theme <id>` overrides the saved theme for one run.
+
 ## Build
 
 .NET SDK 9 on Windows:
