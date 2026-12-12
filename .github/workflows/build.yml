@@ -33,16 +33,14 @@ jobs:
           $common = @('-c','Release','-r','win-x64','--self-contained',
             '-p:PublishSingleFile=true','-p:IncludeNativeLibrariesForSelfExtract=true',
             '-p:EnableCompressionInSingleFile=true','-p:DebugType=none',"-p:Version=$version",'-o','publish')
-          dotnet publish src/Shanyraq.Teacher @common
-          dotnet publish src/Shanyraq.Agent @common
+          dotnet publish src/Shanyraq.App @common
           Copy-Item wol_setup.bat publish/
 
       - uses: actions/upload-artifact@v4
         with:
           name: Shanyraq
           path: |
-            publish/Shanyraq.Teacher.exe
-            publish/Shanyraq.Agent.exe
+            publish/Shanyraq.exe
             publish/wol_setup.bat
 
       - name: Release
@@ -51,12 +49,10 @@ jobs:
         with:
           name: Shanyraq ${{ github.ref_name }}
           files: |
-            publish/Shanyraq.Teacher.exe
-            publish/Shanyraq.Agent.exe
+            publish/Shanyraq.exe
             publish/wol_setup.bat
           body: |
-            - **Shanyraq.Teacher.exe** — мұғалім компьютеріне.
-            - **Shanyraq.Agent.exe** — әр оқушы компьютеріне.
+            - **Shanyraq.exe** — бір бағдарлама: мұғалім компьютерінде де, әр оқушы компьютерінде де. Алғашқы іске қосқанда рөлді таңдайсыз (желіде мұғалім табылса, «Оқушы» өзі таңдалады).
             - **wol_setup.bat** — Wake-on-LAN үшін (міндетті емес, әкімші атынан іске қосу керек).
 
             Windows 10/11 x64. .NET орнатудың қажеті жоқ. Нұсқаулық: [README](https://github.com/zhandos717/shanyraq#readme).
