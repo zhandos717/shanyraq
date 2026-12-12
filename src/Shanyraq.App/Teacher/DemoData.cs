@@ -16,20 +16,39 @@ internal static class DemoData
         "Python IDLE — esep.py", "Excel — Кесте", "Paint", "GeoGebra", "Chrome — Wikipedia", "Блокнот", "", "",
     ];
 
-    public static void Fill(Classroom room)
+    private static string _main = "214";
+    private static int _count = 12;
+
+    /// <summary>The demo's saved cabinets: the main one, a second class and an empty lab.</summary>
+    public static List<CabinetConfig> Cabinets(string main)
     {
-        for (var i = 1; i <= 12; i++)
+        _main = main;
+        return [new(main, "demo"), new("215", "demo"), new(L.T("DemoLab"), "demo")];
+    }
+
+    /// <summary>--demo [N]: N PCs (default 12) in sections of 6 (up to 12 PCs) or 30, a few offline, chats on PC-03.</summary>
+    public static void Fill(Classroom room, int count)
+    {
+        _count = Math.Clamp(count, 1, 500);
+        var per = _count <= 12 ? 6 : 30;
+        for (var i = 1; i <= _count; i++)
         {
-            var s = room.Add($"192.168.1.{100 + i}", i, $"aa:bb:cc:00:00:{i:x2}");
-            var online = i is not (6 or 11);
-            if (online) (s.Seen, s.App, s.Ver) = (DateTime.UtcNow.AddHours(1), Apps_[i - 1], i == 9 ? "0.8" : Wire.Version);
+            var s = room.Add(_count <= 12 ? $"192.168.1.{100 + i}" : $"10.0.{i / 250}.{i % 250 + 2}", i, $"aa:bb:cc:00:{i / 256:x2}:{i % 256:x2}");
+            var online = _count <= 12 ? i is not (6 or 11) : i % 17 != 5 && i % 23 != 7;
+            if (online) (s.Seen, s.App, s.Ver) = (DateTime.UtcNow.AddHours(1), Apps_[(i - 1) % Apps_.Length], i == 9 ? "0.8" : Wire.Version);
             s.Pol = online && i % 4 == 0;
             s.Refresh();
-            if (online) s.Thumb = Imaging.Decode(Screen(s, 480)!);
             s.Selected = i is 2 or 3;
             s.CanChat = online && i != 9;
         }
-        var pc3 = room.Students.First(x => x.Pc == 3);
+        for (var k = 0; k * per < _count; k++)
+        {
+            var sec = room.AddSection(L.F("DemoGroup", k + 1));
+            room.Assign(Enumerable.Range(k * per + 1, Math.Min(per, _count - k * per)), sec);
+        }
+        foreach (var c in room.Cabinets.Where(c => !c.IsActive))
+            (c.Online, c.Total) = c.Cab == "215" ? (18, 24) : (0, 16);
+        var pc3 = room.Students.First(x => x.Pc == Math.Min(3, _count));
         var t0 = DateTimeOffset.Now.Date.AddHours(10).AddMinutes(12);
         foreach (var m in new ChatMessage[]
         {
@@ -39,10 +58,23 @@ internal static class DemoData
             new("d4", t0.AddMinutes(1), false, "Иә, бірақ кестедегі формула қате шығып тұр"),
             new("d5", t0.AddMinutes(2), true, "B2 ұяшығын тексер: = белгісі жоқ сияқты. Түзеткен соң файлды маған жібер."),
             new("d6", t0.AddMinutes(3), false, "Рақмет, шықты! Файлды қазір жіберемін."),
-        }) room.History.Append(room.Cabinet, 3, m);
+        }) room.History.Append(room.Cabinet, pc3.Pc, m);
         pc3.Unread = 0;
-        room.Students.First(x => x.Pc == 5).Unread = 2;
-        room.Students.First(x => x.Pc == 8).Unread = 1;
+        foreach (var (pc, n) in new[] { (5, 2), (8, 1) })
+            if (room.Students.FirstOrDefault(x => x.Pc == pc) is { } st) st.Unread = n;
+    }
+
+    /// <summary>After switching cabinets in the demo.</summary>
+    public static void FillCabinet(Classroom room, string cab)
+    {
+        if (cab == _main) { Fill(room, _count); return; }
+        var n = cab == "215" ? 24 : 16;
+        for (var i = 1; i <= n; i++)
+        {
+            var s = room.Add($"192.168.2.{100 + i}", i, "");
+            if (cab == "215" && i <= 18) (s.Seen, s.App, s.Ver) = (DateTime.UtcNow.AddHours(1), Apps_[i % Apps_.Length], Wire.Version);
+            s.Refresh();
+        }
     }
 
     public static List<AppInfo> Apps() =>

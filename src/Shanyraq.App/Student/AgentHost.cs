@@ -1,8 +1,11 @@
+using System.IO;
+using System.Drawing;
+using System.Windows.Forms;
 using System.Diagnostics;
 using System.Text.Json.Nodes;
 using Shanyraq.Core;
 
-namespace Shanyraq.Agent;
+namespace Shanyraq.Student;
 
 /// <summary>Student-side effects for <see cref="StudentServer"/>: capture, input, processes, policy, UI notices.</summary>
 internal sealed class AgentHost(ShanyraqConfig config, ShanyraqConfig.StudentSettings settings, string saveDir, bool quiet, bool echoChat, SynchronizationContext ui) : IStudentHost, IDisposable

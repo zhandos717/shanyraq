@@ -1,9 +1,11 @@
-using Shanyraq.Core;
+using System.IO;
 using System.Drawing;
+using System.Windows.Forms;
+using Shanyraq.Core;
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 
-namespace Shanyraq.Agent;
+namespace Shanyraq.Student;
 
 /// <summary>Native Windows 11 look for the agent's small windows: system light/dark, the user's accent colour, Segoe UI Variable.</summary>
 internal static class Theme
@@ -178,7 +180,7 @@ internal sealed class SetupForm : Form
         _lang.SelectedIndexChanged += (_, _) => { L.Set(Lang); Relabel(); }; // the form switches at once
         Relabel();
 
-        if (current is not null) { _cab.Text = current.Cab; _pc.Text = current.Pc.ToString(); _pw.Text = current.Pw; }
+        if (current is not null) { _cab.Text = current.Cab; _pc.Text = current.Pc > 0 ? current.Pc.ToString() : ""; _pw.Text = current.Pw; }
         Shown += (_, _) => { ActiveControl = ok; _cab.SelectionLength = 0; };
     }
 

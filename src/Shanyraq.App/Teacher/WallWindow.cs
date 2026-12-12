@@ -8,7 +8,11 @@ using Shanyraq.Core;
 
 namespace Shanyraq.Teacher;
 
-/// <summary>Live mosaic of all (selected) screens with speed/quality presets, fps and bandwidth.</summary>
+/// <summary>
+/// Live mosaic of the (selected) screens with speed/quality presets, fps and bandwidth. More than
+/// <see cref="WallPolicy.PageSize"/> screens are paged; only the current page is fetched, and the default
+/// speed/quality drop as the page fills up.
+/// </summary>
 public sealed class WallWindow : AppWindow
 {
     private sealed class Tile
@@ -28,6 +32,11 @@ public sealed class WallWindow : AppWindow
     private readonly CancellationTokenSource _cts = new();
     private long _bytes;
     private int _tileW = 300, _tileH = 170;
+    private int _page;
+    private readonly TextBlock _pageText = new() { Style = Dialogs.StyleOf("Secondary"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
+    private readonly List<Border> _borders = [];
+    private CancellationTokenSource _pageCts = new();
+    private List<Tile> PageTiles => _tiles.Skip(_page * WallPolicy.PageSize).Take(WallPolicy.PageSize).ToList();
 
     public WallWindow(Classroom room, List<StudentVm> students, MainWindow owner)
     {
@@ -40,8 +49,9 @@ public sealed class WallWindow : AppWindow
 
         foreach (var p in Presets.Speeds) _speed.Items.Add(L.T(p.Key));
         foreach (var p in Presets.TileQuality) _quality.Items.Add(L.T(p.Key));
-        _speed.SelectedIndex = 1;
-        _quality.SelectedIndex = 1;
+        var perPage = Math.Min(students.Count, WallPolicy.PageSize);
+        _speed.SelectedIndex = WallPolicy.SpeedFor(perPage);
+        _quality.SelectedIndex = WallPolicy.QualityFor(perPage);
 
         var root = new DockPanel();
         Content = root;
@@ -51,6 +61,15 @@ public sealed class WallWindow : AppWindow
         bar.Children.Add(new TextBlock { Text = L.T("Quality"), Style = Dialogs.StyleOf("Secondary"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 8, 0) });
         bar.Children.Add(_quality);
         bar.Children.Add(_info);
+        if (WallPolicy.Pages(_tiles.Count) > 1)
+        {
+            var pager = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(16, 0, 0, 0) };
+            pager.Children.Add(Dialogs.Button("", "\uE76B", () => Page(-1), "Quiet"));
+            pager.Children.Add(_pageText);
+            pager.Children.Add(Dialogs.Button("", "\uE76C", () => Page(1), "Quiet"));
+            bar.Children.Insert(0, pager);
+            pager.Margin = new Thickness(0, 0, 16, 0);
+        }
         DockPanel.SetDock(bar, Dock.Top);
         root.Children.Add(bar);
         root.Children.Add(_grid);
@@ -66,21 +85,50 @@ public sealed class WallWindow : AppWindow
             border.SetResourceReference(Border.BorderBrushProperty, "CardStrokeColorDefaultBrush");
             border.MouseLeftButtonDown += (_, e) => { if (e.ClickCount == 2) owner.OpenControl(t.S); };
             t.Title.Text = t.S.Name;
-            _grid.Children.Add(border);
+            _borders.Add(border);
         }
+        ShowPage();
 
         _grid.SizeChanged += (_, _) => Layout();
         KeyDown += (_, e) =>
         {
             if (e.Key == Key.F11) ToggleFullScreen();
             if (e.Key == Key.Escape && WindowStyle == WindowStyle.None) ToggleFullScreen();
+            if (e.Key == Key.PageDown) Page(1);
+            if (e.Key == Key.PageUp) Page(-1);
         };
         Loaded += (_, _) =>
         {
-            foreach (var t in _tiles) _ = Loop(t);
+            StartPage();
             _ = Stats();
         };
-        Closed += (_, _) => _cts.Cancel();
+        Closed += (_, _) => { _cts.Cancel(); _pageCts.Cancel(); };
+    }
+
+    private void Page(int delta)
+    {
+        var next = Math.Clamp(_page + delta, 0, WallPolicy.Pages(_tiles.Count) - 1);
+        if (next == _page) return;
+        _page = next;
+        ShowPage();
+        StartPage();
+    }
+
+    private void ShowPage()
+    {
+        _grid.Children.Clear();
+        foreach (var b in _borders.Skip(_page * WallPolicy.PageSize).Take(WallPolicy.PageSize)) _grid.Children.Add(b);
+        _pageText.Text = L.F("WallPage", _page + 1, WallPolicy.Pages(_tiles.Count));
+        Layout();
+    }
+
+    /// <summary>Only the tiles of the current page are fetched.</summary>
+    private void StartPage()
+    {
+        _pageCts.Cancel();
+        _pageCts = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+        foreach (var t in _tiles) t.Fps = 0;
+        foreach (var t in PageTiles) _ = Loop(t, _pageCts.Token);
     }
 
     private void ToggleFullScreen()
@@ -95,7 +143,7 @@ public sealed class WallWindow : AppWindow
     {
         double w = _grid.ActualWidth, h = _grid.ActualHeight;
         if (w < 50 || h < 50) return;
-        var n = _tiles.Count;
+        var n = Math.Max(1, _grid.Children.Count);
         (double Tw, int Cols, int Rows) best = (-1, 1, n);
         for (var cols = 1; cols <= n; cols++)
         {
@@ -108,9 +156,8 @@ public sealed class WallWindow : AppWindow
         _tileH = Math.Max((int)(best.Tw * 9 / 16), 68);
     }
 
-    private async Task Loop(Tile t)
+    private async Task Loop(Tile t, CancellationToken ct)
     {
-        var ct = _cts.Token;
         while (!ct.IsCancellationRequested)
         {
             var interval = Presets.Speeds[_speed.SelectedIndex].Interval;
@@ -150,7 +197,7 @@ public sealed class WallWindow : AppWindow
             {
                 var live = _tiles.Where(t => t.Fps > 0).ToList();
                 var mb = Interlocked.Exchange(ref _bytes, 0) / 1048576.0;
-                _info.Text = L.F("WallStats", live.Count, _tiles.Count, live.Count > 0 ? live.Average(t => t.Fps) : 0, mb, mb * 8);
+                _info.Text = L.F("WallStats", live.Count, PageTiles.Count, live.Count > 0 ? live.Average(t => t.Fps) : 0, mb, mb * 8);
             }
         }
         catch (OperationCanceledException) { }

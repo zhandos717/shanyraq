@@ -185,4 +185,69 @@
   <data name="GotIt" xml:space="preserve"><value>Түсінікті</value></data>
   <data name="Controlling" xml:space="preserve"><value>Мұғалім компьютерді басқарып жатыр</value></data>
   <data name="LangLabel" xml:space="preserve"><value>Тіл / Язык / Language:</value></data>
+  <data name="Student" xml:space="preserve"><value>Оқушы</value></data>
+  <data name="Continue" xml:space="preserve"><value>Жалғастыру</value></data>
+  <data name="RoleTitle" xml:space="preserve"><value>Бұл компьютер кім?</value></data>
+  <data name="RoleSub" xml:space="preserve"><value>Shanyraq бір бағдарлама: мұғалім компьютерінде сыныпты басқарады, оқушы компьютерінде трейде үнсіз жұмыс істейді.</value></data>
+  <data name="RoleTeacherDesc" xml:space="preserve"><value>Сыныпты басқару: экрандар, файлдар, хабарламалар, кабинеттер мен секциялар.</value></data>
+  <data name="RoleStudentDesc" xml:space="preserve"><value>Мұғалім бұл компьютерді көреді және басқарады. Кабинет нөмірі, компьютер нөмірі және пароль сұралады.</value></data>
+  <data name="TeacherFound" xml:space="preserve"><value>Желіде мұғалім табылды: кабинет {0}. Бұл оқушы компьютері болса, «Оқушы» таңдалып тұр.</value></data>
+  <data name="TeacherAlreadyTitle" xml:space="preserve"><value>Мұғалім бұрыннан бар</value></data>
+  <data name="TeacherAlready" xml:space="preserve"><value>Желіде {0} кабинетінің мұғалімі жұмыс істеп тұр ({1}). Екі мұғалім бір кабинетті басқара береді, бірақ командалар екі жақтан келеді. Жалғастырасыз ба?</value></data>
+  <data name="RoleSwitchToTeacher" xml:space="preserve"><value>Мұғалім компьютеріне айналдыру…</value></data>
+  <data name="RoleSwitchToStudent" xml:space="preserve"><value>Оқушы компьютеріне айналдыру</value></data>
+  <data name="RoleT" xml:space="preserve"><value>Бұл компьютердің рөлі: мұғалім</value></data>
+  <data name="RoleD" xml:space="preserve"><value>Оқушы рөліне ауысқанда Shanyraq оқушы ретінде қайта іске қосылады.</value></data>
+  <data name="RoleSwitchAsk" xml:space="preserve"><value>Бұл компьютерді оқушы компьютеріне айналдырасыз ба? Мұғалім терезесі жабылып, оқушы баптауы ашылады.</value></data>
+  <data name="DemoNoRole" xml:space="preserve"><value>Демо режимінде рөл өзгермейді.</value></data>
+  <data name="NavCabinets" xml:space="preserve"><value>Кабинеттер</value></data>
+  <data name="NavSections" xml:space="preserve"><value>Секциялар</value></data>
+  <data name="CabAdd" xml:space="preserve"><value>Кабинет қосу</value></data>
+  <data name="CabAddText" xml:space="preserve"><value>Басқа кабинеттің нөмірі мен паролі (сол кабинеттегі оқушы компьютерлеріндегімен бірдей).</value></data>
+  <data name="CabAdded" xml:space="preserve"><value>{0} кабинеті қосылды.</value></data>
+  <data name="CabRemove" xml:space="preserve"><value>Тізімнен өшіру</value></data>
+  <data name="CabRemoveAsk" xml:space="preserve"><value>{0} кабинетін тізімнен өшіресіз бе? Оқушы компьютерлеріне әсер етпейді.</value></data>
+  <data name="CabLast" xml:space="preserve"><value>Соңғы кабинетті өшіруге болмайды.</value></data>
+  <data name="CabExists" xml:space="preserve"><value>{0} кабинеті тізімде бар.</value></data>
+  <data name="SecAllPcs" xml:space="preserve"><value>Барлық компьютерлер</value></data>
+  <data name="SecAdd" xml:space="preserve"><value>Секция қосу</value></data>
+  <data name="SecNew" xml:space="preserve"><value>Жаңа секция…</value></data>
+  <data name="SecOut" xml:space="preserve"><value>Секциядан шығару</value></data>
+  <data name="SecAddText" xml:space="preserve"><value>Секция — кабинет ішіндегі топ (мысалы «1-топ» немесе «A қатары»). Компьютер нөмірлерін жазыңыз (1–15, 20) немесе бос қалдырыңыз: белгіленген компьютерлер қосылады.</value></data>
+  <data name="SecName" xml:space="preserve"><value>Атауы</value></data>
+  <data name="SecPcs" xml:space="preserve"><value>Компьютер нөмірлері (мысалы 1–15, 20)</value></data>
+  <data name="SecRangeText" xml:space="preserve"><value>Осы секциядағы компьютер нөмірлері. Басқа секциядағылар осында ауысады.</value></data>
+  <data name="SecRange" xml:space="preserve"><value>Нөмір бойынша…</value></data>
+  <data name="SecRename" xml:space="preserve"><value>Атын өзгерту</value></data>
+  <data name="SecColor" xml:space="preserve"><value>Түсі</value></data>
+  <data name="SecDelete" xml:space="preserve"><value>Секцияны өшіру</value></data>
+  <data name="SecDeleteAsk" xml:space="preserve"><value>«{0}» секциясын өшіресіз бе? Компьютерлер секциясыз қалады.</value></data>
+  <data name="BadPcs" xml:space="preserve"><value>Нөмірлер түсініксіз. Мысал: 1–15, 20, 22-25</value></data>
+  <data name="ToSection" xml:space="preserve"><value>Секцияға</value></data>
+  <data name="PickForSection" xml:space="preserve"><value>Алдымен компьютерлерді белгілеңіз (немесе карточкаларды сол жақтағы секцияға сүйреңіз).</value></data>
+  <data name="SectionAssigned" xml:space="preserve"><value>{0} компьютер «{1}» секциясына қосылды.</value></data>
+  <data name="SectionRemoved" xml:space="preserve"><value>{0} компьютер секциядан шығарылды.</value></data>
+  <data name="NoSection" xml:space="preserve"><value>Секциясыз</value></data>
+  <data name="CollapseTip" xml:space="preserve"><value>Жию / ашу</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>Барлығы</value></data>
+  <data name="FilterOnline" xml:space="preserve"><value>Қосулы</value></data>
+  <data name="FilterOffline" xml:space="preserve"><value>Өшірулі</value></data>
+  <data name="FilterMonitored" xml:space="preserve"><value>Бақылауда</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>Нөмір, атау, бағдарлама…</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>Сүзгіге сай компьютер жоқ.</value></data>
+  <data name="ViewGrid" xml:space="preserve"><value>Карточкалар</value></data>
+  <data name="ViewList" xml:space="preserve"><value>Тізім</value></data>
+  <data name="ZoomTip" xml:space="preserve"><value>Карточка өлшемі</value></data>
+  <data name="ColPc" xml:space="preserve"><value>Компьютер</value></data>
+  <data name="ColSection" xml:space="preserve"><value>Секция</value></data>
+  <data name="ColStatus" xml:space="preserve"><value>Күйі</value></data>
+  <data name="Progress" xml:space="preserve"><value>{0}/{1} жіберілді…</value></data>
+  <data name="FailedList" xml:space="preserve"><value>Жетпеді: {0}</value></data>
+  <data name="RangesT" xml:space="preserve"><value>Басқа желілер</value></data>
+  <data name="RangesD" xml:space="preserve"><value>Басқа VLAN/ішкі желідегі компьютерлер (маршрут болса). Әр жолға: 10.0.6.0/24, 10.0.7.10-90 немесе бір IP. Бұрын көрінген компьютерлер де тікелей сұралады.</value></data>
+  <data name="BadRange" xml:space="preserve"><value>Түсініксіз жол: {0}</value></data>
+  <data name="RangesSaved" xml:space="preserve"><value>Сақталды: {0} адрес тексеріледі.</value></data>
+  <data name="DemoGroup" xml:space="preserve"><value>{0}-топ</value></data>
+  <data name="DemoLab" xml:space="preserve"><value>Информатика</value></data>
+  <data name="WallPage" xml:space="preserve"><value>{0}/{1} бет</value></data>
 </root>

@@ -216,7 +216,7 @@ public class ChatLoopbackTests
 }
 
 /// <summary>
-/// The real agent executable in --quiet --no-autostart mode with a temporary config and private ports
+/// Shanyraq.exe as a student in --quiet --no-autostart mode with a temporary config and private ports
 /// (--echo-chat makes it answer every teacher line through its normal outgoing path).
 /// </summary>
 public class AgentProcessChatTests
@@ -229,7 +229,7 @@ public class AgentProcessChatTests
         if (dir is null) return null;
         foreach (var cfg in new[] { config, "Release", "Debug" })
         {
-            var p = Path.Combine(dir.FullName, "src", "Shanyraq.Agent", "bin", cfg, "net9.0-windows", "win-x64", "Shanyraq.Agent.exe");
+            var p = Path.Combine(dir.FullName, "src", "Shanyraq.App", "bin", cfg, "net9.0-windows", "win-x64", "Shanyraq.exe");
             if (File.Exists(p)) return p;
         }
         return null;
@@ -246,7 +246,7 @@ public class AgentProcessChatTests
     public async Task Agent_exe_chats_both_directions()
     {
         var exe = AgentExe();
-        Assert.True(exe is not null, "build src/Shanyraq.Agent first");
+        Assert.True(exe is not null, "build src/Shanyraq.App first");
         var tmp = Directory.CreateTempSubdirectory().FullName;
         var cfg = Path.Combine(tmp, "agent.json");
         File.WriteAllText(cfg, "{\"student\": {\"cab\": \"test-cab\", \"pc\": 12, \"pw\": \"test-pw\"}}");
@@ -258,7 +258,7 @@ public class AgentProcessChatTests
         listener.Start();
         var c = new TeacherClient("test-cab", "test-pw", tcp, udp) { ChatPort = listener.Port };
 
-        using var p = Process.Start(new ProcessStartInfo(exe!, ["--config", cfg, "--no-autostart", "--quiet", "--echo-chat", "--tcp-port", tcp.ToString(), "--udp-port", udp.ToString(), "--save-dir", tmp])
+        using var p = Process.Start(new ProcessStartInfo(exe!, ["student", "--config", cfg, "--no-autostart", "--quiet", "--echo-chat", "--tcp-port", tcp.ToString(), "--udp-port", udp.ToString(), "--save-dir", tmp])
         { UseShellExecute = false, CreateNoWindow = true })!;
         try
         {

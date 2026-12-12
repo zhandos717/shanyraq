@@ -1,7 +1,9 @@
+using System.IO;
 using System.Drawing;
+using System.Windows.Forms;
 using Shanyraq.Core;
 
-namespace Shanyraq.Agent;
+namespace Shanyraq.Student;
 
 /// <summary>
 /// Small non-modal chat with the teacher, docked above the tray (bottom-right of the work area).

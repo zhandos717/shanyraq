@@ -2,21 +2,33 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net9.0-windows</TargetFramework>
+    <AssemblyName>Shanyraq</AssemblyName>
+    <RootNamespace>Shanyraq</RootNamespace>
+    <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <StartupObject>Shanyraq.Program</StartupObject>
     <ApplicationIcon>..\..\assets\shanyraq.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <AssemblyTitle>Shanyraq — Оқушы</AssemblyTitle>
+    <AssemblyTitle>Shanyraq</AssemblyTitle>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Shanyraq.Core\Shanyraq.Core.csproj" />
     <EmbeddedResource Include="..\..\assets\shanyraq.ico" LogicalName="shanyraq.ico" />
+    <Resource Include="..\..\assets\shanyraq.ico" Link="Assets\shanyraq.ico" />
+    <Resource Include="..\..\assets\logo-32.png" Link="Assets\logo-32.png" />
+    <Resource Include="..\..\assets\logo-128.png" Link="Assets\logo-128.png" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Vortice.Direct3D11" Version="3.8.3" />
     <PackageReference Include="Vortice.DXGI" Version="3.8.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- teacher code is WPF; student files import WinForms/Drawing explicitly -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
   </ItemGroup>
 </Project>

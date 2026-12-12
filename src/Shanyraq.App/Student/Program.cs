@@ -1,11 +1,13 @@
+using System.IO;
 using System.Drawing;
+using System.Windows.Forms;
 using Microsoft.Win32;
 using Shanyraq.Core;
 
-namespace Shanyraq.Agent;
+namespace Shanyraq.Student;
 
 /// <summary>
-/// Student agent. Options:
+/// Student role of Shanyraq.exe ("Shanyraq.exe student"). Options:
 ///   --config &lt;file&gt;      config path (default %USERPROFILE%\.shanyraq.json)
 ///   --save-dir &lt;dir&gt;     where received files go (default Desktop\Мұғалімнен келген файлдар)
 ///   --no-autostart        do not touch HKCU\...\Run (normally writes "Shanyraq", removes the old "SynypZhelisi")
@@ -15,12 +17,12 @@ namespace Shanyraq.Agent;
 ///   --screenshot-chat &lt;png&gt; render the chat window with sample lines to a PNG and exit
 ///   --screenshot &lt;png&gt;   render the setup window to a PNG and exit
 ///   --lang kk|ru|en       UI language for this run; --theme light|dark  colours for this run (screenshots)
-///   student               accepted and ignored (earlier command line)
+///   --cab &lt;n&gt;            prefill the cabinet in the first-run setup (a teacher was found on the LAN)
+///   --tray                accepted (the agent always lives in the tray; written by autostart)
 /// </summary>
-internal static class Program
+internal static class StudentApp
 {
-    [STAThread]
-    private static int Main(string[] args)
+    public static int Run(string[] args)
     {
         string? Opt(string name) => Array.IndexOf(args, name) is var i and >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         bool Flag(string name) => args.Contains(name);
@@ -48,8 +50,8 @@ internal static class Program
 
         // one agent per config file (the default config keeps the old mutex name)
         var mutexName = Opt("--config") is { } cfgPath
-            ? @"Local\Shanyraq.Agent." + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Path.GetFullPath(cfgPath).ToLowerInvariant())))[..16]
-            : @"Local\Shanyraq.Agent";
+            ? @"Local\Shanyraq.Student." + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Path.GetFullPath(cfgPath).ToLowerInvariant())))[..16]
+            : @"Local\Shanyraq.Student";
         using var single = new Mutex(true, mutexName, out var first);
         if (!first) return 0;
 
@@ -57,11 +59,12 @@ internal static class Program
         var settings = config.Student;
         if (settings is null)
         {
-            using var setup = new SetupForm();
+            using var setup = new SetupForm(Opt("--cab") is { } cab ? new(cab, 0, "") : null);
             if (setup.ShowDialog() != DialogResult.OK || setup.Result is null) return 1;
             settings = setup.Result;
-            config.Update(_ => { config.Student = settings; config.Lang = setup.Lang; });
+            config.Update(_ => { config.Student = settings; config.Lang = setup.Lang; config.Role = Roles.Student; });
         }
+        else if (config.Role is null) config.Update(_ => config.Role = Roles.Student);
         if (!Flag("--no-autostart")) AddAutostart();
 
         var ui = new WindowsFormsSynchronizationContext();
@@ -108,6 +111,14 @@ internal static class Program
             config.Update(_ => { config.Student = f.Result; config.Lang = f.Lang; });
             Application.Restart();
         });
+        menu.Items.Add(L.T("RoleSwitchToTeacher"), null, (_, _) =>
+        {
+            if (!AskPassword(s.Pw)) return;
+            config.Update(_ => config.Role = Roles.Teacher);
+            if (!Environment.GetCommandLineArgs().Contains("--no-autostart")) RemoveAutostart();
+            System.Diagnostics.Process.Start(Environment.ProcessPath!, Roles.Teacher);
+            Application.Exit();
+        });
         menu.Items.Add(L.T("Exit"), null, (_, _) => { if (AskPassword(s.Pw)) Application.Exit(); });
         return new NotifyIcon { Icon = Theme.AppIcon, Text = L.T("AppStudent") + " · " + L.Pc(s.Pc), Visible = true, ContextMenuStrip = menu };
     }
@@ -151,13 +162,27 @@ internal static class Program
         bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
     }
 
+    private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+
+    /// <summary>HKCU Run "Shanyraq" = "&lt;exe&gt;" student --tray; drops values of earlier versions (agent and teacher apps).</summary>
     private static void AddAutostart()
     {
         try
         {
-            using var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", writable: true);
-            k?.SetValue("Shanyraq", $"\"{Environment.ProcessPath}\"");
-            k?.DeleteValue("SynypZhelisi", throwOnMissingValue: false); // value written by earlier versions
+            using var k = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
+            k?.SetValue("Shanyraq", $"\"{Environment.ProcessPath}\" student --tray");
+            k?.DeleteValue("SynypZhelisi", throwOnMissingValue: false);
+            k?.DeleteValue("Shanyraq.Teacher", throwOnMissingValue: false);
+        }
+        catch { }
+    }
+
+    private static void RemoveAutostart()
+    {
+        try
+        {
+            using var k = Registry.CurrentUser.OpenSubKey(RunKey, writable: true);
+            if (k?.GetValue("Shanyraq") is string v && v.Contains(" student")) k.DeleteValue("Shanyraq", false);
         }
         catch { }
     }

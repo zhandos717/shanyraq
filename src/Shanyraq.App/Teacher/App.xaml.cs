@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -8,39 +9,81 @@ using Shanyraq.Core;
 namespace Shanyraq.Teacher;
 
 /// <summary>
-/// Options: --config &lt;file&gt;, --demo (fake classroom, no network, nothing saved),
-/// --screenshot &lt;png&gt; [--view main|chats|settings|wall|procs|chat|chat-old] (render a window to PNG and exit), --theme system|light|dark, --lang kk|ru|en (not saved),
-/// --tray (start hidden in the tray, used by autostart), --selftest-tray &lt;log&gt; (hide, reopen, exit; for tests).
-/// A "teacher" argument is accepted and ignored.
+/// Teacher role of Shanyraq.exe (and the first-run role chooser). Options: --config &lt;file&gt;,
+/// --demo [N] (fake classroom with N PCs, default 12; no network, nothing saved),
+/// --screenshot &lt;png&gt; [--view main|list|section|chats|settings|wall|procs|chat|chat-old|role] (render a window to PNG and exit),
+/// --theme system|light|dark, --lang kk|ru|en (not saved), --tray (start hidden in the tray, used by autostart),
+/// --selftest-tray &lt;log&gt; (hide, reopen, exit; for tests). "teacher" selects this role.
 /// </summary>
 public partial class App : Application
 {
+    /// <summary>Set by Program: no saved role yet, so ask "who is this computer?" first.</summary>
+    public static bool ChooseRole { get; set; }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         var args = e.Args;
         string? Opt(string n) => Array.IndexOf(args, n) is var i and >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         var demo = args.Contains("--demo");
+        var demoCount = int.TryParse(Opt("--demo"), out var dc) ? dc : 12;
+        var shot = Opt("--screenshot");
+        var view = Opt("--view");
+        // screenshots: software rendering so PrintWindow also captures when no GPU surface is presented (locked or remote session)
+        if (shot is not null) RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
         ShutdownMode = ShutdownMode.OnExplicitShutdown; // the first-run prompt must not end the app; the tray keeps it alive
-        if (Opt("--screenshot") is null && AlreadyRunning(demo)) { Shutdown(); return; }
 
         var config = demo ? ShanyraqConfig.InMemory() : ShanyraqConfig.Load(Opt("--config"));
-        if (demo) config.Teacher = new("214", "demo");
         L.Set(Opt("--lang") ?? config.Lang);
         ThemeManager.Apply(Opt("--theme") ?? config.Theme);
+
+        IReadOnlyList<TeacherSeen> heard = [];
+        if (ChooseRole)
+        {
+            if (shot is { } rolePng)
+            {
+                var rw = new RoleWindow(listen: false);
+                rw.Show();
+                if (demo) rw.Heard_(new TeacherSeen("214", Wire.Version, "TEACHER-PC", "demo", "192.168.1.10"));
+                Later(1.5, () => { Save(rw, rolePng); Shutdown(); });
+                return;
+            }
+            using var setupLock = new Mutex(true, @"Local\Shanyraq.Setup", out var firstSetup);
+            if (!firstSetup) { Shutdown(); return; }
+            var w = new RoleWindow();
+            w.ShowDialog();
+            if (w.Role is null) { Shutdown(); return; }
+            heard = w.Heard;
+            if (!demo) config.Update(_ => { config.Role = w.Role; config.Lang = w.LangId; });
+            if (w.Role == Roles.Student)
+            {
+                var a = new List<string> { Roles.Student };
+                if (w.SuggestedCabinet is { } cab) a.AddRange(["--cab", cab]);
+                if (Opt("--config") is { } cfg) a.AddRange(["--config", cfg]);
+                if (!demo) Process.Start(Environment.ProcessPath!, a);
+                Shutdown();
+                return;
+            }
+        }
+
+        if (shot is null && AlreadyRunning(demo)) { Shutdown(); return; }
+        if (demo) config.Teacher = new("214", "demo");
         if (config.Teacher is null)
         {
             var r = Dialogs.Prompt(null, "Shanyraq", L.T("FirstRun"),
                 (L.T("RoomNoLabel"), ""), ("*" + L.T("RoomPwLabel"), ""));
             if (r is null || r[0].Trim().Length == 0 || r[1].Trim().Length == 0) { Shutdown(); return; }
-            config.Update(_ => config.Teacher = new(r[0].Trim(), r[1].Trim()));
+            var cab = r[0].Trim();
+            if (heard.FirstOrDefault(t => t.Cab == cab) is { } other
+                && !Dialogs.Confirm(null, L.F("TeacherAlready", cab, other.Host), L.T("TeacherAlreadyTitle"))) { Shutdown(); return; }
+            config.Update(_ => { config.Teacher = new(cab, r[1].Trim()); config.Role = Roles.Teacher; });
         }
+        else if (config.Role is null && !demo) config.Update(_ => config.Role = Roles.Teacher);
 
-        var room = new Classroom(config, demo);
+        var room = new Classroom(config, demo, demoCount);
         var main = new MainWindow(room);
         MainWindow = main;
         _room = room;
-        var shot = Opt("--screenshot");
         if (shot is null)
         {
             _tray = new Tray(room, main, Quit);
@@ -56,6 +99,13 @@ public partial class App : Application
                 }
             };
             main.Closed += (_, _) => Quit();
+            main.RoleSwitchRequested += () =>
+            {
+                config.Update(_ => config.Role = Roles.Student);
+                try { if (Tray.AutoStart) Tray.AutoStart = false; } catch { }
+                Process.Start(Environment.ProcessPath!, Roles.Student);
+                Quit();
+            };
             ListenForActivation(demo, main);
         }
         room.Start();
@@ -81,21 +131,31 @@ public partial class App : Application
 
         if (shot is { } png)
         {
-            Window target = Opt("--view") switch
+            Window target = view switch
             {
                 "wall" => new WallWindow(room, room.Students.Where(s => s.Online).ToList(), main) { Width = 1400, Height = 820 },
                 "procs" => new ProcessesWindow(room, room.Students[1], main),
                 "chat" => room.OpenChat(room.Students.First(s => s.Pc == 3), main),
                 "chat-old" => room.OpenChat(room.Students.First(s => s.Pc == 9), main),
-                "settings" or "chats" => main,
                 _ => main,
             };
-            if (Opt("--view") is "settings" or "chats") main.ShowPage(Opt("--view")!);
+            switch (view)
+            {
+                case "settings" or "chats": main.ShowPage(view); break;
+                case "list": main.ShowList(); break;
+                case "section": main.ShowSection(1); break;
+            }
+            if (Opt("--zoom") is { } z && double.TryParse(z, System.Globalization.CultureInfo.InvariantCulture, out var zw)) main.SetZoom(zw);
             if (target != main) { target.Show(); target.Activate(); }
-            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(args.Contains("--demo") ? 2.5 : 8) };
-            timer.Tick += (_, _) => { timer.Stop(); Save(target, png); Shutdown(); };
-            timer.Start();
+            Later(demo ? (demoCount > 12 ? 4 : 2.5) : 8, () => { Save(target, png); Shutdown(); });
         }
+    }
+
+    private static void Later(double seconds, Action a)
+    {
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(seconds) };
+        timer.Tick += (_, _) => { timer.Stop(); a(); };
+        timer.Start();
     }
 
     private Classroom? _room;

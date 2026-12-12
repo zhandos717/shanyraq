@@ -1,9 +1,12 @@
+using System.IO;
+using System.Drawing;
+using System.Windows.Forms;
 using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 using Shanyraq.Core;
-using static Shanyraq.Agent.Native;
+using static Shanyraq.Student.Native;
 
-namespace Shanyraq.Agent;
+namespace Shanyraq.Student;
 
 /// <summary>Executes teacher "input" events with SendInput (mouse, wheel, virtual-key and Unicode character events).</summary>
 internal static class InputInjector

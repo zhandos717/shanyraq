@@ -1,7 +1,10 @@
+using System.IO;
+using System.Drawing;
+using System.Windows.Forms;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Shanyraq.Agent;
+namespace Shanyraq.Student;
 
 internal static partial class Native
 {

@@ -185,4 +185,69 @@ Blocked apps will no longer be closed automatically.</value></data>
   <data name="GotIt" xml:space="preserve"><value>Got it</value></data>
   <data name="Controlling" xml:space="preserve"><value>The teacher is controlling this computer</value></data>
   <data name="LangLabel" xml:space="preserve"><value>Тіл / Язык / Language:</value></data>
+  <data name="Student" xml:space="preserve"><value>Student</value></data>
+  <data name="Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="RoleTitle" xml:space="preserve"><value>Who uses this computer?</value></data>
+  <data name="RoleSub" xml:space="preserve"><value>Shanyraq is one program: on the teacher's computer it runs the class, on a student's computer it works quietly in the tray.</value></data>
+  <data name="RoleTeacherDesc" xml:space="preserve"><value>Run the class: screens, files, messages, cabinets and sections.</value></data>
+  <data name="RoleStudentDesc" xml:space="preserve"><value>The teacher sees and controls this computer. You will be asked for the cabinet number, PC number and password.</value></data>
+  <data name="TeacherFound" xml:space="preserve"><value>A teacher was found on the network: cabinet {0}. If this is a student computer, "Student" is already selected.</value></data>
+  <data name="TeacherAlreadyTitle" xml:space="preserve"><value>A teacher is already running</value></data>
+  <data name="TeacherAlready" xml:space="preserve"><value>A teacher for cabinet {0} is already running on the network ({1}). Two teachers can manage one cabinet, but commands will come from both. Continue?</value></data>
+  <data name="RoleSwitchToTeacher" xml:space="preserve"><value>Make this the teacher's computer…</value></data>
+  <data name="RoleSwitchToStudent" xml:space="preserve"><value>Make this a student computer</value></data>
+  <data name="RoleT" xml:space="preserve"><value>Role of this computer: teacher</value></data>
+  <data name="RoleD" xml:space="preserve"><value>Switching to student restarts Shanyraq as a student agent.</value></data>
+  <data name="RoleSwitchAsk" xml:space="preserve"><value>Turn this into a student computer? The teacher window closes and the student setup opens.</value></data>
+  <data name="DemoNoRole" xml:space="preserve"><value>The role cannot be changed in demo mode.</value></data>
+  <data name="NavCabinets" xml:space="preserve"><value>Cabinets</value></data>
+  <data name="NavSections" xml:space="preserve"><value>Sections</value></data>
+  <data name="CabAdd" xml:space="preserve"><value>Add cabinet</value></data>
+  <data name="CabAddText" xml:space="preserve"><value>Number and password of another cabinet (the same as on that cabinet's student computers).</value></data>
+  <data name="CabAdded" xml:space="preserve"><value>Cabinet {0} added.</value></data>
+  <data name="CabRemove" xml:space="preserve"><value>Remove from list</value></data>
+  <data name="CabRemoveAsk" xml:space="preserve"><value>Remove cabinet {0} from the list? Student computers are not affected.</value></data>
+  <data name="CabLast" xml:space="preserve"><value>The last cabinet cannot be removed.</value></data>
+  <data name="CabExists" xml:space="preserve"><value>Cabinet {0} is already in the list.</value></data>
+  <data name="SecAllPcs" xml:space="preserve"><value>All computers</value></data>
+  <data name="SecAdd" xml:space="preserve"><value>Add section</value></data>
+  <data name="SecNew" xml:space="preserve"><value>New section…</value></data>
+  <data name="SecOut" xml:space="preserve"><value>Remove from section</value></data>
+  <data name="SecAddText" xml:space="preserve"><value>A section is a group inside the cabinet (e.g. "Group 1" or "Row A"). Enter PC numbers (1–15, 20) or leave empty to add the selected PCs.</value></data>
+  <data name="SecName" xml:space="preserve"><value>Name</value></data>
+  <data name="SecPcs" xml:space="preserve"><value>PC numbers (e.g. 1–15, 20)</value></data>
+  <data name="SecRangeText" xml:space="preserve"><value>PC numbers of this section. PCs from other sections move here.</value></data>
+  <data name="SecRange" xml:space="preserve"><value>By numbers…</value></data>
+  <data name="SecRename" xml:space="preserve"><value>Rename</value></data>
+  <data name="SecColor" xml:space="preserve"><value>Color</value></data>
+  <data name="SecDelete" xml:space="preserve"><value>Delete section</value></data>
+  <data name="SecDeleteAsk" xml:space="preserve"><value>Delete section "{0}"? Its PCs stay without a section.</value></data>
+  <data name="BadPcs" xml:space="preserve"><value>Could not read the numbers. Example: 1–15, 20, 22-25</value></data>
+  <data name="ToSection" xml:space="preserve"><value>To section</value></data>
+  <data name="PickForSection" xml:space="preserve"><value>Select PCs first (or drag cards onto a section on the left).</value></data>
+  <data name="SectionAssigned" xml:space="preserve"><value>{0} PCs added to section "{1}".</value></data>
+  <data name="SectionRemoved" xml:space="preserve"><value>{0} PCs removed from sections.</value></data>
+  <data name="NoSection" xml:space="preserve"><value>No section</value></data>
+  <data name="CollapseTip" xml:space="preserve"><value>Collapse / expand</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="FilterOnline" xml:space="preserve"><value>Online</value></data>
+  <data name="FilterOffline" xml:space="preserve"><value>Offline</value></data>
+  <data name="FilterMonitored" xml:space="preserve"><value>Monitored</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>Number, name, app…</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>No PCs match the filter.</value></data>
+  <data name="ViewGrid" xml:space="preserve"><value>Cards</value></data>
+  <data name="ViewList" xml:space="preserve"><value>List</value></data>
+  <data name="ZoomTip" xml:space="preserve"><value>Card size</value></data>
+  <data name="ColPc" xml:space="preserve"><value>Computer</value></data>
+  <data name="ColSection" xml:space="preserve"><value>Section</value></data>
+  <data name="ColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="Progress" xml:space="preserve"><value>{0}/{1} sent…</value></data>
+  <data name="FailedList" xml:space="preserve"><value>Not reached: {0}</value></data>
+  <data name="RangesT" xml:space="preserve"><value>Other networks</value></data>
+  <data name="RangesD" xml:space="preserve"><value>PCs in other VLANs/subnets (if routed). One per line: 10.0.6.0/24, 10.0.7.10-90 or a single IP. PCs seen before are also asked directly.</value></data>
+  <data name="BadRange" xml:space="preserve"><value>Could not read: {0}</value></data>
+  <data name="RangesSaved" xml:space="preserve"><value>Saved: {0} addresses will be checked.</value></data>
+  <data name="DemoGroup" xml:space="preserve"><value>Group {0}</value></data>
+  <data name="DemoLab" xml:space="preserve"><value>Computer lab</value></data>
+  <data name="WallPage" xml:space="preserve"><value>Page {0}/{1}</value></data>
 </root>

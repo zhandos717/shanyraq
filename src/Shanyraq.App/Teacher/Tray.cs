@@ -127,20 +127,22 @@ public sealed class Tray : IDisposable
     }
 
     // ---------------------------------------------------------------- autostart (HKCU Run)
-    private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "Shanyraq.Teacher";
+    private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "Shanyraq", OldRunName = "Shanyraq.Teacher";
 
+    /// <summary>HKCU Run "Shanyraq" = "&lt;exe&gt;" teacher --tray (the value of the separate teacher app of earlier versions is removed).</summary>
     public static bool AutoStart
     {
         get
         {
             using var k = Registry.CurrentUser.OpenSubKey(RunKey);
-            return k?.GetValue(RunName) is string;
+            return k?.GetValue(RunName) is string v && v.Contains(" teacher") || k?.GetValue(OldRunName) is string;
         }
         set
         {
             using var k = Registry.CurrentUser.CreateSubKey(RunKey);
-            if (value) k.SetValue(RunName, $"\"{Environment.ProcessPath}\" --tray");
-            else k.DeleteValue(RunName, false);
+            k.DeleteValue(OldRunName, false);
+            if (value) k.SetValue(RunName, $"\"{Environment.ProcessPath}\" teacher --tray");
+            else if (k.GetValue(RunName) is string v && v.Contains(" teacher")) k.DeleteValue(RunName, false);
         }
     }
 }

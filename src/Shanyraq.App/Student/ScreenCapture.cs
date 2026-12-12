@@ -1,12 +1,14 @@
+using System.IO;
 using System.Drawing;
+using System.Windows.Forms;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
-using static Shanyraq.Agent.Native;
+using static Shanyraq.Student.Native;
 
-namespace Shanyraq.Agent;
+namespace Shanyraq.Student;
 
 /// <summary>
 /// Primary-monitor capture + JPEG encode. Uses DXGI Desktop Duplication when available

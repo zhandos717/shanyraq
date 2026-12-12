@@ -58,7 +58,7 @@ public static class Dialogs
         return b;
     }
 
-    public static bool Confirm(Window owner, string text, string? title = null)
+    public static bool Confirm(Window? owner, string text, string? title = null)
     {
         var ok = false;
         var (w, body, buttons) = Shell(owner, title ?? L.T("Confirm"), text);

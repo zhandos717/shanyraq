@@ -185,4 +185,69 @@
   <data name="GotIt" xml:space="preserve"><value>Понятно</value></data>
   <data name="Controlling" xml:space="preserve"><value>Учитель управляет компьютером</value></data>
   <data name="LangLabel" xml:space="preserve"><value>Тіл / Язык / Language:</value></data>
+  <data name="Student" xml:space="preserve"><value>Ученик</value></data>
+  <data name="Continue" xml:space="preserve"><value>Продолжить</value></data>
+  <data name="RoleTitle" xml:space="preserve"><value>Чей это компьютер?</value></data>
+  <data name="RoleSub" xml:space="preserve"><value>Shanyraq — одна программа: на компьютере учителя она управляет классом, на компьютере ученика тихо работает в трее.</value></data>
+  <data name="RoleTeacherDesc" xml:space="preserve"><value>Управление классом: экраны, файлы, сообщения, кабинеты и секции.</value></data>
+  <data name="RoleStudentDesc" xml:space="preserve"><value>Учитель видит этот компьютер и управляет им. Будут запрошены номер кабинета, номер компьютера и пароль.</value></data>
+  <data name="TeacherFound" xml:space="preserve"><value>В сети найден учитель: кабинет {0}. Если это компьютер ученика, «Ученик» уже выбран.</value></data>
+  <data name="TeacherAlreadyTitle" xml:space="preserve"><value>Учитель уже есть</value></data>
+  <data name="TeacherAlready" xml:space="preserve"><value>В сети уже работает учитель кабинета {0} ({1}). Два учителя могут управлять одним кабинетом, но команды будут приходить с обеих сторон. Продолжить?</value></data>
+  <data name="RoleSwitchToTeacher" xml:space="preserve"><value>Сделать компьютером учителя…</value></data>
+  <data name="RoleSwitchToStudent" xml:space="preserve"><value>Сделать компьютером ученика</value></data>
+  <data name="RoleT" xml:space="preserve"><value>Роль этого компьютера: учитель</value></data>
+  <data name="RoleD" xml:space="preserve"><value>При смене на ученика Shanyraq перезапустится в роли ученика.</value></data>
+  <data name="RoleSwitchAsk" xml:space="preserve"><value>Сделать этот компьютер компьютером ученика? Окно учителя закроется и откроется настройка ученика.</value></data>
+  <data name="DemoNoRole" xml:space="preserve"><value>В демо-режиме роль не меняется.</value></data>
+  <data name="NavCabinets" xml:space="preserve"><value>Кабинеты</value></data>
+  <data name="NavSections" xml:space="preserve"><value>Секции</value></data>
+  <data name="CabAdd" xml:space="preserve"><value>Добавить кабинет</value></data>
+  <data name="CabAddText" xml:space="preserve"><value>Номер и пароль другого кабинета (такие же, как на компьютерах учеников этого кабинета).</value></data>
+  <data name="CabAdded" xml:space="preserve"><value>Кабинет {0} добавлен.</value></data>
+  <data name="CabRemove" xml:space="preserve"><value>Убрать из списка</value></data>
+  <data name="CabRemoveAsk" xml:space="preserve"><value>Убрать кабинет {0} из списка? На компьютеры учеников это не влияет.</value></data>
+  <data name="CabLast" xml:space="preserve"><value>Последний кабинет удалить нельзя.</value></data>
+  <data name="CabExists" xml:space="preserve"><value>Кабинет {0} уже в списке.</value></data>
+  <data name="SecAllPcs" xml:space="preserve"><value>Все компьютеры</value></data>
+  <data name="SecAdd" xml:space="preserve"><value>Добавить секцию</value></data>
+  <data name="SecNew" xml:space="preserve"><value>Новая секция…</value></data>
+  <data name="SecOut" xml:space="preserve"><value>Убрать из секции</value></data>
+  <data name="SecAddText" xml:space="preserve"><value>Секция — группа внутри кабинета (например «1-я группа» или «Ряд A»). Укажите номера компьютеров (1–15, 20) или оставьте пустым: добавятся выбранные компьютеры.</value></data>
+  <data name="SecName" xml:space="preserve"><value>Название</value></data>
+  <data name="SecPcs" xml:space="preserve"><value>Номера компьютеров (например 1–15, 20)</value></data>
+  <data name="SecRangeText" xml:space="preserve"><value>Номера компьютеров этой секции. Компьютеры из других секций перейдут сюда.</value></data>
+  <data name="SecRange" xml:space="preserve"><value>По номерам…</value></data>
+  <data name="SecRename" xml:space="preserve"><value>Переименовать</value></data>
+  <data name="SecColor" xml:space="preserve"><value>Цвет</value></data>
+  <data name="SecDelete" xml:space="preserve"><value>Удалить секцию</value></data>
+  <data name="SecDeleteAsk" xml:space="preserve"><value>Удалить секцию «{0}»? Компьютеры останутся без секции.</value></data>
+  <data name="BadPcs" xml:space="preserve"><value>Не удалось разобрать номера. Пример: 1–15, 20, 22-25</value></data>
+  <data name="ToSection" xml:space="preserve"><value>В секцию</value></data>
+  <data name="PickForSection" xml:space="preserve"><value>Сначала выберите компьютеры (или перетащите карточки на секцию слева).</value></data>
+  <data name="SectionAssigned" xml:space="preserve"><value>{0} компьютеров добавлено в секцию «{1}».</value></data>
+  <data name="SectionRemoved" xml:space="preserve"><value>{0} компьютеров убрано из секций.</value></data>
+  <data name="NoSection" xml:space="preserve"><value>Без секции</value></data>
+  <data name="CollapseTip" xml:space="preserve"><value>Свернуть / развернуть</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>Все</value></data>
+  <data name="FilterOnline" xml:space="preserve"><value>В сети</value></data>
+  <data name="FilterOffline" xml:space="preserve"><value>Не в сети</value></data>
+  <data name="FilterMonitored" xml:space="preserve"><value>Под контролем</value></data>
+  <data name="SearchHint" xml:space="preserve"><value>Номер, имя, программа…</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>Нет компьютеров, подходящих под фильтр.</value></data>
+  <data name="ViewGrid" xml:space="preserve"><value>Карточки</value></data>
+  <data name="ViewList" xml:space="preserve"><value>Список</value></data>
+  <data name="ZoomTip" xml:space="preserve"><value>Размер карточек</value></data>
+  <data name="ColPc" xml:space="preserve"><value>Компьютер</value></data>
+  <data name="ColSection" xml:space="preserve"><value>Секция</value></data>
+  <data name="ColStatus" xml:space="preserve"><value>Состояние</value></data>
+  <data name="Progress" xml:space="preserve"><value>Отправлено {0}/{1}…</value></data>
+  <data name="FailedList" xml:space="preserve"><value>Не дошло: {0}</value></data>
+  <data name="RangesT" xml:space="preserve"><value>Другие сети</value></data>
+  <data name="RangesD" xml:space="preserve"><value>Компьютеры в других VLAN/подсетях (если есть маршрут). По одной на строку: 10.0.6.0/24, 10.0.7.10-90 или один IP. Ранее найденные компьютеры тоже опрашиваются напрямую.</value></data>
+  <data name="BadRange" xml:space="preserve"><value>Не удалось разобрать: {0}</value></data>
+  <data name="RangesSaved" xml:space="preserve"><value>Сохранено: будет проверяться адресов: {0}.</value></data>
+  <data name="DemoGroup" xml:space="preserve"><value>Группа {0}</value></data>
+  <data name="DemoLab" xml:space="preserve"><value>Информатика</value></data>
+  <data name="WallPage" xml:space="preserve"><value>Стр. {0}/{1}</value></data>
 </root>
