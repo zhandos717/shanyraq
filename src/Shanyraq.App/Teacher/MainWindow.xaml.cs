@@ -67,7 +67,7 @@ public partial class MainWindow : AppWindow
         {
             if (e.Data.GetData(DataFormats.FileDrop) is string[] files) _ = SendFiles(files, _room.Targets());
         };
-        Loaded += (_, _) => Rebuild();
+        Loaded += (_, _) => { Rebuild(); _ = CheckUpdate(); };
     }
 
     private void FillStatusBox()
@@ -107,6 +107,58 @@ public partial class MainWindow : AppWindow
         var progress = new Progress<(int Done, int Total)>(p => SayProgress(L.F("Progress", p.Done, p.Total), p.Done, p.Total));
         SayProgress(L.F("Progress", 0, targets.Count), 0, targets.Count);
         return await _room.ForEachAsync(targets, op, progress);
+    }
+
+    // ---------------------------------------------------------------- updates
+    private ReleaseInfo? _release;
+
+    private async Task CheckUpdate()
+    {
+        _release = await _room.CheckForUpdateAsync();
+        if (_release is null) return;
+        UpdateText.Text = L.F("UpdateAvailable", _release.Version);
+        UpdateBar.Visibility = Visibility.Visible;
+    }
+
+    private void UpdateClose_Click(object sender, RoutedEventArgs e) => UpdateBar.Visibility = Visibility.Collapsed;
+
+    /// <summary>Downloads the release next to the exe, verifies it, swaps it in and restarts.</summary>
+    private async void UpdateApp_Click(object sender, RoutedEventArgs e)
+    {
+        if (_release is not { } r || Environment.ProcessPath is not { } exe) return;
+        UpdateBtn.IsEnabled = false;
+        UpdateText.Text = L.F("UpdateDownloading", r.Version);
+        UpdateProgress.Value = 0;
+        UpdateProgress.Visibility = Visibility.Visible;
+        string? tmp = null;
+        try
+        {
+            var progress = new Progress<(long Done, long Total)>(p => { UpdateProgress.Maximum = Math.Max(1, p.Total); UpdateProgress.Value = p.Done; });
+            tmp = await SelfUpdate.DownloadAsync(r, exe, progress);
+            ((App)Application.Current).UpdateAndExit(tmp);
+        }
+        catch (Exception ex)
+        {
+            if (tmp is not null) try { System.IO.File.Delete(tmp); } catch { }
+            UpdateProgress.Visibility = Visibility.Collapsed;
+            UpdateBtn.IsEnabled = true;
+            UpdateText.Text = L.F("UpdateAvailable", r.Version);
+            Dialogs.Info(this, L.F("UpdateFailed", ex.Message));
+        }
+    }
+
+    /// <summary>Sends this teacher's exe to the targeted PCs that run an older Shanyraq and understand "update".</summary>
+    private async void UpdateStudents_Click(object sender, RoutedEventArgs e)
+    {
+        var targets = _room.Targets().Where(s => s.IsBehind).ToList();
+        if (targets.Count == 0) { Say(L.F("NoStudentsToUpdate", AppVersion.Current)); return; }
+        if (!Dialogs.Confirm(this, L.F("ConfirmUpdateStudents", targets.Count, AppVersion.Current))) return;
+        var progress = new Progress<(int Done, int Total)>(p => SayProgress(L.F("Progress", p.Done, p.Total), p.Done, p.Total));
+        SayProgress(L.F("Progress", 0, targets.Count), 0, targets.Count);
+        BulkResult<StudentVm> r;
+        try { r = await _room.UpdateStudentsAsync(targets, progress); }
+        catch (Exception ex) { Say(L.F("UpdateFailed", ex.Message)); return; }
+        Say(L.F("UpdateStudentsDone", r.Ok.Count, targets.Count), FailedList(r.Failed));
     }
 
     private void UpdateBars()

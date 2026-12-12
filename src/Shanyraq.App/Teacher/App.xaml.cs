@@ -67,6 +67,8 @@ public partial class App : Application
         }
 
         if (shot is null && AlreadyRunning(demo)) { Shutdown(); return; }
+        if (shot is null && !demo) SelfUpdate.CleanupOld(Environment.ProcessPath);
+        _configArg = Opt("--config");
         if (demo) config.Teacher = new("214", "demo");
         if (config.Teacher is null)
         {
@@ -162,6 +164,27 @@ public partial class App : Application
     private Tray? _tray;
     private bool _exiting;
     private Mutex? _single;
+    private string? _configArg;
+
+    /// <summary>
+    /// Replaces Shanyraq.exe with the verified <paramref name="newExe"/>, starts it as teacher and quits. The single-instance
+    /// mutex is released first so the new process can take it; on failure it is taken back and the exception rethrown.
+    /// </summary>
+    internal void UpdateAndExit(string newExe)
+    {
+        var args = new List<string> { Roles.Teacher };
+        if (_configArg is { } cfg) args.AddRange(["--config", cfg]);
+        _single?.ReleaseMutex();
+        _single?.Dispose();
+        _single = null;
+        try { SelfUpdate.ApplyAsync(newExe, Environment.ProcessPath!, args).GetAwaiter().GetResult(); }
+        catch
+        {
+            _single = new Mutex(true, InstanceName(false) + ".Mutex", out _);
+            throw;
+        }
+        Quit();
+    }
     private EventWaitHandle? _activate;
 
     /// <summary>Really quits: tray icon removed, network stopped, every window closed.</summary>

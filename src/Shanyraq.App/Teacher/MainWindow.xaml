@@ -79,6 +79,9 @@
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                             <TextBlock Text="{Binding OldText}" FontSize="11" Foreground="{DynamicResource SystemFillColorCautionBrush}" Margin="8,0,0,0"
                                                        Visibility="{Binding IsOld, Converter={StaticResource BoolToVisibility}}" />
+                                            <TextBlock Text="&#xE896;" FontFamily="{StaticResource Icons}" FontSize="12" Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                                                       Margin="8,0,0,0" ToolTip="{Binding BehindText}" VerticalAlignment="Center"
+                                                       Visibility="{Binding IsBehind, Converter={StaticResource BoolToVisibility}}" />
                                             <TextBlock Text="&#xEA18;" FontFamily="{StaticResource Icons}" FontSize="12" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
                                                        Margin="8,0,0,0" ToolTip="{local:Tr Monitored}" VerticalAlignment="Center"
                                                        Visibility="{Binding Pol, Converter={StaticResource BoolToVisibility}}" />
@@ -150,6 +153,9 @@
                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock x:Name="Dot" Text="&#xF136;" Style="{StaticResource Glyph}" FontSize="9" Foreground="{DynamicResource TextFillColorDisabledBrush}" Margin="0,1,6,0" />
                         <TextBlock Text="{Binding StateText}" />
+                        <TextBlock Text="&#xE896;" FontFamily="{StaticResource Icons}" FontSize="12" Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                                   Margin="8,0,0,0" ToolTip="{Binding BehindText}" VerticalAlignment="Center"
+                                   Visibility="{Binding IsBehind, Converter={StaticResource BoolToVisibility}}" />
                         <TextBlock Text="&#xEA18;" FontFamily="{StaticResource Icons}" FontSize="12" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"
                                    Margin="8,0,0,0" ToolTip="{local:Tr Monitored}" VerticalAlignment="Center"
                                    Visibility="{Binding Pol, Converter={StaticResource BoolToVisibility}}" />
@@ -295,7 +301,22 @@
                     </StackPanel>
 
                     <!-- InfoBar (with progress for commands sent to many PCs) -->
-                    <Border x:Name="Info" Grid.Row="1" Style="{StaticResource InfoBar}" Margin="36,0,36,14">
+                    <StackPanel Grid.Row="1">
+                    <!-- a newer Shanyraq release is available (GitHub) -->
+                    <Border x:Name="UpdateBar" Style="{StaticResource InfoBar}" Margin="36,0,36,14" Visibility="Collapsed">
+                        <DockPanel>
+                            <TextBlock Text="&#xE896;" Style="{StaticResource Glyph}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,14,0" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Tag="&#xE711;" Width="38" Height="38" Padding="0"
+                                    Click="UpdateClose_Click" ToolTip="{local:Tr Close}" VerticalAlignment="Center" />
+                            <Button x:Name="UpdateBtn" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{local:Tr UpdateNow}" Tag="&#xE896;"
+                                    Click="UpdateApp_Click" VerticalAlignment="Center" Margin="8,0,4,0" />
+                            <StackPanel VerticalAlignment="Center" Margin="0,10">
+                                <TextBlock x:Name="UpdateText" TextWrapping="Wrap" />
+                                <ProgressBar x:Name="UpdateProgress" Height="4" Margin="0,8,12,2" Visibility="Collapsed" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border x:Name="Info" Style="{StaticResource InfoBar}" Margin="36,0,36,14">
                         <DockPanel>
                             <TextBlock x:Name="InfoIcon" Text="&#xF167;" Style="{StaticResource Glyph}" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" Margin="0,0,14,0" />
                             <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Tag="&#xE711;" Width="38" Height="38" Padding="0"
@@ -307,6 +328,7 @@
                             </StackPanel>
                         </DockPanel>
                     </Border>
+                    </StackPanel>
 
                     <!-- CommandBar -->
                     <Border Grid.Row="2" Style="{StaticResource Card}" Margin="36,0,36,12" Padding="4">
@@ -322,6 +344,9 @@
                                             </MenuItem>
                                             <MenuItem Header="{local:Tr Restart}" Click="Restart_Click">
                                                 <MenuItem.Icon><TextBlock Text="&#xE777;" Style="{StaticResource Glyph}" /></MenuItem.Icon>
+                                            </MenuItem>
+                                            <MenuItem Header="{local:Tr UpdateStudents}" Click="UpdateStudents_Click" ToolTip="{local:Tr UpdateStudentsTip}">
+                                                <MenuItem.Icon><TextBlock Text="&#xE896;" Style="{StaticResource Glyph}" /></MenuItem.Icon>
                                             </MenuItem>
                                             <Separator />
                                             <MenuItem x:Name="EnforceItem" Header="{local:Tr Enforce}" IsCheckable="True" Click="Enforce_Click">

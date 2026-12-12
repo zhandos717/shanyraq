@@ -261,4 +261,14 @@
   <data name="AwaitApprovalD" xml:space="preserve"><value>Оқушы компьютерінде баптауларды ашып, осы мұғалімге рұқсат беріңіз.</value></data>
   <data name="FingerprintT" xml:space="preserve"><value>Мұғалім кілті</value></data>
   <data name="FingerprintD" xml:space="preserve"><value>Оқушы баптауларында осы белгі көрінеді: салыстырып тексеріңіз</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Shanyraq {0} нұсқасы шықты</value></data>
+  <data name="UpdateNow" xml:space="preserve"><value>Жаңарту</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>{0} нұсқасы жүктелуде…</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>Жаңарту сәтсіз аяқталды: {0}</value></data>
+  <data name="UpdateStudents" xml:space="preserve"><value>Оқушыларды жаңарту</value></data>
+  <data name="UpdateStudentsTip" xml:space="preserve"><value>Ескі нұсқадағы компьютерлерге осы мұғалімнің Shanyraq нұсқасын жергілікті желі арқылы жібереді</value></data>
+  <data name="StudentBehind" xml:space="preserve"><value>Ескі Shanyraq {0} (мұғалімде {1})</value></data>
+  <data name="NoStudentsToUpdate" xml:space="preserve"><value>Жаңартатын компьютер жоқ: бәрінде {0} немесе жаңарту қолдамайды</value></data>
+  <data name="ConfirmUpdateStudents" xml:space="preserve"><value>{0} компьютердегі Shanyraq {1} нұсқасына жаңартылсын ба? Агенттер қайта іске қосылады.</value></data>
+  <data name="UpdateStudentsDone" xml:space="preserve"><value>Жаңартылды: {0} / {1}</value></data>
 </root>

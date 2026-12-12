@@ -26,9 +26,18 @@ public sealed class StudentVm(string ip, int pc, string mac) : Observable, IThum
     public string Ver { get => _ver; set { if (Set(ref _ver, value)) Raise(nameof(IsOld), nameof(OldText)); } }
     public bool Pol { get => _pol; set => Set(ref _pol, value); }
     public bool IsOld => Online && Ver != Wire.Version;
+    private string _appVer = "";
+    private bool _canUpdate;
+    /// <summary>Shanyraq build of the agent ("av"; empty for older agents).</summary>
+    public string AppVer { get => _appVer; set { if (Set(ref _appVer, value)) Raise(nameof(IsBehind), nameof(BehindText)); } }
+    /// <summary>The agent accepts "update" (cap "upd" over the encrypted channel).</summary>
+    public bool CanUpdate { get => _canUpdate; set { if (Set(ref _canUpdate, value)) Raise(nameof(IsBehind)); } }
+    /// <summary>Online, updatable and older than this teacher: "Update students" will send it the teacher's exe.</summary>
+    public bool IsBehind => Online && CanUpdate && AppVersion.IsNewer(AppVersion.Current, AppVer);
+    public string BehindText => L.F("StudentBehind", AppVer, AppVersion.Current);
     public string OldText => L.F("OldVersion", Ver);
     public bool Selected { get => _selected; set { if (Set(ref _selected, value)) Raise(nameof(StateText)); } }
-    public bool Online { get => _online; private set { if (Set(ref _online, value)) Raise(nameof(StateText), nameof(IsOld)); } }
+    public bool Online { get => _online; private set { if (Set(ref _online, value)) Raise(nameof(StateText), nameof(IsOld), nameof(IsBehind)); } }
     public string StateText => L.T(Selected ? "StateSelected" : Online ? "StateOn" : "StateOff");
     public ImageSource? Thumb { get => _thumb; set => Set(ref _thumb, value); }
     /// <summary>The agent advertised "chat" in its last here reply (otherwise chat falls back to one-way "msg").</summary>
@@ -51,7 +60,7 @@ public sealed class StudentVm(string ip, int pc, string mac) : Observable, IThum
     public void Hidden() { if (Interlocked.Decrement(ref _views) < 0) Interlocked.Exchange(ref _views, 0); }
 
     /// <summary>Re-reads the texts after a language change.</summary>
-    public void Relabel() => Raise(nameof(Name), nameof(StateText), nameof(OldText));
+    public void Relabel() => Raise(nameof(Name), nameof(StateText), nameof(OldText), nameof(BehindText));
 
     public void Refresh()
     {
@@ -540,6 +549,7 @@ public sealed class Classroom : Observable
                 changed = true;
             }
             (vm.Pol, vm.App, vm.Ver, vm.Seen, vm.CanChat, vm.CanSkipUnchanged) = (f.Policy, f.App, f.Version, DateTime.UtcNow, f.CanChat, f.CanSkipUnchanged);
+            (vm.AppVer, vm.CanUpdate) = (f.AppVersion, f.CanUpdate);
             if (f.Outbox > 0 && f.CanChat) PullChat(vm);
         }
         foreach (var s in Students) s.Refresh();
@@ -633,6 +643,35 @@ public sealed class Classroom : Observable
         if (Demo) return;
         var client = Client;
         _ = Bulk.RunAsync(ips.ToList(), (ip, ct) => client.PolicyAsync(ip, on, names, ct));
+    }
+
+    // ---------------------------------------------------------------- updates
+    /// <summary>PCs sent the exe at the same time (each transfer is ~70 MB).</summary>
+    public const int UpdateConcurrency = 8;
+
+    /// <summary>
+    /// Asks GitHub for the latest release at most once per 24 h (time kept in the config); null when there is none newer,
+    /// in demo mode, or on any failure (offline schools).
+    /// </summary>
+    public async Task<ReleaseInfo?> CheckForUpdateAsync()
+    {
+        if (Demo) return null;
+        var last = _config.UpdateChecked;
+        if (last is { } t && DateTimeOffset.UtcNow - t < TimeSpan.FromHours(24) && DateTimeOffset.UtcNow >= t) return null;
+        var r = await SelfUpdate.CheckLatestAsync();
+        if (r is null) return null; // failed: try again on the next start
+        _config.Update(_ => _config.UpdateChecked = DateTimeOffset.UtcNow);
+        return AppVersion.IsNewer(r.Version, AppVersion.Current) ? r : null;
+    }
+
+    /// <summary>Sends this teacher's own exe to every target ("update"), <see cref="UpdateConcurrency"/> at a time.</summary>
+    public async Task<BulkResult<StudentVm>> UpdateStudentsAsync(IReadOnlyList<StudentVm> targets, IProgress<(int Done, int Total)>? progress = null)
+    {
+        if (Demo) return await ForEachAsync(targets, _ => Task.FromResult(true), progress);
+        var exe = Environment.ProcessPath!;
+        var sha = await SelfUpdate.Sha256Async(exe);
+        var client = Client;
+        return await Bulk.RunAsync(targets, (s, ct) => client.UpdateAsync(s.Ip, exe, AppVersion.Current, sha, null, ct), progress, UpdateConcurrency);
     }
 
     public Task<BulkResult<StudentVm>> SendFilesAsync(IReadOnlyList<string> files, IReadOnlyList<StudentVm> targets, IProgress<(int Done, int Total)>? progress = null) =>

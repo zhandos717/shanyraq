@@ -36,6 +36,19 @@ internal sealed class AgentHost(ShanyraqConfig config, ShanyraqConfig.StudentSet
 
     public void Log(string text) => Debug.WriteLine(text);
 
+    /// <summary>Folder of Shanyraq.exe: "update" writes its temp file there (same volume as the exe).</summary>
+    public string? UpdateDirectory => Environment.ProcessPath is { } exe ? Path.GetDirectoryName(exe) : null;
+
+    /// <summary>Verified newer exe received from the teacher; swapped in by <see cref="StudentApp"/> after the loop ends.</summary>
+    public string? PendingUpdate { get; private set; }
+
+    public void UpdateReceived(string newExePath, string version)
+    {
+        Log($"update {version}: restarting");
+        PendingUpdate = newExePath;
+        ui.Post(_ => Application.Exit(), null);
+    }
+
     /// <summary>Shows the "new teacher wants access" balloon (set once the tray exists; called on the UI thread).</summary>
     public Action<string, string>? PendingNotice { get; set; }
 

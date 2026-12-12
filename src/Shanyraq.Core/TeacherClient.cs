@@ -107,7 +107,7 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
         {
             if (JsonNode.Parse(data) is not JsonObject r || r["pc"] is null) return null;
             return new StudentInfo(Json.Int(r["pc"], 0), sourceIp, Json.Str(r["mac"]), Json.Truthy(r["pol"]), Json.Str(r["app"]), Json.Str(r["ver"], "?"),
-                Json.Items(r["caps"]).Select(n => Json.Str(n)).ToList(), Math.Max(0, Json.Int(r["out"], 0)));
+                Json.Items(r["caps"]).Select(n => Json.Str(n)).ToList(), Math.Max(0, Json.Int(r["out"], 0)), AppVersion.Normalize(Json.Str(r["av"])));
         }
         catch { return null; }
     }
@@ -173,6 +173,38 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
                 progress?.Report(sent);
             }
             return await ReadAckAsync(ip, ns, TimeSpan.FromSeconds(20), ct).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// "update": sends <paramref name="exePath"/> (normally this teacher's own running exe) as version
+    /// <paramref name="version"/>; true when the student verified it and is restarting with it. Encrypted channel only.
+    /// </summary>
+    public async Task<bool> UpdateAsync(string ip, string exePath, string version, string? sha256 = null, IProgress<long>? progress = null, CancellationToken ct = default)
+    {
+        if (LegacyPeers.ContainsKey(ip)) return false; // never in plaintext
+        sha256 ??= await SelfUpdate.Sha256Async(exePath, ct).ConfigureAwait(false);
+        var (c, ns) = await ConnectAsync(ip, ct).ConfigureAwait(false);
+        using (c)
+        await using (ns)
+        {
+            await using var f = new FileStream(exePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 16, useAsync: true);
+            if (f.Length > SelfUpdate.MaxLanBytes) return false;
+            await ns.WriteAsync(Header("update", new JsonObject { ["size"] = f.Length, ["sha256"] = sha256, ["ver"] = version }), ct).ConfigureAwait(false);
+            var buf = new byte[1 << 16];
+            long sent = 0;
+            int n;
+            try
+            {
+                while ((n = await f.ReadAsync(buf, ct).ConfigureAwait(false)) > 0)
+                {
+                    await ns.WriteAsync(buf.AsMemory(0, n), ct).ConfigureAwait(false);
+                    sent += n;
+                    progress?.Report(sent);
+                }
+            }
+            catch (IOException) { return false; } // refused early: the student closed the connection
+            return await ReadAckAsync(ip, ns, TimeSpan.FromSeconds(60), ct).ConfigureAwait(false);
         }
     }
 

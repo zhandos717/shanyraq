@@ -29,6 +29,10 @@ public interface IStudentHost
     string? OutboxPath => null;
     /// <summary>A teacher key that is not pinned was refused and is now pending (see <see cref="TeacherTrust"/>).</summary>
     void TeacherPending(string fingerprint, string name) { }
+    /// <summary>Folder of the running exe, where "update" writes its temp file (null = no self-update, no "upd" cap).</summary>
+    string? UpdateDirectory => null;
+    /// <summary>A verified newer exe arrived and "OK" was sent: swap it in (<see cref="SelfUpdate.ApplyAsync"/>) and relaunch.</summary>
+    void UpdateReceived(string newExePath, string version) { }
 }
 
 /// <summary>
@@ -62,6 +66,11 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
     /// <summary>Reply to a valid request from a teacher key that is not pinned (v1 teachers read it as a refusal).</summary>
     public static readonly byte[] NotPinned = "NO pin\n"u8.ToArray();
 
+    /// <summary>Version reported as "av" and compared with "update" (default: the running build).</summary>
+    public string OwnVersion { get; init; } = AppVersion.Current;
+
+    private bool CanUpdate => !Legacy && host.UpdateDirectory is not null;
+
     public int TcpPort => ((IPEndPoint?)_tcp?.LocalEndpoint)?.Port ?? tcpPort;
     public int UdpPort => ((IPEndPoint?)_udp?.LocalEndPoint)?.Port ?? udpPort;
 
@@ -89,7 +98,10 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
         ["pol"] = host.PolicyActive,
         ["app"] = Truncate(host.ActiveWindowTitle().Trim(), 80),
         ["ver"] = Wire.Version,
-        ["caps"] = Legacy ? new JsonArray(ChatWire.Cap, Frames.UnchangedCap) : new JsonArray(ChatWire.Cap, Frames.UnchangedCap, SecureChannel.Cap),
+        ["av"] = OwnVersion,
+        ["caps"] = Legacy ? new JsonArray(ChatWire.Cap, Frames.UnchangedCap)
+            : CanUpdate ? new JsonArray(ChatWire.Cap, Frames.UnchangedCap, SecureChannel.Cap, SelfUpdate.Cap)
+            : new JsonArray(ChatWire.Cap, Frames.UnchangedCap, SecureChannel.Cap),
     }.Also(o => { var n = OutboxCount; if (n > 0) o["out"] = n; }));
 
     // ------------------------------------------------------------------ chat
@@ -267,6 +279,7 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
                 await ns.WriteAsync(Wire.No, ct).ConfigureAwait(false);
                 return;
             }
+            var wasPinned = teacher is not null && Trust.IsTrusted(teacher.Pk);
             if (teacher is not null)
             {
                 switch (Trust.Admit(teacher))
@@ -288,6 +301,11 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
             host.Log($"cmd {cmd} from {client.Client.RemoteEndPoint}");
             switch (cmd)
             {
+                case "update":
+                    // only over the channel from a teacher pinned before this request (no trust on first use)
+                    if (!wasPinned || !CanUpdate) { await ns.WriteAsync(Wire.No, ct).ConfigureAwait(false); break; }
+                    await ReceiveUpdateAsync(h, reader, ns, cts).ConfigureAwait(false);
+                    break;
                 case "file":
                     await ReceiveFileAsync(h, reader, ns, cts).ConfigureAwait(false);
                     break;
@@ -376,6 +394,54 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
         {
             try { File.Delete(path); } catch { }
         }
+    }
+
+    private async Task ReceiveUpdateAsync(JsonObject h, FrameReader reader, Stream ns, CancellationTokenSource cts)
+    {
+        var ct = cts.Token;
+        var size = (long)Json.Double(h["size"], -1);
+        var sha = Json.Str(h["sha256"]).ToLowerInvariant();
+        var ver = AppVersion.Normalize(Json.Str(h["ver"]));
+        var dir = host.UpdateDirectory!;
+        string? why = size is <= 0 or > SelfUpdate.MaxLanBytes ? "size"
+            : sha.Length != 64 || !sha.All(Uri.IsHexDigit) ? "sha256"
+            : !AppVersion.IsNewer(ver, OwnVersion) ? $"version {ver} is not newer than {OwnVersion}"
+            : !HasRoomFor(dir, size) ? "disk space"
+            : null;
+        if (why is not null)
+        {
+            host.Log("update refused: " + why);
+            await ns.WriteAsync(Wire.No, ct).ConfigureAwait(false);
+            return;
+        }
+        var path = Path.Combine(dir, $"Shanyraq.update-{Guid.NewGuid():N}.tmp");
+        var keep = false;
+        try
+        {
+            long got;
+            await using (var f = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 16, useAsync: true))
+                got = await reader.CopyToAsync(f, size, ct, () => cts.CancelAfter(TimeSpan.FromSeconds(30))).ConfigureAwait(false);
+            if (got != size) return;
+            cts.CancelAfter(TimeSpan.FromSeconds(60));
+            why = !SelfUpdate.LooksLikeExe(path) ? "not an executable"
+                : await SelfUpdate.Sha256Async(path, ct).ConfigureAwait(false) != sha ? "SHA-256 mismatch"
+                : null;
+            if (why is not null)
+            {
+                host.Log("update refused: " + why);
+                await ns.WriteAsync(Wire.No, ct).ConfigureAwait(false);
+                return;
+            }
+            await ns.WriteAsync(Wire.Ack, ct).ConfigureAwait(false);
+            await ns.FlushAsync(ct).ConfigureAwait(false);
+            keep = true;
+        }
+        finally
+        {
+            if (!keep) try { File.Delete(path); } catch { }
+        }
+        host.Log($"update to {ver} received");
+        host.UpdateReceived(path, ver);
     }
 
     /// <summary>Size limit plus free space left after the file (unknown drive: limit only).</summary>

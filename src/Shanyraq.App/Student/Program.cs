@@ -54,6 +54,7 @@ internal static class StudentApp
             : @"Local\Shanyraq.Student";
         using var single = new Mutex(true, mutexName, out var first);
         if (!first) return 0;
+        SelfUpdate.CleanupOld(Environment.ProcessPath);
 
         var config = ShanyraqConfig.Load(Opt("--config"));
         var settings = config.Student;
@@ -89,7 +90,23 @@ internal static class StudentApp
         host.PendingNotice = (fp, name) => tray.ShowBalloonTip(15000, L.T("TeacherPendingTitle"), L.F("TeacherPendingText", name, TeacherTrust.Grouped(fp)), ToolTipIcon.Warning);
         Application.Run();
         server.DisposeAsync().AsTask().Wait(2000);
+        if (host.PendingUpdate is { } update) { tray.Visible = false; ApplyUpdate(update, single, host); }
         return 0;
+    }
+
+    /// <summary>Teacher sent a newer exe: swap it in and start it with the same arguments (the mutex is released first).</summary>
+    private static void ApplyUpdate(string newExe, Mutex single, AgentHost host)
+    {
+        var exe = Environment.ProcessPath!;
+        var args = Environment.GetCommandLineArgs().Skip(1).ToList();
+        single.ReleaseMutex();
+        try { SelfUpdate.ApplyAsync(newExe, exe, args).GetAwaiter().GetResult(); }
+        catch (Exception ex)
+        {
+            host.Log("update failed: " + ex.Message);
+            try { File.Delete(newExe); } catch { }
+            try { SelfUpdate.DefaultLauncher(exe, args); } catch { } // keep the old agent running
+        }
     }
 
     private static NotifyIcon BuildTray(ShanyraqConfig config, ShanyraqConfig.StudentSettings s, AgentHost host, StudentServer server)

@@ -81,7 +81,8 @@ signature, and replies **unicast to the sender's address/port** with:
 | `mac` | string | MAC of the machine, lowercase hex, colon-separated; used for Wake-on-LAN |
 | `pol` | bool   | `true` when the banned-app policy is on **and** the ban list is non-empty |
 | `app` | string | title of the foreground window, stripped, max 80 chars (`""` if unknown) |
-| `caps`| list   | optional features, currently `["chat", "nc"]` (`nc`: see `screen` / `if`). Absent in older agents; unknown entries must be ignored |
+| `caps`| list   | optional features: `chat`, `nc` (see `screen` / `if`), `enc` (§3b), `upd` (accepts `update`, §3c). Absent in older agents; unknown entries must be ignored |
+| `av`  | string | optional (since the update feature): the Shanyraq build, e.g. `"1.3.0"` (assembly version without `+commit`). Absent in older agents |
 | `out` | int    | optional, present only when > 0: chat lines queued for the teacher (§3a) |
 | `ver` | string | wire version. The teacher compares it with `"0.9"`: a mismatch shows "⚠ ескі нұсқа" and blocks remote control. Students report wire version `"0.9"` |
 
@@ -158,6 +159,7 @@ Student socket timeout is 30 s.
 | `shutdown` | — | — | ack, then `shutdown /s /t 5` |
 | `restart`  | — | — | ack, then `shutdown /r /t 5` |
 | `lock`     | — | — | ack, then `LockWorkStation` |
+| `update`   | `size` (int), `sha256` (64 hex), `ver` (string) | exactly `size` bytes of `Shanyraq.exe` | ack `OK\n` when verified, then the agent restarts; `NO\n` otherwise (§3c) |
 
 #### `file`
 Saved to `%USERPROFILE%\Desktop\Мұғалімнен келген файлдар\<basename>`. If the name exists, ` (1)`, ` (2)`…
@@ -342,6 +344,43 @@ blobs, raw file bytes, chat header). Every header is still sealed with `sig2` (s
   in the outbox and can still be fetched by `chatpull`.
 * The teacher's listener detects the version by the first line: a v2 hello starts the channel; anything else is
   handled as the v1 plaintext header.
+
+## 3c. Updates
+
+### Student update over the LAN (`update`)
+
+Agents that can update themselves advertise `upd` in `caps` (only v2 agents, together with `enc`) and report their
+build as `av`. The teacher marks online PCs whose `av` is older than its own build and, on "Update students", sends its
+**own running exe** to the targeted ones (8 at a time):
+
+```json
+{"cab": "214", "ts": 1700000000, "sig": "...", "sig2": "...", "n": "...", "cmd": "update", "size": 73400320, "sha256": "<64 hex>", "ver": "1.3.0"}
+```
+
+followed by exactly `size` bytes. The student replies `NO\n` (and keeps running the old build) unless **all** hold:
+
+* the request came over the encrypted channel (§3b) — never in plaintext;
+* the teacher key was already pinned **before** this request (trust on first use still pins the key, but that
+  first request is not allowed to be an `update`); an unknown key gets `NO pin` as usual;
+* `0 < size ≤ 300 MB` and at least 1 GB stays free on the exe's disk afterwards;
+* `ver` is strictly newer than the agent's own build (semver-style numeric compare; same or older is refused);
+* the received bytes start with `MZ` and their SHA-256 equals `sha256`.
+
+The bytes are written to a temp file next to the agent's exe (same volume). After `OK\n` the agent exits its loop,
+renames the running `Shanyraq.exe` to `Shanyraq.exe.old`, moves the new file into place and starts it with its
+original command-line arguments (`--no-autostart` etc. are kept); if any step fails the rename is rolled back and the
+old build is started again. Every start deletes a leftover `Shanyraq.exe.old`. The teacher waits up to 60 s for the
+reply after the last byte; refusals that happen before the payload close the connection, which the teacher also counts
+as a failure.
+
+### Teacher update from GitHub
+
+Not part of the wire protocol. On start (at most once per 24 h; the time of the last successful check is kept in the
+config as `update_checked`, Unix seconds) the teacher requests
+`https://api.github.com/repos/zhandos717/shanyraq/releases/latest` (User-Agent `Shanyraq`, 10 s timeout). Any failure
+means "no update". If `tag_name` (without `v`) is newer than its build, the teacher shows a notice with an "Update"
+button, downloads the asset `Shanyraq.exe` next to its exe, checks size (> 10 MB, equal to the asset size), `MZ` and —
+when the asset has a `digest` (`sha256:<hex>`) — the SHA-256, then swaps the exe as above and restarts as `teacher`.
 
 ## 4. Configuration file
 

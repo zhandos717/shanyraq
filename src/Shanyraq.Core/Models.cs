@@ -6,9 +6,11 @@ using System.Text.Json.Nodes;
 namespace Shanyraq.Core;
 
 /// <summary>A student's "here" reply. <see cref="Ip"/> is the datagram source address.
-/// <see cref="Caps"/> lists optional features ("chat"); <see cref="Outbox"/> is the number of chat lines waiting for the teacher.</summary>
-public sealed record StudentInfo(int Pc, string Ip, string Mac, bool Policy, string App, string Version, IReadOnlyList<string>? Caps = null, int Outbox = 0)
+/// <see cref="Caps"/> lists optional features ("chat"); <see cref="Outbox"/> is the number of chat lines waiting for the teacher; <see cref="AppVersion"/> is the build ("av", empty for older agents).</summary>
+public sealed record StudentInfo(int Pc, string Ip, string Mac, bool Policy, string App, string Version, IReadOnlyList<string>? Caps = null, int Outbox = 0, string AppVersion = "")
 {
+    /// <summary>The agent accepts "update" (teacher sends its own exe).</summary>
+    public bool CanUpdate => Caps?.Contains(SelfUpdate.Cap) == true && CanEncrypt;
     public bool CanChat => Caps?.Contains(ChatWire.Cap) == true;
     /// <summary>The agent answers "screen" with an empty blob when the frame is unchanged ("if" tag).</summary>
     public bool CanSkipUnchanged => Caps?.Contains(Frames.UnchangedCap) == true;

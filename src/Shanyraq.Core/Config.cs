@@ -149,6 +149,13 @@ public sealed class ShanyraqConfig
         set => Root["lang"] = value;
     }
 
+    /// <summary>Last successful check for a new release on GitHub (key "update_checked", Unix seconds).</summary>
+    public DateTimeOffset? UpdateChecked
+    {
+        get => Root["update_checked"] is null ? null : DateTimeOffset.FromUnixTimeSeconds((long)Json.Double(Root["update_checked"], 0));
+        set { if (value is { } v) Root["update_checked"] = v.ToUnixTimeSeconds(); else Root.Remove("update_checked"); }
+    }
+
     /// <summary>"Оқушыларға жазуға рұқсат": students may start a chat (key "chat_students", default true).</summary>
     public bool StudentsMayWrite
     {

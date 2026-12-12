@@ -261,4 +261,14 @@
   <data name="AwaitApprovalD" xml:space="preserve"><value>Откройте настройки на компьютере ученика и разрешите этого учителя.</value></data>
   <data name="FingerprintT" xml:space="preserve"><value>Ключ учителя</value></data>
   <data name="FingerprintD" xml:space="preserve"><value>Этот отпечаток виден в настройках ученика: сверьте их</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Доступна версия Shanyraq {0}</value></data>
+  <data name="UpdateNow" xml:space="preserve"><value>Обновить</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Загрузка версии {0}…</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>Не удалось обновить: {0}</value></data>
+  <data name="UpdateStudents" xml:space="preserve"><value>Обновить учеников</value></data>
+  <data name="UpdateStudentsTip" xml:space="preserve"><value>Отправляет версию Shanyraq этого учителя на компьютеры со старой версией по локальной сети</value></data>
+  <data name="StudentBehind" xml:space="preserve"><value>Старая версия Shanyraq {0} (у учителя {1})</value></data>
+  <data name="NoStudentsToUpdate" xml:space="preserve"><value>Нечего обновлять: везде {0} или обновление не поддерживается</value></data>
+  <data name="ConfirmUpdateStudents" xml:space="preserve"><value>Обновить Shanyraq до версии {1} на {0} компьютерах? Агенты перезапустятся.</value></data>
+  <data name="UpdateStudentsDone" xml:space="preserve"><value>Обновлено: {0} из {1}</value></data>
 </root>

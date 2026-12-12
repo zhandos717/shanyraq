@@ -261,4 +261,14 @@ Blocked apps will no longer be closed automatically.</value></data>
   <data name="AwaitApprovalD" xml:space="preserve"><value>Open settings on the student PC and allow this teacher.</value></data>
   <data name="FingerprintT" xml:space="preserve"><value>Teacher key</value></data>
   <data name="FingerprintD" xml:space="preserve"><value>Students see this fingerprint in their settings: compare them</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Shanyraq {0} is available</value></data>
+  <data name="UpdateNow" xml:space="preserve"><value>Update</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Downloading version {0}…</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>Update failed: {0}</value></data>
+  <data name="UpdateStudents" xml:space="preserve"><value>Update students</value></data>
+  <data name="UpdateStudentsTip" xml:space="preserve"><value>Sends this teacher's Shanyraq to PCs running an older version over the LAN</value></data>
+  <data name="StudentBehind" xml:space="preserve"><value>Older Shanyraq {0} (teacher has {1})</value></data>
+  <data name="NoStudentsToUpdate" xml:space="preserve"><value>Nothing to update: all PCs run {0} or cannot be updated</value></data>
+  <data name="ConfirmUpdateStudents" xml:space="preserve"><value>Update Shanyraq to {1} on {0} PCs? The agents will restart.</value></data>
+  <data name="UpdateStudentsDone" xml:space="preserve"><value>Updated: {0} of {1}</value></data>
 </root>
