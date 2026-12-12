@@ -145,4 +145,118 @@ public sealed class ShanyraqConfig
         get => Json.Truthy(Root["enforce"]);
         set => Root["enforce"] = value;
     }
+
+    // ---- roles, cabinets, sections ----
+
+    /// <summary>Saved role of this computer: "teacher", "student" or null (ask). Key "role".</summary>
+    public string? Role
+    {
+        get => Json.Str(Root["role"]) is "teacher" or "student" ? Json.Str(Root["role"]) : null;
+        set => Root["role"] = value;
+    }
+
+    /// <summary>
+    /// Extra addresses the teacher probes besides the broadcast (key "scan_ranges"), e.g. "10.0.6.0/24",
+    /// "10.0.7.10-10.0.7.90" or a single IP. See <see cref="IpRanges"/>.
+    /// </summary>
+    public List<string> ScanRanges
+    {
+        get => Json.Items(Root["scan_ranges"]).Select(n => Json.Str(n).Trim()).Where(s => s.Length > 0).ToList();
+        set => Root["scan_ranges"] = new JsonArray(value.Select(b => (JsonNode)b).ToArray());
+    }
+
+    /// <summary>
+    /// The teacher's saved cabinets (key "cabinets"). Configs written before cabinets existed get one entry built
+    /// from "teacher" and the top-level "known" map; nothing is written until a cabinet is saved.
+    /// </summary>
+    public List<CabinetConfig> Cabinets
+    {
+        get
+        {
+            lock (_lock)
+            {
+                if (Root["cabinets"] is JsonArray a)
+                    return a.OfType<JsonObject>().Select(CabinetConfig.FromJson).Where(c => c.Cab.Length > 0)
+                        .GroupBy(c => c.Cab).Select(g => g.First()).ToList();
+                return Teacher is { } t ? [new CabinetConfig(t.Cab, t.Pw) { Known = Known }] : [];
+            }
+        }
+    }
+
+    /// <summary>Adds or replaces a cabinet (matched by number). Keys of the stored entry this version does not know are kept.</summary>
+    public void SaveCabinet(CabinetConfig cabinet)
+    {
+        Update(root =>
+        {
+            var list = EnsureCabinetArray(root);
+            var existing = list.OfType<JsonObject>().FirstOrDefault(o => Json.Str(o["cab"]) == cabinet.Cab);
+            if (existing is null) list.Add(existing = new JsonObject());
+            cabinet.WriteTo(existing);
+        });
+    }
+
+    public void RemoveCabinet(string cab)
+    {
+        Update(root =>
+        {
+            var list = EnsureCabinetArray(root);
+            foreach (var o in list.OfType<JsonObject>().Where(o => Json.Str(o["cab"]) == cab).ToList()) list.Remove(o);
+        });
+    }
+
+    // called under _lock: turns the implicit (migrated) cabinet list into a stored one
+    private JsonArray EnsureCabinetArray(JsonObject root)
+    {
+        if (root["cabinets"] is JsonArray a) return a;
+        var arr = new JsonArray();
+        if (root["teacher"] is JsonObject t && Json.Str(t["cab"]).Length > 0)
+        {
+            var o = new JsonObject();
+            new CabinetConfig(Json.Str(t["cab"]), Json.Str(t["pw"])) { Known = Known }.WriteTo(o);
+            arr.Add(o);
+        }
+        root["cabinets"] = arr;
+        return arr;
+    }
+}
+
+/// <summary>A named group of PCs inside a cabinet (teacher side only). Color is "#RRGGBB" or "".</summary>
+public sealed record SectionConfig(string Name, string Color, List<int> Pcs)
+{
+    public JsonObject ToJson() => new()
+    {
+        ["name"] = Name,
+        ["color"] = Color,
+        ["pcs"] = new JsonArray(Pcs.Distinct().Order().Select(p => (JsonNode)p).ToArray()),
+    };
+
+    public static SectionConfig? FromJson(JsonNode? n) => n is JsonObject o && Json.Str(o["name"]).Trim().Length > 0
+        ? new SectionConfig(Json.Str(o["name"]).Trim(), Json.Str(o["color"]), Json.Items(o["pcs"]).Select(p => Json.Int(p, -1)).Where(p => p >= 0).Distinct().ToList())
+        : null;
+}
+
+/// <summary>One saved cabinet of the teacher: number, password, sections and the PCs seen in it (ip → pc, mac).</summary>
+public sealed record CabinetConfig(string Cab, string Pw)
+{
+    public List<SectionConfig> Sections { get; init; } = [];
+    public Dictionary<string, (int Pc, string Mac)> Known { get; init; } = [];
+
+    public static CabinetConfig FromJson(JsonObject o) => new(Json.Str(o["cab"]), Json.Str(o["pw"]))
+    {
+        Sections = Json.Items(o["sections"]).Select(SectionConfig.FromJson).OfType<SectionConfig>().ToList(),
+        Known = o["known"] is JsonObject k
+            ? k.Where(kv => kv.Value is JsonObject).ToDictionary(kv => kv.Key, kv => (Json.Int(kv.Value!["pc"], 0), Json.Str(kv.Value!["mac"])))
+            : [],
+    };
+
+    /// <summary>Writes the known fields into <paramref name="o"/>, leaving its other keys alone.</summary>
+    public void WriteTo(JsonObject o)
+    {
+        o["cab"] = Cab;
+        o["pw"] = Pw;
+        o["sections"] = new JsonArray(Sections.Select(s => (JsonNode)s.ToJson()).ToArray());
+        var k = new JsonObject();
+        foreach (var (ip, d) in Known) k[ip] = new JsonObject { ["pc"] = d.Pc, ["mac"] = d.Mac };
+        o["known"] = k;
+    }
 }

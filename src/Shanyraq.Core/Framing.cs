@@ -119,4 +119,15 @@ public static class Frames
         var parts = Encoding.ASCII.GetString(line).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         return parts.Length == 2 && parts[0] == "OK" && long.TryParse(parts[1], out var n) && n >= 0 ? n : -1;
     }
+
+    /// <summary>Capability advertised in "here": the agent understands "if" on "screen" (empty blob = frame unchanged).</summary>
+    public const string UnchangedCap = "nc";
+
+    /// <summary>Stable frame tag: 64-bit FNV-1a of the JPEG bytes, lowercase hex.</summary>
+    public static string Tag(ReadOnlySpan<byte> data)
+    {
+        var h = 14695981039346656037UL;
+        foreach (var b in data) { h ^= b; h *= 1099511628211UL; }
+        return h.ToString("x16");
+    }
 }

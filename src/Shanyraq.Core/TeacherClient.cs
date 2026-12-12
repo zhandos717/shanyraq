@@ -28,28 +28,55 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
         return Json.Utf8(o);
     }
 
-    /// <summary>Broadcasts "discover" and collects "here" replies for <paramref name="timeout"/>.</summary>
-    public async Task<List<StudentInfo>> ScanAsync(TimeSpan? timeout = null, IPAddress? target = null, CancellationToken ct = default)
+    /// <summary>Broadcasts "discover" (or sends it to <paramref name="target"/>) and collects "here" replies for <paramref name="timeout"/>.</summary>
+    public Task<List<StudentInfo>> ScanAsync(TimeSpan? timeout = null, IPAddress? target = null, CancellationToken ct = default) =>
+        ScanAsync(target is null ? [] : [target], target is null, timeout, ct);
+
+    /// <summary>
+    /// One discovery round: the broadcast (if <paramref name="broadcast"/>) plus a unicast "discover" to every address in
+    /// <paramref name="targets"/> (known PCs, configured ranges in other subnets). Replies are deduplicated by address.
+    /// </summary>
+    public async Task<List<StudentInfo>> ScanAsync(IReadOnlyCollection<IPAddress> targets, bool broadcast, TimeSpan? timeout = null, CancellationToken ct = default)
     {
         using var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp) { EnableBroadcast = true };
         s.Bind(new IPEndPoint(IPAddress.Any, 0));
-        await s.SendToAsync(DiscoverPacket(Cabinet, Password, null, ChatPort, StudentsMayWrite), new IPEndPoint(target ?? IPAddress.Broadcast, udpPort), ct).ConfigureAwait(false);
-        var found = new List<StudentInfo>();
+        s.ReceiveBufferSize = 1 << 20; // hundreds of replies arrive within milliseconds
+        var packet = DiscoverPacket(Cabinet, Password, null, ChatPort, StudentsMayWrite);
+        var found = new Dictionary<string, StudentInfo>();
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(timeout ?? TimeSpan.FromSeconds(1.5));
-        var buf = new byte[4096];
-        while (!cts.IsCancellationRequested)
+        var receive = Task.Run(async () =>
         {
-            try
+            var buf = new byte[4096];
+            while (!cts.IsCancellationRequested)
             {
-                var r = await s.ReceiveFromAsync(buf, new IPEndPoint(IPAddress.Any, 0), cts.Token).ConfigureAwait(false);
-                if (ParseHere(buf.AsSpan(0, r.ReceivedBytes), ((IPEndPoint)r.RemoteEndPoint).Address.ToString()) is { } info)
-                    found.Add(info);
+                try
+                {
+                    var r = await s.ReceiveFromAsync(buf, new IPEndPoint(IPAddress.Any, 0), cts.Token).ConfigureAwait(false);
+                    var ip = ((IPEndPoint)r.RemoteEndPoint).Address.ToString();
+                    if (ParseHere(buf.AsSpan(0, r.ReceivedBytes), ip) is { } info)
+                        lock (found) found[ip] = info;
+                }
+                catch (OperationCanceledException) { break; }
+                catch (ObjectDisposedException) { break; }
+                catch (SocketException) { /* e.g. ICMP port unreachable for an empty address */ }
             }
-            catch (OperationCanceledException) { break; }
-            catch (SocketException) { /* e.g. ICMP port unreachable on loopback */ }
+        }, CancellationToken.None);
+        try
+        {
+            if (broadcast) await s.SendToAsync(packet, new IPEndPoint(IPAddress.Broadcast, udpPort), ct).ConfigureAwait(false);
+            var n = 0;
+            foreach (var ip in targets)
+            {
+                try { await s.SendToAsync(packet, new IPEndPoint(ip, udpPort), ct).ConfigureAwait(false); }
+                catch (SocketException) { }
+                if (++n % 256 == 0) await Task.Delay(5, ct).ConfigureAwait(false); // spread large sweeps a little
+            }
         }
-        return found;
+        catch (SocketException) { }
+        await receive.ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        lock (found) return [.. found.Values];
     }
 
     public static StudentInfo? ParseHere(ReadOnlySpan<byte> data, string sourceIp)
@@ -131,7 +158,11 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
     }
 
     /// <summary>Blob-style request: returns payload or null (also null for an empty payload).</summary>
-    public async Task<byte[]?> GetBlobAsync(string ip, string cmd, JsonObject? extra = null, CancellationToken ct = default)
+    public async Task<byte[]?> GetBlobAsync(string ip, string cmd, JsonObject? extra = null, CancellationToken ct = default) =>
+        await GetRawBlobAsync(ip, cmd, extra, ct).ConfigureAwait(false) is { Length: > 0 } data ? data : null;
+
+    /// <summary>Like <see cref="GetBlobAsync"/> but an empty payload is returned as an empty array (null = failure).</summary>
+    private async Task<byte[]?> GetRawBlobAsync(string ip, string cmd, JsonObject? extra, CancellationToken ct)
     {
         var (c, ns) = await ConnectAsync(ip, ct).ConfigureAwait(false);
         using (c)
@@ -143,7 +174,8 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
             var line = await reader.ReadLineAsync(256, cts.Token).ConfigureAwait(false);
             if (line is null) return null;
             var size = Frames.ParseBlobLine(line);
-            if (size <= 0 || size > 512L * 1024 * 1024) return null;
+            if (size == 0) return [];
+            if (size < 0 || size > 512L * 1024 * 1024) return null;
             var data = new byte[size];
             return await reader.ReadExactAsync(data, cts.Token).ConfigureAwait(false) == size ? data : null;
         }
@@ -158,6 +190,23 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
     // ------------------------------------------------------------- typed helpers
     public Task<byte[]?> GetScreenAsync(string ip, bool small = false, int w = 1280, int q = 70, CancellationToken ct = default) =>
         GetBlobAsync(ip, "screen", new JsonObject { ["small"] = small, ["w"] = w, ["q"] = q }, ct);
+
+    /// <summary>
+    /// Screen request that may skip the transfer: for agents with cap "nc", pass the <see cref="Frames.Tag"/> of the frame
+    /// you have as <paramref name="ifTag"/>; Unchanged is true when the agent's frame is still the same (Data is null then).
+    /// </summary>
+    public async Task<(byte[]? Data, bool Unchanged)> GetScreenIfChangedAsync(string ip, bool small, int w, int q, string? ifTag, CancellationToken ct = default)
+    {
+        var extra = new JsonObject { ["small"] = small, ["w"] = w, ["q"] = q };
+        if (ifTag is not null) extra["if"] = ifTag;
+        var raw = await GetRawBlobAsync(ip, "screen", extra, ct).ConfigureAwait(false);
+        return raw switch
+        {
+            null => (null, false),
+            { Length: 0 } => (null, ifTag is not null),
+            _ => (raw, false),
+        };
+    }
 
     public async Task<List<AppInfo>?> GetAppsAsync(string ip, CancellationToken ct = default) =>
         await RequestAsync(ip, "procs", null, ct).ConfigureAwait(false) is JsonArray a

@@ -30,7 +30,7 @@ public interface IStudentHost
 }
 
 /// <summary>UDP discovery responder (50506) and TCP command server (50505).</summary>
-public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort, int udpPort = Wire.UdpPort) : IAsyncDisposable
+public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort, int udpPort = Wire.UdpPort, IPAddress? bind = null) : IAsyncDisposable
 {
     private readonly CancellationTokenSource _cts = new();
     private Socket? _udp;
@@ -56,10 +56,10 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
         LoadOutbox();
         _udp = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
         _udp.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
-        _udp.Bind(new IPEndPoint(IPAddress.Any, udpPort));
-        _tcp = new TcpListener(IPAddress.Any, tcpPort);
+        _udp.Bind(new IPEndPoint(bind ?? IPAddress.Any, udpPort));
+        _tcp = new TcpListener(bind ?? IPAddress.Any, tcpPort);
         _tcp.Server.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
-        _tcp.Start(16);
+        _tcp.Start(64);
         _udpTask = Task.Run(UdpLoop);
         _tcpTask = Task.Run(TcpLoop);
     }
@@ -74,7 +74,7 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
         ["pol"] = host.PolicyActive,
         ["app"] = Truncate(host.ActiveWindowTitle().Trim(), 80),
         ["ver"] = Wire.Version,
-        ["caps"] = new JsonArray(ChatWire.Cap),
+        ["caps"] = new JsonArray(ChatWire.Cap, Frames.UnchangedCap),
     }.Also(o => { var n = OutboxCount; if (n > 0) o["out"] = n; }));
 
     // ------------------------------------------------------------------ chat
@@ -252,7 +252,9 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
                     break;
                 case "screen":
                     var jpeg = await host.CaptureScreenAsync(Json.Truthy(h["small"]), Json.Int(h["w"], 1280), Json.Int(h["q"], 70)).ConfigureAwait(false);
-                    await ns.WriteAsync(Frames.Blob(jpeg), ct).ConfigureAwait(false);
+                    // "if": tag of the frame the teacher already has (cap "nc"): an empty blob then means "unchanged"
+                    var unchanged = jpeg.Length > 0 && h["if"] is not null && Json.Str(h["if"]) == Frames.Tag(jpeg);
+                    await ns.WriteAsync(Frames.Blob(unchanged ? [] : jpeg), ct).ConfigureAwait(false);
                     break;
                 case "procs":
                     var apps = new JsonArray(host.ListApps().Select(a => (JsonNode)a.ToJson()).ToArray());
