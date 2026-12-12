@@ -64,12 +64,31 @@ signature, and replies **unicast to the sender's address/port** with:
 | `mac` | string | MAC of the machine, lowercase hex, colon-separated; used for Wake-on-LAN |
 | `pol` | bool   | `true` when the banned-app policy is on **and** the ban list is non-empty |
 | `app` | string | title of the foreground window, stripped, max 80 chars (`""` if unknown) |
-| `caps`| list   | optional features, currently `["chat"]`. Absent in older agents; unknown entries must be ignored |
+| `caps`| list   | optional features, currently `["chat", "nc"]` (`nc`: see `screen` / `if`). Absent in older agents; unknown entries must be ignored |
 | `out` | int    | optional, present only when > 0: chat lines queued for the teacher (§3a) |
 | `ver` | string | wire version. The teacher compares it with `"0.9"`: a mismatch shows "⚠ ескі нұсқа" and blocks remote control. Students report wire version `"0.9"` |
 
 Invalid/unauthenticated datagrams are silently ignored. The teacher listens for replies for 1.5 s
 and repeats the scan every 5 s; a student is "online" if it answered within the last 15 s.
+
+The same signed `discover` is also sent **unicast** to UDP 50506 of every PC the teacher has seen
+before (`known`) and of every address in the configured `scan_ranges` (CIDR `/16`–`/32`, `a.b.c.d-e`,
+`a.b.c.d-a.b.c.e` or one IPv4; at most 4096 addresses in total), from the same socket, so classes behind
+routers (other VLANs) are found too. Replies are deduplicated by source address.
+
+## 2b. Teacher beacon — UDP port 50508 (optional)
+
+Used only to pick a role on a new computer; never needed for teaching. Datagrams are **unsigned** JSON
+and carry no secrets (the cabinet number is not secret: students broadcast it too).
+
+* Every running teacher broadcasts every 2 s to `255.255.255.255:50508`:
+  `{"t":"teacher","cab":"214","ver":"0.9","host":"<machine name>","id":"<random per process>"}`
+* The role chooser and teachers listen on 50508 (`SO_REUSEADDR`). The chooser also broadcasts
+  `{"t":"who"}` when it opens; a teacher answers that with its `teacher` packet unicast to the sender.
+* If any teacher is heard, the chooser preselects «Student» and prefills its cabinet. A teacher that
+  hears another `teacher` packet with the same `cab` (and a different `id`) shows a warning only.
+* Agents and the student role never send or answer on 50508; student servers ignore these packets
+  if they arrive on 50506.
 
 ### Wake-on-LAN
 
@@ -134,6 +153,14 @@ Captures the **primary** monitor.
 * otherwise — `w = int(w)`, `q = clamp(int(q), 30, 95)`. If `0 < w < native width`, the image is
   downscaled to width `max(w, 320)` (aspect kept). Chroma subsampling 4:4:4 if `q >= 80`, else 4:2:0.
 * defaults when fields are absent: `w = 1280`, `q = 70`.
+* `if` (optional string, only sent to agents advertising `"nc"`): the tag of the JPEG the teacher
+  already shows — FNV-1a 64 of the JPEG bytes, 16 lowercase hex digits. If the new capture encodes to
+  the same tag, the agent replies with an **empty** blob (`size: 0`), and the teacher keeps its image.
+  Agents without `nc` ignore the field, so it is safe to send but pointless.
+
+Thumbnail sizes requested by the teacher depend on the card width: < 200 px → `w=320, q=50`;
+< 300 px → `small: true`; otherwise `w=960, q=65`. Thumbnails are only fetched for cards on screen,
+6–24 in parallel, each PC every `2 + max(0, online − 24) / 25` seconds (max 12).
 
 Presets used by the teacher UI:
 
@@ -246,16 +273,33 @@ is read once as a migration source (it is never modified). One file is shared by
   "policy":   {"on": true, "ban": ["steam", "discord"]},
   "teacher":  {"cab": "214", "pw": "secret"},
   "known":    {"192.168.1.27": {"pc": 7, "mac": "22:e1:5d:ab:37:ff"}},
+  "role":     "teacher",
+  "scan_ranges": ["10.0.6.0/24", "10.0.7.10-90"],
+  "cabinets": [
+    {"cab": "214", "pw": "secret",
+     "sections": [{"name": "1-топ", "color": "#0078D4", "pcs": [1, 2, 3]}],
+     "known": {"192.168.1.27": {"pc": 7, "mac": "22:e1:5d:ab:37:ff"}}}
+  ],
   "blocklist": ["steam", "discord"],
   "enforce":  true,
   "chat_students": true
 }
 ```
 
+`role` (`teacher` / `student`) is what `Shanyraq.exe` without arguments starts. `cabinets` holds every
+cabinet a teacher manages; `teacher` and top-level `known` mirror the current one so older versions keep
+working. A config without `cabinets` is migrated from `teacher` + `known`. Sections are teacher-side
+only and never sent on the wire.
+
 Earlier versions also stored license keys/stamps (`license`, `st_t0`, `st_t1`); these are
 ignored, and unknown keys are preserved when the file is rewritten.
 
 ## 5. Autostart
 
-`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. The agent writes `Shanyraq` = `"<path>\Shanyraq.Agent.exe"` and deletes a
-leftover `SynypZhelisi` value written by earlier versions (it accepts and ignores a `student` argument).
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`. The student role writes `Shanyraq` =
+`"<path>\Shanyraq.exe" student --tray`; the teacher's "start with Windows" writes the same value with
+`teacher --tray`. Both delete leftovers of earlier versions: `SynypZhelisi` and `Shanyraq.Teacher`.
+
+Roles of `Shanyraq.exe`: `teacher`, `student`, or none (saved `role`, else the chooser). Student-only
+flags (`--no-autostart`, `--quiet`, `--tcp-port`, …) imply the student role, so command lines of the
+old `Shanyraq.Agent.exe` keep working.

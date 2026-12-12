@@ -148,10 +148,9 @@ footer a{color:var(--text2)}
       <p class="desc" data-i18n="hero.desc">Мектеп компьютер сыныбына арналған бағдарлама. Мұғалім бір желідегі барлық оқушы
         компьютерін көреді, файл жібереді, қашықтан басқарады және әр оқушымен жеке хат алмасады.</p>
       <div class="actions">
-        <a class="btn accent big" href="https://github.com/zhandos717/shanyraq/releases/latest/download/Shanyraq.Teacher.exe">
+        <a class="btn accent big" href="https://github.com/zhandos717/shanyraq/releases/latest/download/Shanyraq.exe">
           <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a.5.5 0 0 1 .5.5v7.79l2.65-2.64a.5.5 0 0 1 .7.7l-3.5 3.5a.5.5 0 0 1-.7 0l-3.5-3.5a.5.5 0 0 1 .7-.7L7.5 9.79V2a.5.5 0 0 1 .5-.5zM3 13.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5z"/></svg>
-          <span data-i18n="dl.teacher">Мұғалімге жүктеу</span></a>
-        <a class="btn big" href="https://github.com/zhandos717/shanyraq/releases/latest/download/Shanyraq.Agent.exe" data-i18n="dl.student">Оқушыға жүктеу</a>
+          <span data-i18n="dl.main">Жүктеу</span></a>
         <a class="btn" href="https://github.com/zhandos717/shanyraq/releases" data-i18n="dl.all">Барлық нұсқалар</a>
       </div>
       <div class="chips">
@@ -165,6 +164,9 @@ footer a{color:var(--text2)}
   <h2 data-i18n="h.shots">Скриншоттар</h2>
   <div class="shots">
     <a href="screenshots/teacher-main.png"><img src="screenshots/teacher-main.png" alt=""></a>
+    <a href="screenshots/teacher-sections.png"><img src="screenshots/teacher-sections.png" alt="" loading="lazy"></a>
+    <a href="screenshots/role-chooser.png"><img src="screenshots/role-chooser.png" alt="" loading="lazy"></a>
+    <a href="screenshots/teacher-list.png"><img src="screenshots/teacher-list.png" alt="" loading="lazy"></a>
     <a href="screenshots/teacher-screens.png"><img src="screenshots/teacher-screens.png" alt="" loading="lazy"></a>
     <a href="screenshots/chat-teacher.png"><img src="screenshots/chat-teacher.png" alt="" loading="lazy"></a>
     <a href="screenshots/teacher-processes.png"><img src="screenshots/teacher-processes.png" alt="" loading="lazy"></a>
@@ -185,15 +187,17 @@ footer a{color:var(--text2)}
       <div><div class="t" data-i18n="f5.t">Бағдарламаларды бақылау</div><div class="s" data-i18n="f5.s">Ашық бағдарламаларды жабу, тыйым тізімі және тұрақты бақылау</div></div></div>
     <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M10 2.5v7M5.4 5.2a6.5 6.5 0 1 0 9.2 0"/></svg>
       <div><div class="t" data-i18n="f6.t">Қуат</div><div class="s" data-i18n="f6.s">Құлыптау, өшіру, қайта қосу және Wake-on-LAN арқылы қосу</div></div></div>
+    <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="2.5" width="6" height="6" rx="1"/><rect x="11.5" y="2.5" width="6" height="6" rx="1"/><rect x="2.5" y="11.5" width="6" height="6" rx="1"/><rect x="11.5" y="11.5" width="6" height="6" rx="1"/></svg>
+      <div><div class="t" data-i18n="f7.t">Кабинеттер мен секциялар</div><div class="s" data-i18n="f7.s">Бірнеше кабинет бір терезеде, компьютерлерді топтарға бөлу; 250+ компьютерге дейін жылдам жұмыс істейді</div></div></div>
   </div>
 
   <div class="cols">
     <div>
       <h2 id="install" data-i18n="nav.install">Орнату</h2>
       <ol class="card steps">
-        <li data-i18n="s1">Әр оқушы компьютерінде <code>Shanyraq.Agent.exe</code> іске қосып, кабинет, компьютер нөмірі және кабинет паролін енгізіңіз.</li>
-        <li data-i18n="s2">Мұғалім компьютерінде <code>Shanyraq.Teacher.exe</code> іске қосып, сол кабинет пен парольді енгізіңіз.</li>
-        <li data-i18n="s3">Оқушылар бірнеше секундта пайда болады. Агент Windows-пен бірге өзі іске қосылады.</li>
+        <li data-i18n="s1">Мұғалім компьютерінде <code>Shanyraq.exe</code> іске қосып, «Мұғалім» таңдаңыз да, кабинет нөмірі мен паролін енгізіңіз.</li>
+        <li data-i18n="s2">Әр оқушы компьютерінде сол <code>Shanyraq.exe</code> іске қосыңыз: желіде мұғалім болса, «Оқушы» өзі таңдалып, кабинет нөмірі толтырылады. Компьютер нөмірі мен парольді енгізіңіз.</li>
+        <li data-i18n="s3">Оқушылар бірнеше секундта пайда болады, оқушы бағдарламасы Windows-пен бірге өзі іске қосылады. Компьютерлерді секцияларға бөліп, бірнеше кабинетті бір терезеден басқаруға болады.</li>
       </ol>
       <div class="infobar">
         <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zm0 9.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM8 4a.6.6 0 0 0-.6.6v4.3a.6.6 0 0 0 1.2 0V4.6A.6.6 0 0 0 8 4z"/></svg>
@@ -238,7 +242,7 @@ const T = {
     "nav.features": "Возможности", "nav.install": "Установка", "nav.faq": "Вопросы",
     "hero.cat": "Образование",
     "hero.desc": "Программа для школьного компьютерного класса. Учитель видит все компьютеры учеников в одной сети, отправляет файлы, управляет удалённо и переписывается с каждым учеником отдельно.",
-    "dl.teacher": "Скачать для учителя", "dl.student": "Скачать для ученика", "dl.all": "Все версии",
+    "dl.main": "Скачать", "dl.all": "Все версии",
     "chip.free": "Бесплатно", "chip.offline": "Без интернета", "chip.lang": "Интерфейс на казахском", "chip.portable": "Без установки, один файл",
     "h.shots": "Скриншоты",
     "f1.t": "Живые экраны", "f1.s": "Снимок каждого компьютера обновляется в карточке, все экраны в одной сетке",
@@ -246,10 +250,10 @@ const T = {
     "f3.t": "Удалённое управление", "f3.s": "Управление компьютером ученика мышью и клавиатурой",
     "f4.t": "Переписка", "f4.s": "Отдельный чат с каждым компьютером; сообщения не теряются при обрыве сети",
     "f5.t": "Контроль программ", "f5.s": "Закрытие открытых программ, список запретов и постоянный контроль",
-    "f6.t": "Питание", "f6.s": "Блокировка, выключение, перезагрузка и включение по сети (Wake-on-LAN)",
-    s1: "На каждом компьютере ученика запустите <code>Shanyraq.Agent.exe</code> и введите кабинет, номер компьютера и пароль кабинета.",
-    s2: "На компьютере учителя запустите <code>Shanyraq.Teacher.exe</code> и введите тот же кабинет и пароль.",
-    s3: "Ученики появятся через несколько секунд. Агент сам запускается вместе с Windows.",
+    "f6.t": "Питание", "f7.t": "Кабинеты и секции", "f7.s": "Несколько кабинетов в одном окне, компьютеры по группам; быстро работает и на 250+ компьютерах", "f6.s": "Блокировка, выключение, перезагрузка и включение по сети (Wake-on-LAN)",
+    s1: "На компьютере учителя запустите <code>Shanyraq.exe</code>, выберите «Учитель» и введите номер и пароль кабинета.",
+    s2: "На каждом компьютере ученика запустите тот же <code>Shanyraq.exe</code>: если учитель в сети, «Ученик» выбирается сам и номер кабинета подставляется. Введите номер компьютера и пароль.",
+    s3: "Ученики появятся через несколько секунд, программа ученика сама запускается вместе с Windows. Компьютеры можно разбить на секции и управлять несколькими кабинетами из одного окна.",
     smart: "При первом запуске Windows может показать «Windows защитила ваш компьютер». Нажмите <b>Подробнее</b> → <b>Выполнить в любом случае</b>.",
     "h.info": "Дополнительно", "i.os": "Система", "i.size": "Размер", "i.sizev": "~57 МБ / ~46 МБ",
     "i.lang": "Язык программы", "i.langv": "Казахский", "i.net": "Сеть", "i.netv": "Одна LAN / Wi-Fi",
@@ -265,7 +269,7 @@ const T = {
     "nav.features": "Features", "nav.install": "Setup", "nav.faq": "FAQ",
     "hero.cat": "Education",
     "hero.desc": "A classroom app for school computer labs. The teacher sees every student PC on the local network, sends files, takes remote control and chats with each student privately.",
-    "dl.teacher": "Download for teacher", "dl.student": "Download for student", "dl.all": "All releases",
+    "dl.main": "Download", "dl.all": "All releases",
     "chip.free": "Free", "chip.offline": "Works offline", "chip.lang": "Kazakh interface", "chip.portable": "No install, single file",
     "h.shots": "Screenshots",
     "f1.t": "Live screens", "f1.s": "Every PC's screen updates on its card; all screens in one grid",
@@ -273,10 +277,10 @@ const T = {
     "f3.t": "Remote control", "f3.s": "Control a student's PC with mouse and keyboard",
     "f4.t": "Chat", "f4.s": "A private chat with each PC; messages survive network drops",
     "f5.t": "App control", "f5.s": "Close running apps, keep a ban list and enforce it continuously",
-    "f6.t": "Power", "f6.s": "Lock, shut down, restart and wake PCs with Wake-on-LAN",
-    s1: "On each student PC run <code>Shanyraq.Agent.exe</code> and enter the room, PC number and room password.",
-    s2: "On the teacher PC run <code>Shanyraq.Teacher.exe</code> and enter the same room and password.",
-    s3: "Students appear within seconds. The agent starts with Windows automatically.",
+    "f6.t": "Power", "f7.t": "Rooms and sections", "f7.s": "Several rooms in one window, PCs split into groups; stays fast with 250+ PCs", "f6.s": "Lock, shut down, restart and wake PCs with Wake-on-LAN",
+    s1: "On the teacher PC run <code>Shanyraq.exe</code>, choose “Teacher” and enter the room number and password.",
+    s2: "On each student PC run the same <code>Shanyraq.exe</code>: if a teacher is on the network, “Student” is preselected and the room number is filled in. Enter the PC number and password.",
+    s3: "Students appear within seconds and the student app starts with Windows automatically. Split PCs into sections and manage several rooms from one window.",
     smart: "On first launch Windows may show “Windows protected your PC”. Click <b>More info</b> → <b>Run anyway</b>.",
     "h.info": "Additional info", "i.os": "System", "i.size": "Size", "i.sizev": "~57 MB / ~46 MB",
     "i.lang": "App language", "i.langv": "Kazakh", "i.net": "Network", "i.netv": "One LAN / Wi-Fi",
