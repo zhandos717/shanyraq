@@ -184,6 +184,13 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
     {
         if (LegacyPeers.ContainsKey(ip)) return false; // never in plaintext
         sha256 ??= await SelfUpdate.Sha256Async(exePath, ct).ConfigureAwait(false);
+        try { return await SendUpdateAsync(ip, exePath, version, sha256, progress, ct).ConfigureAwait(false); }
+        // a refusing student closes the connection, possibly while we are still writing (reset, not a clean close)
+        catch (Exception ex) when (ex is IOException or SocketException) { return false; }
+    }
+
+    private async Task<bool> SendUpdateAsync(string ip, string exePath, string version, string sha256, IProgress<long>? progress, CancellationToken ct)
+    {
         var (c, ns) = await ConnectAsync(ip, ct).ConfigureAwait(false);
         using (c)
         await using (ns)
@@ -194,16 +201,12 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
             var buf = new byte[1 << 16];
             long sent = 0;
             int n;
-            try
+            while ((n = await f.ReadAsync(buf, ct).ConfigureAwait(false)) > 0)
             {
-                while ((n = await f.ReadAsync(buf, ct).ConfigureAwait(false)) > 0)
-                {
-                    await ns.WriteAsync(buf.AsMemory(0, n), ct).ConfigureAwait(false);
-                    sent += n;
-                    progress?.Report(sent);
-                }
+                await ns.WriteAsync(buf.AsMemory(0, n), ct).ConfigureAwait(false);
+                sent += n;
+                progress?.Report(sent);
             }
-            catch (IOException) { return false; } // refused early: the student closed the connection
             return await ReadAckAsync(ip, ns, TimeSpan.FromSeconds(60), ct).ConfigureAwait(false);
         }
     }
