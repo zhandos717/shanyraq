@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/zhandos717/shanyraq/actions/workflows/build.yml"><img src="https://github.com/zhandos717/shanyraq/actions/workflows/build.yml/badge.svg" alt="build"></a>
   <a href="https://github.com/zhandos717/shanyraq/releases/latest"><img src="https://img.shields.io/github/v/release/zhandos717/shanyraq?label=%D0%BD%D2%B1%D1%81%D2%9B%D0%B0" alt="нұсқа"></a>
-  <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-6F675C" alt="license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-6F675C" alt="license"></a>
 </p>
 
 <p align="center">Windows 10/11 x64 · .NET орнатудың қажеті жоқ · <a href="https://github.com/zhandos717/shanyraq/releases">барлық нұсқалар</a></p>
@@ -240,6 +240,5 @@ Shanyraq.sln
 
 ## Лицензия
 
-[PolyForm Noncommercial 1.0.0](LICENSE.md). Бағдарламаны мектептерде, оқу орындарында, жеке және
-коммерциялық емес мақсатта тегін қолдануға, өзгертуге және таратуға болады. Коммерциялық қолдану
-(сату, ақылы қызметке қосу т.б.) үшін авторға жазыңыз.
+[GNU GPL v3.0](LICENSE). Бағдарламаны кез келген мақсатта тегін қолдануға, өзгертуге және таратуға болады.
+Өзгертілген нұсқаны таратқанда оның бастапқы коды да GPL-3.0 бойынша ашық болуы керек.
