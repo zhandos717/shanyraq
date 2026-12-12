@@ -9,3 +9,4 @@ publish/
 *.user
 .vs/
 TestResults/
+docs/site-preview/

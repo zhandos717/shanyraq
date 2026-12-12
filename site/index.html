@@ -3,316 +3,595 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shanyraq — Windows үшін</title>
-<meta name="description" content="Shanyraq — мектеп компьютер сыныбына арналған тегін Windows бағдарламасы: оқушы экрандары, файл жіберу, қашықтан басқару, хат алмасу.">
-<meta property="og:title" content="Shanyraq">
+<title>Shanyraq — компьютер сыныбына арналған тегін бағдарлама</title>
+<meta name="description" content="Shanyraq — мектеп компьютер сыныбына арналған тегін, ашық кодты Windows бағдарламасы: оқушы экрандары, файл жіберу, қашықтан басқару, хат алмасу. Интернетсіз, мектеп желісінде жұмыс істейді.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#202020" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shanyraq">
+<meta property="og:title" content="Shanyraq — компьютер сыныбына арналған тегін бағдарлама">
+<meta property="og:description" content="Мұғалім оқушы экрандарын көреді, файл жібереді, компьютерлерді басқарады. Тегін, ашық код (GPL-3.0), интернетсіз жұмыс істейді.">
 <meta property="og:url" content="https://zhandos717.github.io/shanyraq/">
-<meta property="og:description" content="Мектеп компьютер сыныбына арналған тегін Windows бағдарламасы.">
 <meta property="og:image" content="https://zhandos717.github.io/shanyraq/screenshots/teacher-main.png">
-<link rel="icon" href="assets/logo-32.png">
+<meta property="og:image:width" content="1346">
+<meta property="og:image:height" content="873">
+<meta property="og:image:alt" content="Shanyraq мұғалім терезесі: кабинеттегі оқушы компьютерлерінің тізімі">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shanyraq — компьютер сыныбына арналған тегін бағдарлама">
+<meta name="twitter:description" content="Мұғалім оқушы экрандарын көреді, файл жібереді, компьютерлерді басқарады. Тегін, ашық код (GPL-3.0).">
+<meta name="twitter:image" content="https://zhandos717.github.io/shanyraq/screenshots/teacher-main.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/logo-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/logo-16.png">
+<link rel="apple-touch-icon" href="assets/logo-256.png">
 <style>
 :root{
-  --bg:#f3f3f3; --layer:#fbfbfb; --layer2:#ffffff; --stroke:#e5e5e5; --stroke2:#d1d1d1;
-  --text:#1b1b1b; --text2:#616161; --text3:#8a8a8a;
-  --accent:#005fb8; --accent-hover:#196ebf; --accent-press:#3183ca; --on-accent:#fff;
-  --subtle:#0000000a; --subtle2:#00000006;
+  --bg:#ffffff; --alt:#f5f7fa; --layer:#ffffff; --stroke:#e3e6ea; --stroke2:#cfd4da;
+  --text:#1a1a1a; --text2:#545b64; --text3:#68707a;
+  --accent:#0067c0; --accent-hover:#1975c5; --accent-press:#3183ca; --on-accent:#fff;
+  --tint:#0067c014; --subtle:#0000000a;
+  --acrylic:#f6f8fbcc; --bar:#ffffffb3;
+  --e2:0 1px 2px #0000000d,0 2px 6px #00000012;
+  --e8:0 2px 4px #0000000f,0 8px 24px #00000017;
+  --e32:0 4px 8px #00000014,0 32px 64px -8px #0000003d;
+  --b1:#9fc6f5; --b2:#5c9ded; --b3:#cfe2fb; --b4:#2f6fd0; --hero:#eaf1fb;
+  --band:#0f2a4a; --band2:#16365e;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#202020; --layer:#2b2b2b; --layer2:#2d2d2d; --stroke:#1d1d1d; --stroke2:#3a3a3a;
-  --text:#ffffff; --text2:#c5c5c5; --text3:#9d9d9d;
+  --bg:#1c1c1c; --alt:#232323; --layer:#2b2b2b; --stroke:#ffffff14; --stroke2:#ffffff24;
+  --text:#ffffff; --text2:#c9c9c9; --text3:#ababab;
   --accent:#60cdff; --accent-hover:#5bbbe8; --accent-press:#56aad3; --on-accent:#000;
-  --subtle:#ffffff0f; --subtle2:#ffffff0a;
+  --tint:#60cdff1f; --subtle:#ffffff0f;
+  --acrylic:#2c2c2ccc; --bar:#1c1c1cb3;
+  --e2:0 1px 2px #00000040,0 2px 6px #00000040;
+  --e8:0 2px 4px #00000040,0 8px 24px #00000059;
+  --e32:0 4px 8px #00000059,0 32px 64px -8px #000000a6;
+  --b1:#1d4f91; --b2:#1a62b8; --b3:#0f2f5c; --b4:#2b7de0; --hero:#0d1a2b;
+  --band:#0b1b2f; --band2:#12304f;
 }}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
-  font:14px/20px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden;
+  font:15px/22px "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-9999px;top:8px;z-index:30;background:var(--layer);color:var(--text);padding:8px 12px;border-radius:6px;border:1px solid var(--stroke2)}
+.skip:focus{left:8px}
+code{font:13px Consolas,"Cascadia Mono",monospace;background:var(--subtle);border-radius:4px;padding:1px 5px}
+.disp{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+@media(max-width:640px){.wrap{padding:0 20px}}
 
-/* title bar strip */
-.appbar{height:48px;display:flex;align-items:center;gap:12px;padding:0 20px;background:var(--bg);
+/* acrylic top bar */
+.appbar{position:sticky;top:0;z-index:20;background:var(--bar);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);
   border-bottom:1px solid var(--stroke)}
-.appbar img{width:16px;height:16px}
-.appbar span{font-size:12px;color:var(--text2)}
-.appbar nav{margin-left:auto;display:flex;gap:4px}
-.appbar nav a{color:var(--text);font-size:14px;padding:6px 12px;border-radius:4px}
+.appbar .wrap{height:56px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:600}
+.brand:hover{text-decoration:none}
+.brand img{width:24px;height:24px}
+.appbar nav{margin-left:auto;display:flex;gap:2px}
+.appbar nav a{color:var(--text);padding:6px 12px;border-radius:6px;font-size:14px}
 .appbar nav a:hover{background:var(--subtle);text-decoration:none}
+.lang{display:flex;gap:2px;padding:2px;border:1px solid var(--stroke2);border-radius:8px}
+.lang button,.seg button{font:13px/18px inherit;font-family:inherit;color:var(--text2);background:none;border:0;border-radius:6px;padding:4px 9px;cursor:pointer}
+.lang button:hover,.seg button:hover{background:var(--subtle)}
+.lang button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.bar-dl{display:none;margin-left:6px}
+.scrolled .bar-dl{display:inline-flex}
+@media(max-width:960px){.appbar nav a.opt{display:none}}
+@media(max-width:600px){.appbar nav{display:none}.lang{margin-left:auto}.bar-dl span{display:none}}
 
-.page{max-width:1080px;margin:0 auto;padding:28px 24px 48px}
-
-/* cards */
-.card{background:var(--layer);border:1px solid var(--stroke);border-radius:8px}
-@media (prefers-color-scheme:dark){.card{border-color:#ffffff12}}
-
-/* hero (store-like) */
-.hero{display:grid;grid-template-columns:auto 1fr;gap:24px;padding:28px;align-items:start}
-.hero .icon{width:120px;height:120px;border-radius:8px}
-.hero h1{font:600 28px/36px "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;margin:2px 0 2px}
-.hero .pub{color:var(--text2)}
-.hero .pub a{color:var(--accent)}
-.hero p.desc{margin:14px 0 18px;max-width:640px;color:var(--text)}
-.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:5px 12px 6px;border-radius:4px;
-  font:14px/20px inherit;font-family:inherit;color:var(--text);background:var(--layer2);
-  border:1px solid var(--stroke2);border-bottom-color:color-mix(in srgb,var(--stroke2) 70%,#000 30%);cursor:pointer}
-.btn:hover{background:var(--subtle);text-decoration:none}
-.btn.accent{background:var(--accent);color:var(--on-accent);border-color:transparent;
-  box-shadow:inset 0 -1px 0 #00000040}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:7px 16px;border-radius:6px;
+  font:600 14px/20px inherit;font-family:inherit;color:var(--text);background:var(--layer);
+  border:1px solid var(--stroke2);cursor:pointer;transition:background .15s,transform .15s}
+.btn:hover{background:color-mix(in srgb,var(--layer) 92%,var(--text) 8%);text-decoration:none}
+.btn.accent{background:var(--accent);color:var(--on-accent);border-color:transparent;box-shadow:inset 0 -1px 0 #00000040}
 .btn.accent:hover{background:var(--accent-hover)}
 .btn.accent:active{background:var(--accent-press)}
-.btn svg{width:16px;height:16px}
-.btn.big{min-height:36px;padding:7px 20px 8px;font-weight:600}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
-.chip{font-size:12px;line-height:16px;color:var(--text2);background:var(--subtle2);border:1px solid var(--stroke);
-  border-radius:4px;padding:3px 8px}
-@media(max-width:640px){.hero{grid-template-columns:1fr}.hero .icon{width:88px;height:88px}}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.big{min-height:48px;padding:12px 26px;font-size:16px;border-radius:8px}
+.btn.sm{min-height:32px;padding:5px 12px;font-size:13px}
+.btn.sm svg{width:16px;height:16px}
 
-/* section header */
-h2{font:600 20px/28px "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;margin:36px 0 12px}
+/* hero with Windows 11 bloom */
+.hero{position:relative;overflow-x:clip;overflow-y:visible;background:var(--hero);padding:88px 0 0;isolation:isolate}
+.hero::before,.hero::after,.bloom{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(80px);pointer-events:none}
+.hero::before{width:900px;height:620px;left:50%;top:180px;transform:translateX(-50%) rotate(-12deg);background:radial-gradient(closest-side,var(--b2),transparent);opacity:.75}
+.hero::after{width:700px;height:520px;left:8%;top:300px;background:radial-gradient(closest-side,var(--b1),transparent);opacity:.8}
+.bloom{width:760px;height:560px;right:2%;top:260px;background:radial-gradient(closest-side,var(--b4),transparent);opacity:.45}
+.bloom2{position:absolute;z-index:-1;inset:auto 0 0 0;height:180px;background:linear-gradient(transparent,var(--bg))}
+.hero-top{text-align:center;max-width:880px;margin:0 auto}
+.hero .icon{width:84px;height:84px;margin:0 auto 20px;filter:drop-shadow(0 8px 16px #0000002e)}
+.hero h1{font-size:60px;line-height:68px;font-weight:700;letter-spacing:-.025em;margin:0}
+.hero .tag{font-size:20px;line-height:28px;color:var(--text2);margin:16px auto 0;max-width:720px}
+.hero .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.facts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:22px 0 0;padding:0;list-style:none;color:var(--text2);font-size:13px}
+.facts li{display:flex;align-items:center;gap:6px}
+.facts svg{width:16px;height:16px;color:var(--accent)}
+.facts [hidden]{display:none}
+@media(max-width:640px){.hero{padding-top:48px}.hero h1{font-size:40px;line-height:46px}.hero .tag{font-size:17px;line-height:25px}
+  .hero .actions .btn{flex:1 1 100%}.hero::before{width:520px}.bloom{width:420px}}
 
-/* screenshots strip */
-.shots{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
-.shots a{flex:none;scroll-snap-align:start;border-radius:8px;overflow:hidden;border:1px solid var(--stroke);background:var(--layer)}
-.shots img{height:300px;width:auto}
-.shots::-webkit-scrollbar{height:6px}
-.shots::-webkit-scrollbar-thumb{background:var(--stroke2);border-radius:3px}
+/* framed screenshot */
+.showcase{max-width:1100px;margin:56px auto 0;position:relative;z-index:2}
+.shot-bar{display:flex;justify-content:center;margin-bottom:16px}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:8px;background:var(--acrylic);border:1px solid var(--stroke);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.seg button{display:inline-flex;align-items:center;gap:6px}
+.seg svg{width:14px;height:14px}
+.win{border-radius:10px;overflow:hidden;border:1px solid #ffffff59;box-shadow:var(--e32);margin-bottom:-120px}
+.win .tb{height:34px;display:flex;align-items:center;gap:8px;padding-left:14px;font-size:12px;color:var(--wt);
+  background:var(--wc);backdrop-filter:blur(30px) saturate(150%);-webkit-backdrop-filter:blur(30px) saturate(150%)}
+.win .tb img{width:16px;height:16px}
+.win .tb .ctl{margin-left:auto;display:flex;height:100%}
+.win .tb .ctl span{width:46px;display:grid;place-items:center}
+.win .tb .ctl svg{width:10px;height:10px}
+.win .vp{overflow:hidden;background:var(--wc)}
+/* the screenshots contain the app's own title bar (32 of 873 px): crop it so it is not drawn twice */
+.win .vp img{width:100%;height:auto;margin-top:-2.378%}
+.win.light{--wc:#f3f3f3e6;--wt:#1b1b1b}
+.win.dark{--wc:#202020e6;--wt:#fff;border-color:#ffffff26}
+@media(max-width:640px){.win{margin-bottom:-48px;border-radius:8px}.win .tb .ctl span{width:32px}}
 
-/* settings-like rows */
-.rows{display:grid;gap:4px}
-.row{display:flex;gap:16px;align-items:center;padding:14px 16px}
-.row .glyph{flex:none;width:20px;height:20px;color:var(--text)}
-.row .t{font-weight:400}
-.row .s{color:var(--text2);font-size:12px;line-height:16px;margin-top:2px}
+/* sections */
+section{padding:112px 0}
+section.alt{background:var(--alt)}
+#start{padding-top:200px}
+@media(max-width:640px){section{padding:72px 0}#start{padding-top:112px}}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+h2{font-size:40px;line-height:48px;font-weight:600;letter-spacing:-.02em;margin:0}
+.sub{color:var(--text2);margin:14px 0 48px;max-width:680px;font-size:18px;line-height:27px}
+@media(max-width:640px){h2{font-size:30px;line-height:36px}.sub{font-size:16px;line-height:24px;margin-bottom:32px}}
 
-/* two-col */
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:760px){.cols{grid-template-columns:1fr}}
-.steps{margin:0;padding:16px 16px 16px 40px}
-.steps li{padding:6px 0}
-code{font:13px Consolas,"Cascadia Mono",monospace;background:var(--subtle);border-radius:4px;padding:1px 5px}
+/* steps flow */
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin:0;padding:0;list-style:none;counter-reset:s;position:relative}
+.flow::before{content:"";position:absolute;top:28px;left:28px;right:calc(33.3% - 28px);height:2px;
+  background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 25%,transparent))}
+.flow li{counter-increment:s;position:relative}
+.flow li::before{content:counter(s);display:grid;place-items:center;width:56px;height:56px;border-radius:50%;
+  background:var(--accent);color:var(--on-accent);font:600 24px/1 "Segoe UI Variable Display","Segoe UI",sans-serif;
+  box-shadow:0 0 0 8px var(--bg),var(--e8);margin-bottom:24px;position:relative}
+.flow h3{font-size:20px;line-height:28px;font-weight:600;margin:0 0 8px}
+.flow p{margin:0;color:var(--text2)}
+@media(max-width:800px){.flow{grid-template-columns:1fr;gap:28px}
+  .flow::before{display:none}.flow li:not(:last-child)::after{content:"";position:absolute;left:27px;top:64px;bottom:-20px;width:2px;background:color-mix(in srgb,var(--accent) 45%,transparent)}
+  .flow li{padding-left:80px}.flow li::before{position:absolute;left:0;top:0;margin:0}}
+.note{display:flex;gap:12px;align-items:flex-start;margin-top:48px;padding:16px 20px;border-radius:12px;
+  background:var(--alt);border:1px solid var(--stroke);color:var(--text2);font-size:14px}
+.note svg{flex:none;width:20px;height:20px;color:var(--accent)}
+.note b{color:var(--text);font-weight:600}
 
-/* info table */
-.info{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 24px;padding:20px}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}}
+.card{background:var(--layer);border:1px solid var(--stroke);border-radius:14px;padding:24px;box-shadow:var(--e2);
+  transition:transform .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-3px);box-shadow:var(--e8)}
+.ico{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--tint);color:var(--accent);margin-bottom:18px}
+.ico svg{width:24px;height:24px}
+.card h3{font-size:17px;line-height:24px;font-weight:600;margin:0 0 6px}
+.card p{margin:0;color:var(--text2);font-size:14px;line-height:21px}
+
+/* security band */
+.band{background:linear-gradient(160deg,var(--band),var(--band2));color:#fff;--text2:#c8d6e8;--accent:#79d0ff}
+.band .sec-head{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:center;margin-bottom:48px}
+.band .big-ico{width:96px;height:96px;border-radius:24px;display:grid;place-items:center;background:#ffffff14;border:1px solid #ffffff26;color:#79d0ff}
+.band .big-ico svg{width:52px;height:52px}
+.band .sub{margin-bottom:0}
+.band .card{background:#ffffff0d;border-color:#ffffff1f;box-shadow:none;color:#fff}
+.band .card:hover{background:#ffffff14}
+.band .ico{background:#79d0ff1f;color:#79d0ff}
+.band .cards{grid-template-columns:repeat(3,1fr)}
+.band .card.wide{grid-column:span 2}
+@media(max-width:1000px){.band .cards{grid-template-columns:1fr 1fr}.band .card.wide{grid-column:auto}}
+@media(max-width:560px){.band .cards{grid-template-columns:1fr}.band .sec-head{grid-template-columns:1fr;gap:20px}.band .big-ico{width:72px;height:72px}}
+.more{margin-top:32px;display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#79d0ff}
+.more svg{width:16px;height:16px}
+
+/* gallery carousel */
+.carousel{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 32px;padding:8px 32px 32px;margin:0 -32px;scrollbar-width:thin}
+.carousel figure{flex:none;margin:0;scroll-snap-align:start;width:min(560px,82vw)}
+.carousel a{display:flex;align-items:center;justify-content:center;aspect-ratio:16/11;padding:28px;border-radius:14px;
+  background:linear-gradient(150deg,var(--hero),color-mix(in srgb,var(--b1) 35%,var(--alt)));border:1px solid var(--stroke);overflow:hidden;transition:transform .2s}
+.carousel a:hover{transform:translateY(-3px)}
+.carousel img{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:8px;border:1px solid var(--stroke2);box-shadow:var(--e8)}
+.carousel figcaption{margin-top:12px;color:var(--text2);font-size:14px}
+.car-nav{display:flex;gap:8px;justify-content:flex-end;margin:-28px 0 20px}
+.car-nav button{width:40px;height:40px;border-radius:50%;border:1px solid var(--stroke2);background:var(--layer);color:var(--text);cursor:pointer;display:grid;place-items:center}
+.car-nav button:hover{background:var(--subtle)}
+.car-nav svg{width:16px;height:16px}
+@media(max-width:640px){.carousel{padding:8px 20px 24px;margin:0 -20px}.car-nav{display:none}.carousel a{padding:16px}}
+
+/* details + faq */
+.split{display:grid;grid-template-columns:1fr 1.3fr;gap:64px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr;gap:56px}}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:32px 0 0;padding:28px}
+.info:hover{transform:none}
 .info dt{font-weight:600;margin-bottom:2px}
 .info dd{margin:0;color:var(--text2)}
-@media(max-width:760px){.info{grid-template-columns:1fr 1fr}}
-
-/* infobar */
-.infobar{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:8px;
-  background:#fff4ce;border:1px solid #0000000f;color:#1b1b1b;margin-top:16px}
-.infobar svg{flex:none;width:16px;height:16px;margin-top:2px;color:#9d5d00}
-@media (prefers-color-scheme:dark){.infobar{background:#433519;color:#fff;border-color:#00000033}.infobar svg{color:#fce100}}
-
-/* faq as expanders */
-details.card{margin-bottom:4px}
-details summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;min-height:48px}
+details{background:var(--layer);border:1px solid var(--stroke);border-radius:12px;margin-bottom:8px}
+details summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;min-height:56px;border-radius:12px;font-weight:600}
 details summary::-webkit-details-marker{display:none}
-details summary:hover{background:var(--subtle2)}
-details summary svg{width:12px;height:12px;color:var(--text2);transition:transform .15s}
+details summary:hover{background:var(--subtle)}
+details summary svg{flex:none;width:14px;height:14px;color:var(--text2);transition:transform .2s}
 details[open] summary svg{transform:rotate(180deg)}
-details p{margin:0;padding:12px 16px 16px;border-top:1px solid var(--stroke);color:var(--text2)}
+details p{margin:0;padding:0 20px 18px;color:var(--text2)}
+#faq h2{margin-bottom:32px}
 
-footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--stroke);color:var(--text3);font-size:12px;
-  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-footer a{color:var(--text2)}
-.lang{display:flex;gap:2px;margin-left:8px;padding:2px;border:1px solid var(--stroke2);border-radius:6px;background:var(--layer)}
-.lang button{font:12px/16px inherit;font-family:inherit;color:var(--text2);background:none;border:0;border-radius:4px;padding:4px 8px;cursor:pointer}
-.lang button:hover{background:var(--subtle)}
-.lang button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
-@media(max-width:640px){.appbar nav a:not(:last-child){display:none}}
+/* final cta + footer */
+.cta{text-align:center}
+.cta .sub{margin:14px auto 32px}
+footer{border-top:1px solid var(--stroke);color:var(--text2);font-size:13px;padding:28px 0 40px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px 24px}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 20px}
+footer a{color:var(--text2);text-decoration:underline;text-underline-offset:2px}
+footer a:hover{color:var(--text)}
+
+/* motion */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s cubic-bezier(.1,.9,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none}*{transition:none!important}}
 </style>
 </head>
 <body>
+<a class="skip" href="#main" data-i18n="skip">Мазмұнға өту</a>
 
-<div class="appbar">
-  <img src="assets/logo-32.png" alt=""><span>Shanyraq</span>
-  <nav>
-    <a href="#features" data-i18n="nav.features">Мүмкіндіктер</a>
-    <a href="#install" data-i18n="nav.install">Орнату</a>
-    <a href="#faq" data-i18n="nav.faq">Сұрақтар</a>
+<header class="appbar" id="bar"><div class="wrap">
+  <a class="brand" href="#top"><img src="assets/logo-32.png" alt=""><span>Shanyraq</span></a>
+  <nav aria-label="Menu">
+    <a href="#start" data-i18n="nav.start">Бастау</a>
+    <a href="#features" class="opt" data-i18n="nav.features">Мүмкіндіктер</a>
+    <a href="#security" class="opt" data-i18n="nav.security">Қауіпсіздік</a>
+    <a href="#faq" class="opt" data-i18n="nav.faq">Сұрақтар</a>
     <a href="https://github.com/zhandos717/shanyraq">GitHub</a>
   </nav>
-  <div class="lang" role="group" aria-label="Language">
-    <button data-lang="kk">Қаз</button><button data-lang="ru">Рус</button><button data-lang="en">Eng</button>
+  <div class="lang" role="group" aria-label="Language / Тіл / Язык">
+    <button data-lang="kk" lang="kk">Қаз</button><button data-lang="ru" lang="ru">Рус</button><button data-lang="en" lang="en">Eng</button>
   </div>
-</div>
+  <a class="btn accent sm bar-dl" href="https://github.com/zhandos717/shanyraq/releases/latest/download/Shanyraq.exe" aria-label="Shanyraq.exe">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg><span data-i18n="dl.short">Жүктеу</span></a>
+</div></header>
 
-<main class="page">
-
-  <section class="card hero">
-    <img class="icon" src="assets/logo-256.png" alt="Shanyraq">
-    <div>
-      <h1>Shanyraq</h1>
-      <div class="pub"><span data-i18n="hero.cat">Білім беру</span> · <a href="https://github.com/zhandos717">zhandos717</a></div>
-      <p class="desc" data-i18n="hero.desc">Мектеп компьютер сыныбына арналған бағдарлама. Мұғалім бір желідегі барлық оқушы
-        компьютерін көреді, файл жібереді, қашықтан басқарады және әр оқушымен жеке хат алмасады.</p>
-      <div class="actions">
-        <a class="btn accent big" href="https://github.com/zhandos717/shanyraq/releases/latest/download/Shanyraq.exe">
-          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a.5.5 0 0 1 .5.5v7.79l2.65-2.64a.5.5 0 0 1 .7.7l-3.5 3.5a.5.5 0 0 1-.7 0l-3.5-3.5a.5.5 0 0 1 .7-.7L7.5 9.79V2a.5.5 0 0 1 .5-.5zM3 13.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5z"/></svg>
-          <span data-i18n="dl.main">Жүктеу</span></a>
-        <a class="btn" href="https://github.com/zhandos717/shanyraq/releases" data-i18n="dl.all">Барлық нұсқалар</a>
+<main id="main">
+  <div class="hero" id="top">
+    <div class="bloom" aria-hidden="true"></div><div class="bloom2" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="hero-top">
+        <img class="icon" src="assets/logo-256.png" width="84" height="84" alt="">
+        <h1 class="disp">Shanyraq</h1>
+        <p class="tag"><span data-i18n="hero.cat">Мектеп компьютер сыныбына арналған бағдарлама</span>.
+          <span data-i18n="hero.desc">Мұғалім мектеп желісіндегі барлық оқушы компьютерінің экранын көреді, файл жібереді, компьютерді қашықтан басқарады, бағдарламаларды жабады және сабақ соңында бәрін бір батырмамен өшіреді.</span></p>
+        <div class="actions">
+          <a class="btn accent big" id="heroDl" href="https://github.com/zhandos717/shanyraq/releases/latest/download/Shanyraq.exe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>
+            <span data-i18n="dl.main">Shanyraq.exe жүктеу</span></a>
+          <a class="btn big" href="https://github.com/zhandos717/shanyraq">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8.5 7-5 5 5 5m7-10 5 5-5 5"/></svg>
+            <span data-i18n="dl.src">Бастапқы код</span></a>
+        </div>
+        <ul class="facts">
+          <li id="verFact" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8" cy="8" r="1.3"/></svg><span><span data-i18n="fact.ver">Нұсқа</span> <span id="ver"></span></span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg><span data-i18n="fact.size">~70 МБ, орнатусыз бір файл</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="1"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="1"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="1"/><rect x="13" y="13" width="7.5" height="7.5" rx="1"/></svg><span>Windows 10 / 11 (x64)</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m8.5 7-5 5 5 5m7-10 5 5-5 5"/></svg><span data-i18n="fact.free">Тегін, ашық код (GPL-3.0)</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/></svg><span data-i18n="fact.lang">Қазақша, орысша, ағылшынша</span></li>
+        </ul>
       </div>
-      <div class="chips">
-        <span class="chip" data-i18n="chip.free">Тегін</span><span class="chip">Windows 10/11</span>
-        <span class="chip" data-i18n="chip.offline">Интернетсіз</span><span class="chip" data-i18n="chip.lang">Қазақ тілінде</span>
-        <span class="chip" data-i18n="chip.portable">Орнатусыз, бір файл</span>
-      </div>
-    </div>
-  </section>
 
-  <h2 data-i18n="h.shots">Скриншоттар</h2>
-  <div class="shots">
-    <a href="screenshots/teacher-main.png"><img src="screenshots/teacher-main.png" alt=""></a>
-    <a href="screenshots/teacher-sections.png"><img src="screenshots/teacher-sections.png" alt="" loading="lazy"></a>
-    <a href="screenshots/role-chooser.png"><img src="screenshots/role-chooser.png" alt="" loading="lazy"></a>
-    <a href="screenshots/teacher-list.png"><img src="screenshots/teacher-list.png" alt="" loading="lazy"></a>
-    <a href="screenshots/teacher-screens.png"><img src="screenshots/teacher-screens.png" alt="" loading="lazy"></a>
-    <a href="screenshots/chat-teacher.png"><img src="screenshots/chat-teacher.png" alt="" loading="lazy"></a>
-    <a href="screenshots/teacher-processes.png"><img src="screenshots/teacher-processes.png" alt="" loading="lazy"></a>
-    <a href="screenshots/chat-student.png"><img src="screenshots/chat-student.png" alt="" loading="lazy"></a>
-  </div>
-
-  <h2 id="features" data-i18n="nav.features">Мүмкіндіктер</h2>
-  <div class="rows">
-    <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 16.5h6M10 13.5v3"/></svg>
-      <div><div class="t" data-i18n="f1.t">Тірі экрандар</div><div class="s" data-i18n="f1.s">Әр компьютердің суреті карточкада жаңарып тұрады, барлық экран бір торда</div></div></div>
-    <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M11.5 2.5H5.5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-10z"/><path d="M11.5 2.5v4h4"/></svg>
-      <div><div class="t" data-i18n="f2.t">Файл жіберу</div><div class="s" data-i18n="f2.s">Терезеге сүйреп тастаңыз — файл оқушылардың жұмыс үстеліне түседі</div></div></div>
-    <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4.5 3l11 5.5-4.7 1.6-1.6 4.7z"/></svg>
-      <div><div class="t" data-i18n="f3.t">Қашықтан басқару</div><div class="s" data-i18n="f3.s">Оқушы компьютерін тінтуір мен пернетақтамен басқару</div></div></div>
-    <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M17 10a7 7 0 0 1-10.2 6.2L3 17l.9-3.6A7 7 0 1 1 17 10z"/></svg>
-      <div><div class="t" data-i18n="f4.t">Хат алмасу</div><div class="s" data-i18n="f4.s">Әр компьютермен жеке чат; хаттар желі үзілсе де жоғалмайды</div></div></div>
-    <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="10" cy="10" r="7"/><path d="M5 5l10 10"/></svg>
-      <div><div class="t" data-i18n="f5.t">Бағдарламаларды бақылау</div><div class="s" data-i18n="f5.s">Ашық бағдарламаларды жабу, тыйым тізімі және тұрақты бақылау</div></div></div>
-    <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M10 2.5v7M5.4 5.2a6.5 6.5 0 1 0 9.2 0"/></svg>
-      <div><div class="t" data-i18n="f6.t">Қуат</div><div class="s" data-i18n="f6.s">Құлыптау, өшіру, қайта қосу және Wake-on-LAN арқылы қосу</div></div></div>
-    <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2.5" y="2.5" width="6" height="6" rx="1"/><rect x="11.5" y="2.5" width="6" height="6" rx="1"/><rect x="2.5" y="11.5" width="6" height="6" rx="1"/><rect x="11.5" y="11.5" width="6" height="6" rx="1"/></svg>
-      <div><div class="t" data-i18n="f7.t">Кабинеттер мен секциялар</div><div class="s" data-i18n="f7.s">Бірнеше кабинет бір терезеде, компьютерлерді топтарға бөлу; 250+ компьютерге дейін жылдам жұмыс істейді</div></div></div>
-    <div class="card row"><svg class="glyph" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M16.5 10a6.5 6.5 0 1 1-2-4.7"/><path d="M15 2.5v3.5h-3.5"/></svg>
-      <div><div class="t" data-i18n="f8.t">Автожаңарту</div><div class="s" data-i18n="f8.s">Мұғалім жаңа нұсқаны бір батырмамен орнатады да, оқушы компьютерлерін интернетсіз, жергілікті желі арқылы жаңартады</div></div></div>
-  </div>
-
-  <div class="cols">
-    <div>
-      <h2 id="install" data-i18n="nav.install">Орнату</h2>
-      <ol class="card steps">
-        <li data-i18n="s1">Мұғалім компьютерінде <code>Shanyraq.exe</code> іске қосып, «Мұғалім» таңдаңыз да, кабинет нөмірі мен паролін енгізіңіз.</li>
-        <li data-i18n="s2">Әр оқушы компьютерінде сол <code>Shanyraq.exe</code> іске қосыңыз: желіде мұғалім болса, «Оқушы» өзі таңдалып, кабинет нөмірі толтырылады. Компьютер нөмірі мен парольді енгізіңіз.</li>
-        <li data-i18n="s3">Оқушылар бірнеше секундта пайда болады, оқушы бағдарламасы Windows-пен бірге өзі іске қосылады. Компьютерлерді секцияларға бөліп, бірнеше кабинетті бір терезеден басқаруға болады.</li>
-      </ol>
-      <div class="infobar">
-        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 1 1 0 14A7 7 0 0 1 8 1zm0 9.75a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM8 4a.6.6 0 0 0-.6.6v4.3a.6.6 0 0 0 1.2 0V4.6A.6.6 0 0 0 8 4z"/></svg>
-        <div data-i18n="smart">Бірінші іске қосқанда Windows «Windows компьютеріңізді қорғады» деп көрсетуі мүмкін.
-          <b>Толығырақ</b> → <b>Бәрібір іске қосу</b> басыңыз.</div>
+      <div class="showcase">
+        <div class="shot-bar">
+          <div class="seg" role="group" aria-label="Скриншот тақырыбы" data-i18n-aria="shot.theme">
+            <button type="button" data-theme="light" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><span data-i18n="shot.light">Ашық</span></button>
+            <button type="button" data-theme="dark" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span data-i18n="shot.dark">Қараңғы</span></button>
+          </div>
+        </div>
+        <figure class="win light" id="heroWin" style="margin-left:0;margin-right:0;margin-top:0">
+          <div class="tb" aria-hidden="true">
+            <img src="assets/logo-16.png" alt=""><span>Shanyraq</span>
+            <div class="ctl">
+              <span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor"><path d="M0 5.5h10"/></svg></span>
+              <span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor"><rect x=".5" y=".5" width="9" height="9" rx="1.5"/></svg></span>
+              <span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor"><path d="M.5.5l9 9m0-9-9 9"/></svg></span>
+            </div>
+          </div>
+          <div class="vp"><img id="heroImg" src="screenshots/teacher-main.png" width="1346" height="873"
+            alt="Shanyraq мұғалім терезесі: «Кабинет 214», оқушы компьютерлерінің экрандары карточкаларда, жоғарыда «Файл жіберу», «Экран», «Басқару», «Құлыптау», «Өшіру» батырмалары"
+            data-i18n-alt="shot.alt"></div>
+          <figcaption class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" data-i18n="shot.cap">Мұғалім терезесі: кабинеттегі компьютерлер</figcaption>
+        </figure>
       </div>
     </div>
-    <div>
-      <h2 data-i18n="h.info">Қосымша ақпарат</h2>
+  </div>
+
+  <section id="start" aria-labelledby="h-start"><div class="wrap">
+    <p class="eyebrow reveal" data-i18n="nav.start">Бастау</p>
+    <h2 id="h-start" class="disp reveal" data-i18n="start.h">Үш қадамда бастау</h2>
+    <p class="sub reveal" data-i18n="start.sub">Сервер, домен не интернет қажет емес: компьютерлер бір жергілікті желіде болса жеткілікті.</p>
+    <ol class="flow">
+      <li class="reveal"><h3 data-i18n="st1.t">Shanyraq.exe жүктеңіз</h3>
+        <p data-i18n="st1.s">Бір файлды мұғалім компьютеріне де, әр оқушы компьютеріне де көшіріңіз. Орнатқыш жоқ, .NET бөлек орнатылмайды.</p></li>
+      <li class="reveal"><h3 data-i18n="st2.t">Рөлді таңдаңыз</h3>
+        <p data-i18n="st2.s">Мұғалім компьютерінде — «Мұғалім». Желіде мұғалім бар болса, оқушы компьютерлерінде «Оқушы» өзі таңдалып тұрады.</p></li>
+      <li class="reveal"><h3 data-i18n="st3.t">Кабинет нөмірі мен паролін енгізіңіз</h3>
+        <p data-i18n="st3.s">Барлық компьютерде бірдей нөмір мен пароль. Оқушылар мұғалім экранында бірнеше секундта пайда болады.</p></li>
+    </ol>
+    <div class="note reveal" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.75" r=".6" fill="currentColor"/></svg>
+      <div data-i18n="smart">Файлға әзірге цифрлық қолтаңба қойылмаған, сондықтан бірінші іске қосқанда Windows «Windows компьютеріңізді қорғады» деп көрсетуі мүмкін. <b>Толығырақ</b> → <b>Бәрібір іске қосу</b> басыңыз.</div>
+    </div>
+  </div></section>
+
+  <section id="features" class="alt" aria-labelledby="h-feat"><div class="wrap">
+    <p class="eyebrow reveal" data-i18n="nav.features">Мүмкіндіктер</p>
+    <h2 id="h-feat" class="disp reveal" data-i18n="feat.h">Мүмкіндіктер</h2>
+    <p class="sub reveal" data-i18n="feat.sub">Бір <code>Shanyraq.exe</code> — мұғалімге де, оқушыға да. 250-ден астам компьютерде де жылдам жұмыс істейді.</p>
+    <div class="cards">
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></svg></div>
+        <h3 data-i18n="f1.t">Оқушы экрандары</h3><p data-i18n="f1.s">Әр компьютердің экраны карточкада жаңарып тұрады; кез келгенін толық экранға ашуға болады</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 19 10l-5.6 1.9L11.5 17.5z"/><path d="m13.4 11.9 5.1 5.1"/></svg></div>
+        <h3 data-i18n="f3.t">Қашықтан басқару</h3><p data-i18n="f3.s">Оқушы компьютерін тінтуір мен пернетақта арқылы басқару</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3H7a1.5 1.5 0 0 0-1.5 1.5v15A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M13.5 3v5h5"/></svg></div>
+        <h3 data-i18n="f2.t">Файл жіберу</h3><p data-i18n="f2.s">Файлды терезеге сүйреп әкеліңіз — ол оқушылардың жұмыс үстеліне түседі</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12A8.5 8.5 0 0 1 8 19.5L3.5 20.5l1-4.2A8.5 8.5 0 1 1 20.5 12z"/></svg></div>
+        <h3 data-i18n="f4.t">Хат алмасу</h3><p data-i18n="f4.s">Әр компьютермен жеке чат; желі үзілсе де хаттар жоғалмайды</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></svg></div>
+        <h3 data-i18n="f5.t">Бағдарламаларды бақылау</h3><p data-i18n="f5.s">Ашық бағдарламаларды көру және жабу, тыйым тізімі тұрақты қадағаланады</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8.5M6.5 6.4a8 8 0 1 0 11 0"/></svg></div>
+        <h3 data-i18n="f6.t">Қуат</h3><p data-i18n="f6.s">Құлыптау, өшіру, қайта қосу және Wake-on-LAN арқылы қосу</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></div>
+        <h3 data-i18n="f7.t">Кабинеттер мен секциялар</h3><p data-i18n="f7.s">Бірнеше кабинет бір терезеде, компьютерлерді топтарға бөлуге болады</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M18.5 3v4h-4"/></svg></div>
+        <h3 data-i18n="f8.t">Бүкіл сыныпты бір батырмамен жаңарту</h3><p data-i18n="f8.s">Мұғалім бағдарламасы жаңа нұсқаны GitHub-тан алады, ал оқушы компьютерлерін интернетсіз, жергілікті желі арқылы жаңартады</p></div>
+    </div>
+  </div></section>
+
+  <section id="security" class="band" aria-labelledby="h-sec"><div class="wrap">
+    <div class="sec-head reveal">
+      <div class="big-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 19.5 5.5v5.5c0 4.6-3.2 8.2-7.5 10-4.3-1.8-7.5-5.4-7.5-10V5.5z"/><rect x="8.5" y="10.5" width="7" height="5.5" rx="1"/><path d="M10 10.5V9a2 2 0 0 1 4 0v1.5"/></svg></div>
+      <div><h2 id="h-sec" class="disp" data-i18n="sec.h">Қауіпсіздік және құпиялылық</h2>
+        <p class="sub" data-i18n="sec.sub">Shanyraq оқушы компьютерлерін басқарады, сондықтан ол не істейтіні және не істемейтіні нақты жазылған.</p></div>
+    </div>
+    <div class="cards">
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="10" width="14" height="10.5" rx="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg></div>
+        <h3 data-i18n="sc1.t">Трафик шифрланған</h3><p data-i18n="sc1.s">Мұғалім мен оқушылар арасындағы барлық деректер — экрандар, файлдар, хаттар, командалар — шифрланып жіберіледі (ECDH P-256, AES-GCM).</p></div>
+      <div class="card wide reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="12" r="4.5"/><path d="M12.5 12h8.5m-2.5 0v3.5M15.5 12v2.5"/></svg></div>
+        <h3 data-i18n="sc2.t">Оқушы тек өз мұғаліміне сенеді</h3><p data-i18n="sc2.s">Оқушы компьютері өз мұғалімінің кілтін есте сақтайды. Кабинет паролін білетін, бірақ кілті басқа компьютер оқушы компьютерінде рұқсат берілмейінше қосыла алмайды. Кілттің ізі (fingerprint) екі бағдарламада да көрсетіледі — салыстыруға болады.</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7v9.5h-17z"/><path d="M9.5 20.5V15h5v5.5"/></svg></div>
+        <h3 data-i18n="sc3.t">Тек мектеп желісінде</h3><p data-i18n="sc3.s">Бұлт, тіркелгі, телеметрия жоқ; ешқандай дерек сыртқа жіберілмейді. Жалғыз ерікті сыртқы сұрау — GitHub-тағы жаңа нұсқаны тексеру.</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8.5 7-5 5 5 5m7-10 5 5-5 5"/></svg></div>
+        <h3 data-i18n="sc4.t">Ашық код, ашық жинақ</h3><p data-i18n="sc4.s">Бастапқы код GPL-3.0 лицензиясымен ашық. Shanyraq.exe файлын GitHub Actions репозиторийдегі кодтан ашық түрде жинайды.</p></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 19.5 5.5v5.5c0 4.6-3.2 8.2-7.5 10-4.3-1.8-7.5-5.4-7.5-10V5.5z"/></svg></div>
+        <h3 data-i18n="sc5.t">Оқушы бағдарламаны өшіре алмайды</h3><p data-i18n="sc5.s">Оқушы компьютеріндегі баптаулар мен бағдарламадан шығу кабинет паролімен қорғалған.</p></div>
+    </div>
+    <a class="more" href="https://github.com/zhandos717/shanyraq/blob/main/docs/PROTOCOL.md"><span data-i18n="sec.more">Желі хаттамасының толық сипаттамасы (PROTOCOL.md)</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+  </div></section>
+
+  <section id="screens" aria-labelledby="h-shots"><div class="wrap">
+    <h2 id="h-shots" class="disp reveal" data-i18n="h.shots">Скриншоттар</h2>
+    <p class="sub reveal" data-i18n="shots.sub">Суретті толық өлшемде ашу үшін басыңыз.</p>
+    <div class="car-nav">
+      <button type="button" data-dir="-1" aria-label="Алдыңғы" data-i18n-aria="car.prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button type="button" data-dir="1" aria-label="Келесі" data-i18n-aria="car.next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+    <div class="carousel" id="car" tabindex="0" aria-labelledby="h-shots">
+      <figure><a href="screenshots/teacher-screens.png"><img src="screenshots/teacher-screens.png" loading="lazy" alt="Барлық оқушы экраны бір торда" data-i18n-alt="g1"></a><figcaption data-i18n="g1">Барлық оқушы экраны бір торда</figcaption></figure>
+      <figure><a href="screenshots/teacher-sections.png"><img src="screenshots/teacher-sections.png" loading="lazy" alt="Кабинеттер мен секциялар" data-i18n-alt="g2"></a><figcaption data-i18n="g2">Кабинеттер мен секциялар</figcaption></figure>
+      <figure><a href="screenshots/role-chooser.png"><img src="screenshots/role-chooser.png" loading="lazy" alt="Бірінші іске қосу: рөл таңдау" data-i18n-alt="g4"></a><figcaption data-i18n="g4">Бірінші іске қосу: рөл таңдау</figcaption></figure>
+      <figure><a href="screenshots/teacher-list.png"><img src="screenshots/teacher-list.png" loading="lazy" alt="Компьютерлер тізім түрінде" data-i18n-alt="g3"></a><figcaption data-i18n="g3">Компьютерлер тізім түрінде</figcaption></figure>
+      <figure><a href="screenshots/chat-teacher.png"><img src="screenshots/chat-teacher.png" loading="lazy" alt="Мұғалімнің оқушымен чаты" data-i18n-alt="g6"></a><figcaption data-i18n="g6">Мұғалімнің оқушымен чаты</figcaption></figure>
+      <figure><a href="screenshots/teacher-processes.png"><img src="screenshots/teacher-processes.png" loading="lazy" alt="Оқушы компьютеріндегі ашық бағдарламалар" data-i18n-alt="g5"></a><figcaption data-i18n="g5">Оқушы компьютеріндегі ашық бағдарламалар</figcaption></figure>
+    </div>
+  </div></section>
+
+  <section id="faq" class="alt" aria-labelledby="h-faq"><div class="wrap split">
+    <div class="reveal">
+      <h2 id="h-info" class="disp" data-i18n="h.info">Техникалық мәліметтер</h2>
       <dl class="card info">
         <div><dt data-i18n="i.os">Жүйе</dt><dd>Windows 10, 11 (x64)</dd></div>
-        <div><dt data-i18n="i.size">Өлшемі</dt><dd data-i18n="i.sizev">~57 МБ / ~46 МБ</dd></div>
-        <div><dt data-i18n="i.lang">Тілі</dt><dd data-i18n="i.langv">Қазақша</dd></div>
-        <div><dt data-i18n="i.net">Желі</dt><dd data-i18n="i.netv">Бір LAN / Wi-Fi</dd></div>
+        <div><dt data-i18n="i.size">Өлшемі</dt><dd data-i18n="i.sizev">~70 МБ, бір exe файл</dd></div>
+        <div><dt data-i18n="i.lang">Интерфейс тілі</dt><dd data-i18n="i.langv">Қазақша, орысша, ағылшынша</dd></div>
+        <div><dt data-i18n="i.net">Желі</dt><dd data-i18n="i.netv">Бір жергілікті желі (LAN / Wi-Fi)</dd></div>
         <div><dt data-i18n="i.ports">Порттар</dt><dd>UDP 50506, TCP 50505</dd></div>
-        <div><dt data-i18n="i.lic">Лицензия</dt><dd><a href="https://github.com/zhandos717/shanyraq/blob/main/LICENSE" data-i18n="i.licv">GPL-3.0, ашық код</a></dd></div>
+        <div><dt data-i18n="i.lic">Лицензия</dt><dd><a href="https://github.com/zhandos717/shanyraq/blob/main/LICENSE">GPL-3.0</a></dd></div>
       </dl>
     </div>
-  </div>
+    <div class="reveal">
+      <h2 id="h-faq" class="disp" data-i18n="nav.faq">Сұрақтар</h2>
+      <details><summary><span data-i18n="q1">Шынымен тегін бе?</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
+        <p data-i18n="a1">Иә. Бағдарлама толығымен тегін және ашық кодты (GPL-3.0). Оны кез келген мектеп, оқу орны немесе адам қолдана алады.</p></details>
+      <details><summary><span data-i18n="q2">Интернет керек пе?</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
+        <p data-i18n="a2">Жоқ. Компьютерлер бір жергілікті желіде болса жеткілікті. Интернет тек мұғалім бағдарламасының өзін жаңартуға керек, оқушылар мұғалімнен жергілікті желі арқылы жаңартылады.</p></details>
+      <details><summary><span data-i18n="q3">Оқушы бағдарламаны жауып тастай ала ма?</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
+        <p data-i18n="a3">Жоқ: оқушы компьютеріндегі баптаулар мен шығу кабинет паролімен қорғалған. Оқушы бағдарламасы Windows-пен бірге өзі іске қосылады.</p></details>
+      <details><summary><span data-i18n="q5">Басқа біреу оқушы компьютерлерін басқара ала ма?</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
+        <p data-i18n="a5">Кабинет паролін білу жеткіліксіз. Оқушы компьютері өз мұғалімінің кілтін ғана қабылдайды; жаңа мұғалім компьютеріне оқушы компьютерінің өзінде, кабинет паролімен рұқсат беру керек.</p></details>
+      <details><summary><span data-i18n="q4">.NET не басқа бағдарлама орнату керек пе?</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
+        <p data-i18n="a4">Жоқ. Shanyraq.exe — қажеттінің бәрі ішінде бар бір файл.</p></details>
+    </div>
+  </div></section>
 
-  <h2 id="faq" data-i18n="nav.faq">Сұрақтар</h2>
-  <details class="card"><summary><span data-i18n="q1">Шынымен тегін бе?</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
-    <p data-i18n="a1">Иә. Бағдарлама толығымен тегін және ашық кодты (GPL-3.0). Оны кез келген мектеп, оқу орны немесе адам қолдана алады.</p></details>
-  <details class="card"><summary><span data-i18n="q2">Интернет керек пе?</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
-    <p data-i18n="a2">Жоқ. Компьютерлер бір жергілікті желіде болса жеткілікті. Деректер сыныптан шықпайды.</p></details>
-  <details class="card"><summary><span data-i18n="q3">Оқушы бағдарламаны жауып тастай ала ма?</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
-    <p data-i18n="a3">Агенттің баптаулары мен шығу кабинет паролімен қорғалған. Командалар да осы парольмен қол қойылады.</p></details>
-  <details class="card"><summary><span data-i18n="q4">.NET орнату керек пе?</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></summary>
-    <p data-i18n="a4">Жоқ. Әр бағдарлама — қажеттінің бәрі ішінде бар бір exe файл.</p></details>
-
-  <footer>
-    <span>© 2026 Shanyraq</span>
-    <span><a href="https://github.com/zhandos717/shanyraq" data-i18n="ft.src">Бастапқы код</a> ·
-      <a href="https://github.com/zhandos717/shanyraq/issues" data-i18n="ft.bug">Қате туралы хабарлау</a></span>
-  </footer>
+  <section class="cta" aria-labelledby="h-cta"><div class="wrap reveal">
+    <h2 id="h-cta" class="disp" data-i18n="cta.h">Сыныпта бүгін-ақ қолданып көріңіз</h2>
+    <p class="sub" data-i18n="cta.sub">Тегін, тіркелусіз, бір файл. Бір компьютерден бастап, кейін бүкіл сыныпқа көшіріңіз.</p>
+    <a class="btn accent big" href="https://github.com/zhandos717/shanyraq/releases/latest/download/Shanyraq.exe">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>
+      <span data-i18n="dl.main">Shanyraq.exe жүктеу</span></a>
+    <p style="margin-top:16px"><a href="https://github.com/zhandos717/shanyraq/releases" data-i18n="dl.all">Барлық нұсқалар</a></p>
+  </div></section>
 </main>
+
+<footer><div class="wrap">
+  <span data-i18n="ft.copy">© 2026 Shanyraq · GPL-3.0 лицензиясымен таратылады</span>
+  <nav aria-label="Links">
+    <a href="https://github.com/zhandos717/shanyraq" data-i18n="ft.src">Бастапқы код</a>
+    <a href="https://github.com/zhandos717/shanyraq/releases" data-i18n="ft.rel">Нұсқалар</a>
+    <a href="https://github.com/zhandos717/shanyraq/blob/main/docs/PROTOCOL.md" data-i18n="ft.proto">Желі хаттамасы</a>
+    <a href="https://github.com/zhandos717/shanyraq/blob/main/LICENSE" data-i18n="ft.lic">Лицензия</a>
+    <a href="https://github.com/zhandos717/shanyraq/issues" data-i18n="ft.bug">Қате туралы хабарлау</a>
+  </nav>
+</div></footer>
 
 <script>
 const T = {
   ru: {
-    title: "Shanyraq — для Windows",
-    "nav.features": "Возможности", "nav.install": "Установка", "nav.faq": "Вопросы",
-    "hero.cat": "Образование",
-    "hero.desc": "Программа для школьного компьютерного класса. Учитель видит все компьютеры учеников в одной сети, отправляет файлы, управляет удалённо и переписывается с каждым учеником отдельно.",
-    "dl.main": "Скачать", "dl.all": "Все версии",
-    "chip.free": "Бесплатно", "chip.offline": "Без интернета", "chip.lang": "Интерфейс на казахском", "chip.portable": "Без установки, один файл",
-    "h.shots": "Скриншоты",
-    "f1.t": "Живые экраны", "f1.s": "Снимок каждого компьютера обновляется в карточке, все экраны в одной сетке",
+    title: "Shanyraq — бесплатная программа для компьютерного класса",
+    skip: "Перейти к содержимому",
+    "nav.start": "Начало", "nav.features": "Возможности", "nav.security": "Безопасность", "nav.faq": "Вопросы",
+    "hero.cat": "Программа для школьного компьютерного класса",
+    "hero.desc": "Учитель видит экраны всех компьютеров учеников в школьной сети, отправляет файлы, управляет компьютером удалённо, закрывает программы и в конце урока выключает всё одной кнопкой.",
+    "dl.main": "Скачать Shanyraq.exe", "dl.short": "Скачать", "cta.h": "Попробуйте в классе уже сегодня", "cta.sub": "Бесплатно, без регистрации, один файл. Начните с одного компьютера, потом скопируйте на весь класс.", "car.prev": "Предыдущий", "car.next": "Следующий", "dl.all": "Все версии", "dl.src": "Исходный код",
+    "fact.ver": "Версия", "fact.size": "~70 МБ, один файл без установки", "fact.free": "Бесплатно, открытый код (GPL-3.0)", "fact.lang": "Казахский, русский, английский",
+    "shot.cap": "Окно учителя: компьютеры кабинета", "shot.theme": "Тема скриншота", "shot.light": "Светлая", "shot.dark": "Тёмная",
+    "shot.alt": "Окно учителя Shanyraq: «Кабинет 214», экраны компьютеров учеников в карточках, сверху кнопки «Отправить файл», «Экран», «Управление», «Заблокировать», «Выключить»",
+    "start.h": "Начать за три шага", "start.sub": "Не нужны сервер, домен или интернет: достаточно, чтобы компьютеры были в одной локальной сети.",
+    "st1.t": "Скачайте Shanyraq.exe", "st1.s": "Скопируйте один файл на компьютер учителя и на каждый компьютер ученика. Установщика нет, .NET отдельно ставить не нужно.",
+    "st2.t": "Выберите роль", "st2.s": "На компьютере учителя — «Учитель». Если учитель уже в сети, на компьютерах учеников «Ученик» выбран автоматически.",
+    "st3.t": "Введите номер и пароль кабинета", "st3.s": "На всех компьютерах одинаковые номер и пароль. Ученики появятся на экране учителя через несколько секунд.",
+    smart: "Файл пока не подписан цифровой подписью, поэтому при первом запуске Windows может показать «Windows защитила ваш компьютер». Нажмите <b>Подробнее</b> → <b>Выполнить в любом случае</b>.",
+    "feat.h": "Возможности", "feat.sub": "Один <code>Shanyraq.exe</code> — и для учителя, и для ученика. Быстро работает и на 250+ компьютерах.",
+    "f1.t": "Экраны учеников", "f1.s": "Экран каждого компьютера обновляется в карточке; любой можно открыть на весь экран",
     "f2.t": "Отправка файлов", "f2.s": "Перетащите файл в окно — он появится на рабочем столе учеников",
     "f3.t": "Удалённое управление", "f3.s": "Управление компьютером ученика мышью и клавиатурой",
     "f4.t": "Переписка", "f4.s": "Отдельный чат с каждым компьютером; сообщения не теряются при обрыве сети",
-    "f5.t": "Контроль программ", "f5.s": "Закрытие открытых программ, список запретов и постоянный контроль",
-    "f6.t": "Питание", "f7.t": "Кабинеты и секции", "f7.s": "Несколько кабинетов в одном окне, компьютеры по группам; быстро работает и на 250+ компьютерах", "f8.t": "Автообновление", "f8.s": "Учитель ставит новую версию одной кнопкой и обновляет компьютеры учеников по локальной сети, без интернета", "f6.s": "Блокировка, выключение, перезагрузка и включение по сети (Wake-on-LAN)",
-    s1: "На компьютере учителя запустите <code>Shanyraq.exe</code>, выберите «Учитель» и введите номер и пароль кабинета.",
-    s2: "На каждом компьютере ученика запустите тот же <code>Shanyraq.exe</code>: если учитель в сети, «Ученик» выбирается сам и номер кабинета подставляется. Введите номер компьютера и пароль.",
-    s3: "Ученики появятся через несколько секунд, программа ученика сама запускается вместе с Windows. Компьютеры можно разбить на секции и управлять несколькими кабинетами из одного окна.",
-    smart: "При первом запуске Windows может показать «Windows защитила ваш компьютер». Нажмите <b>Подробнее</b> → <b>Выполнить в любом случае</b>.",
-    "h.info": "Дополнительно", "i.os": "Система", "i.size": "Размер", "i.sizev": "~57 МБ / ~46 МБ",
-    "i.lang": "Язык программы", "i.langv": "Казахский", "i.net": "Сеть", "i.netv": "Одна LAN / Wi-Fi",
-    "i.ports": "Порты", "i.lic": "Лицензия", "i.licv": "GPL-3.0, открытый код",
+    "f5.t": "Контроль программ", "f5.s": "Просмотр и закрытие открытых программ, список запретов соблюдается постоянно",
+    "f6.t": "Питание", "f6.s": "Блокировка, выключение, перезагрузка и включение по сети (Wake-on-LAN)",
+    "f7.t": "Кабинеты и секции", "f7.s": "Несколько кабинетов в одном окне, компьютеры можно разбить на группы",
+    "f8.t": "Обновление всего класса одной кнопкой", "f8.s": "Программа учителя получает новую версию с GitHub и обновляет компьютеры учеников по локальной сети, без интернета",
+    "sec.h": "Безопасность и конфиденциальность", "sec.sub": "Shanyraq управляет компьютерами учеников, поэтому здесь прямо написано, что он делает и чего не делает.",
+    "sc1.t": "Трафик зашифрован", "sc1.s": "Все данные между учителем и учениками — экраны, файлы, сообщения, команды — передаются зашифрованными (ECDH P-256, AES-GCM).",
+    "sc2.t": "Ученик доверяет только своему учителю", "sc2.s": "Компьютер ученика запоминает ключ своего учителя. Компьютер, который знает пароль кабинета, но имеет другой ключ, не подключится, пока его не разрешат на компьютере ученика. Отпечаток ключа (fingerprint) показан в обеих программах — их можно сравнить.",
+    "sc3.t": "Только в школьной сети", "sc3.s": "Нет облака, учётных записей и телеметрии; никакие данные не отправляются наружу. Единственный необязательный внешний запрос — проверка новой версии на GitHub.",
+    "sc4.t": "Открытый код, открытая сборка", "sc4.s": "Исходный код открыт под лицензией GPL-3.0. Shanyraq.exe публично собирается GitHub Actions из кода репозитория.",
+    "sc5.t": "Ученик не может выключить программу", "sc5.s": "Настройки и выход из программы на компьютере ученика защищены паролем кабинета.",
+    "sec.more": "Полное описание сетевого протокола (PROTOCOL.md)",
+    "h.shots": "Скриншоты", "shots.sub": "Нажмите на изображение, чтобы открыть его в полном размере.",
+    g1: "Все экраны учеников в одной сетке", g2: "Кабинеты и секции", g3: "Компьютеры списком", g4: "Первый запуск: выбор роли", g5: "Открытые программы на компьютере ученика", g6: "Чат учителя с учеником",
+    "h.info": "Технические сведения", "i.os": "Система", "i.size": "Размер", "i.sizev": "~70 МБ, один exe-файл",
+    "i.lang": "Язык интерфейса", "i.langv": "Казахский, русский, английский", "i.net": "Сеть", "i.netv": "Одна локальная сеть (LAN / Wi-Fi)",
+    "i.ports": "Порты", "i.lic": "Лицензия",
     q1: "Это правда бесплатно?", a1: "Да. Программа полностью бесплатная и с открытым кодом (GPL-3.0). Её может использовать любая школа, учебное заведение или человек.",
-    q2: "Нужен ли интернет?", a2: "Нет. Достаточно, чтобы компьютеры были в одной локальной сети. Данные не покидают класс.",
-    q3: "Может ли ученик закрыть программу?", a3: "Настройки агента и выход защищены паролем кабинета. Этим же паролем подписываются команды.",
-    q4: "Нужно ли устанавливать .NET?", a4: "Нет. Каждая программа — один exe-файл, в котором есть всё необходимое.",
-    "ft.src": "Исходный код", "ft.bug": "Сообщить об ошибке"
+    q2: "Нужен ли интернет?", a2: "Нет. Достаточно, чтобы компьютеры были в одной локальной сети. Интернет нужен только для обновления самой программы учителя, ученики обновляются от учителя по локальной сети.",
+    q3: "Может ли ученик закрыть программу?", a3: "Нет: настройки и выход на компьютере ученика защищены паролем кабинета. Программа ученика сама запускается вместе с Windows.",
+    q5: "Может ли кто-то другой управлять компьютерами учеников?", a5: "Знать пароль кабинета недостаточно. Компьютер ученика принимает только ключ своего учителя; новый компьютер учителя нужно разрешить на самом компьютере ученика, паролем кабинета.",
+    q4: "Нужно ли ставить .NET или другие программы?", a4: "Нет. Shanyraq.exe — один файл, в котором есть всё необходимое.",
+    "ft.copy": "© 2026 Shanyraq · распространяется по лицензии GPL-3.0",
+    "ft.src": "Исходный код", "ft.rel": "Версии", "ft.proto": "Сетевой протокол", "ft.lic": "Лицензия", "ft.bug": "Сообщить об ошибке"
   },
   en: {
-    title: "Shanyraq — for Windows",
-    "nav.features": "Features", "nav.install": "Setup", "nav.faq": "FAQ",
-    "hero.cat": "Education",
-    "hero.desc": "A classroom app for school computer labs. The teacher sees every student PC on the local network, sends files, takes remote control and chats with each student privately.",
-    "dl.main": "Download", "dl.all": "All releases",
-    "chip.free": "Free", "chip.offline": "Works offline", "chip.lang": "Kazakh interface", "chip.portable": "No install, single file",
-    "h.shots": "Screenshots",
-    "f1.t": "Live screens", "f1.s": "Every PC's screen updates on its card; all screens in one grid",
+    title: "Shanyraq — free classroom management for school computer labs",
+    skip: "Skip to content",
+    "nav.start": "Get started", "nav.features": "Features", "nav.security": "Security", "nav.faq": "FAQ",
+    "hero.cat": "Classroom management for school computer labs",
+    "hero.desc": "The teacher sees the screens of every student PC on the school network, sends files, takes remote control, closes apps and shuts everything down with one click at the end of the lesson.",
+    "dl.main": "Download Shanyraq.exe", "dl.short": "Download", "cta.h": "Try it in your classroom today", "cta.sub": "Free, no sign-up, one file. Start on one PC, then copy it to the whole class.", "car.prev": "Previous", "car.next": "Next", "dl.all": "All releases", "dl.src": "Source code",
+    "fact.ver": "Version", "fact.size": "~70 MB, single file, no installer", "fact.free": "Free and open source (GPL-3.0)", "fact.lang": "Kazakh, Russian, English",
+    "shot.cap": "Teacher window: the PCs of one room", "shot.theme": "Screenshot theme", "shot.light": "Light", "shot.dark": "Dark",
+    "shot.alt": "Shanyraq teacher window: “Room 214” with student PC screens on cards and buttons for Send file, Screen, Control, Lock and Shut down at the top",
+    "start.h": "Get started in three steps", "start.sub": "No server, domain or internet needed: the PCs only have to be on the same local network.",
+    "st1.t": "Download Shanyraq.exe", "st1.s": "Copy the one file to the teacher PC and to every student PC. There is no installer and no separate .NET to install.",
+    "st2.t": "Choose the role", "st2.s": "Pick “Teacher” on the teacher PC. When a teacher is already on the network, “Student” is preselected on student PCs.",
+    "st3.t": "Enter the room number and password", "st3.s": "Use the same number and password on every PC. Students appear on the teacher's screen within seconds.",
+    smart: "The file is not code-signed yet, so on first launch Windows may show “Windows protected your PC”. Click <b>More info</b> → <b>Run anyway</b>.",
+    "feat.h": "Features", "feat.sub": "One <code>Shanyraq.exe</code> for both teacher and students. Stays fast with 250+ PCs.",
+    "f1.t": "Student screens", "f1.s": "Each PC's screen updates on its card; open any of them full screen",
     "f2.t": "Send files", "f2.s": "Drop a file onto the window — it lands on the students' desktops",
     "f3.t": "Remote control", "f3.s": "Control a student's PC with mouse and keyboard",
     "f4.t": "Chat", "f4.s": "A private chat with each PC; messages survive network drops",
-    "f5.t": "App control", "f5.s": "Close running apps, keep a ban list and enforce it continuously",
-    "f6.t": "Power", "f7.t": "Rooms and sections", "f7.s": "Several rooms in one window, PCs split into groups; stays fast with 250+ PCs", "f8.t": "Auto-update", "f8.s": "The teacher installs a new version with one click and updates student PCs over the LAN, no internet needed", "f6.s": "Lock, shut down, restart and wake PCs with Wake-on-LAN",
-    s1: "On the teacher PC run <code>Shanyraq.exe</code>, choose “Teacher” and enter the room number and password.",
-    s2: "On each student PC run the same <code>Shanyraq.exe</code>: if a teacher is on the network, “Student” is preselected and the room number is filled in. Enter the PC number and password.",
-    s3: "Students appear within seconds and the student app starts with Windows automatically. Split PCs into sections and manage several rooms from one window.",
-    smart: "On first launch Windows may show “Windows protected your PC”. Click <b>More info</b> → <b>Run anyway</b>.",
-    "h.info": "Additional info", "i.os": "System", "i.size": "Size", "i.sizev": "~57 MB / ~46 MB",
-    "i.lang": "App language", "i.langv": "Kazakh", "i.net": "Network", "i.netv": "One LAN / Wi-Fi",
-    "i.ports": "Ports", "i.lic": "License", "i.licv": "GPL-3.0, open source",
+    "f5.t": "App control", "f5.s": "See and close running apps; a ban list is enforced continuously",
+    "f6.t": "Power", "f6.s": "Lock, shut down, restart and wake PCs with Wake-on-LAN",
+    "f7.t": "Rooms and sections", "f7.s": "Several rooms in one window, PCs can be split into groups",
+    "f8.t": "Update the whole class with one click", "f8.s": "The teacher app gets new versions from GitHub and updates student PCs over the LAN, no internet needed on them",
+    "sec.h": "Security and privacy", "sec.sub": "Shanyraq controls student PCs, so here is plainly what it does and what it does not do.",
+    "sc1.t": "Encrypted traffic", "sc1.s": "Everything between teacher and students — screens, files, messages, commands — is sent encrypted (ECDH P-256, AES-GCM).",
+    "sc2.t": "Students trust only their own teacher", "sc2.s": "A student PC remembers its teacher's key. A PC that knows the room password but has a different key is refused until it is allowed on the student PC. The key fingerprint is shown in both apps so you can compare them.",
+    "sc3.t": "School network only", "sc3.s": "No cloud, no accounts, no telemetry; no data is sent outside. The only, optional, outside request is the update check against GitHub.",
+    "sc4.t": "Open source, public builds", "sc4.s": "The source code is open under GPL-3.0. Shanyraq.exe is built publicly by GitHub Actions from the code in the repository.",
+    "sc5.t": "Students cannot turn it off", "sc5.s": "Settings and exit on student PCs are protected by the room password.",
+    "sec.more": "Full network protocol description (PROTOCOL.md)",
+    "h.shots": "Screenshots", "shots.sub": "Click an image to open it at full size.",
+    g1: "All student screens in one grid", g2: "Rooms and sections", g3: "PCs as a list", g4: "First launch: choosing the role", g5: "Running apps on a student PC", g6: "Teacher chatting with a student",
+    "h.info": "Technical details", "i.os": "System", "i.size": "Size", "i.sizev": "~70 MB, single exe",
+    "i.lang": "Interface language", "i.langv": "Kazakh, Russian, English", "i.net": "Network", "i.netv": "One local network (LAN / Wi-Fi)",
+    "i.ports": "Ports", "i.lic": "License",
     q1: "Is it really free?", a1: "Yes. It is completely free and open source (GPL-3.0). Any school, institution or person can use it.",
-    q2: "Does it need internet?", a2: "No. The PCs only need to be on the same local network. Data never leaves the classroom.",
-    q3: "Can a student close the agent?", a3: "The agent's settings and exit are protected by the room password, which also signs every command.",
-    q4: "Do I need to install .NET?", a4: "No. Each app is a single exe that includes everything it needs.",
-    "ft.src": "Source code", "ft.bug": "Report a bug"
+    q2: "Does it need internet?", a2: "No. The PCs only need to be on the same local network. Internet is only used to update the teacher app itself; students are updated by the teacher over the LAN.",
+    q3: "Can a student close the app?", a3: "No: settings and exit on student PCs are protected by the room password. The student app starts with Windows automatically.",
+    q5: "Can someone else take control of the student PCs?", a5: "Knowing the room password is not enough. A student PC accepts only its own teacher's key; a new teacher PC has to be allowed on the student PC itself, with the room password.",
+    q4: "Do I need to install .NET or anything else?", a4: "No. Shanyraq.exe is a single file that includes everything it needs.",
+    "ft.copy": "© 2026 Shanyraq · distributed under GPL-3.0",
+    "ft.src": "Source code", "ft.rel": "Releases", "ft.proto": "Network protocol", "ft.lic": "License", "ft.bug": "Report a bug"
   }
 };
 const nodes = [...document.querySelectorAll('[data-i18n]')];
+const altNodes = [...document.querySelectorAll('[data-i18n-alt]')];
+const ariaNodes = [...document.querySelectorAll('[data-i18n-aria]')];
 const kk = Object.fromEntries(nodes.map(n => [n.dataset.i18n, n.innerHTML]));
+altNodes.forEach(n => kk[n.dataset.i18nAlt] ??= n.alt);
+ariaNodes.forEach(n => kk[n.dataset.i18nAria] = n.getAttribute('aria-label'));
 kk.title = document.title;
 T.kk = kk;
+let lang = 'kk';
 function setLang(l) {
   if (!T[l]) l = 'kk';
+  lang = l;
   const d = T[l];
   nodes.forEach(n => { const v = d[n.dataset.i18n]; if (v != null) n.innerHTML = v; });
+  altNodes.forEach(n => { const v = d[n.dataset.i18nAlt]; if (v != null) n.alt = v; });
+  ariaNodes.forEach(n => { const v = d[n.dataset.i18nAria]; if (v != null) n.setAttribute('aria-label', v); });
   document.title = d.title;
   document.documentElement.lang = l;
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
   try { localStorage.setItem('lang', l); } catch {}
   const u = new URL(location); if (l === 'kk') u.searchParams.delete('lang'); else u.searchParams.set('lang', l);
   history.replaceState(null, '', u);
+  setShot();
 }
+
+/* hero screenshot: light (in the page language) or dark */
+let shotTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+function setShot() {
+  const img = document.getElementById('heroImg');
+  const src = shotTheme === 'dark' ? 'screenshots/teacher-main-dark.png'
+    : 'screenshots/teacher-main' + (lang === 'kk' ? '' : '-' + lang) + '.png';
+  if (!img.src.endsWith(src)) img.src = src;
+  document.getElementById('heroWin').className = 'win ' + shotTheme;
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.theme === shotTheme));
+}
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { shotTheme = b.dataset.theme; setShot(); });
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+
 let saved = null; try { saved = localStorage.getItem('lang'); } catch {}
 const nav = (navigator.language || '').slice(0, 2);
 setLang(new URLSearchParams(location.search).get('lang') || saved || (nav === 'ru' ? 'ru' : nav === 'en' ? 'en' : 'kk'));
+
+/* latest version from GitHub; on any failure the fact simply stays hidden */
+fetch('https://api.github.com/repos/zhandos717/shanyraq/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+  .then(r => r.ok ? r.json() : null)
+  .then(j => {
+    const v = j && typeof j.tag_name === 'string' ? j.tag_name.replace(/^v/i, '') : '';
+    if (!/^\d+(\.\d+){1,3}$/.test(v)) return;
+    document.getElementById('ver').textContent = v;
+    document.getElementById('verFact').hidden = false;
+  })
+  .catch(() => {});
+
+/* sticky bar download button after the hero button scrolls away */
+const bar = document.getElementById('bar');
+new IntersectionObserver(([e]) => bar.classList.toggle('scrolled', !e.isIntersecting), { rootMargin: '-56px 0px 0px 0px' })
+  .observe(document.getElementById('heroDl'));
+/* reveal on scroll */
+const rv = document.querySelectorAll('.reveal');
+if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) rv.forEach(n => n.classList.add('in'));
+else { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  rv.forEach(n => io.observe(n)); }
+/* carousel arrows */
+const car = document.getElementById('car');
+document.querySelectorAll('.car-nav button').forEach(b => b.onclick = () => car.scrollBy({ left: +b.dataset.dir * car.clientWidth * .8, behavior: 'smooth' }));
 </script>
 </body>
 </html>
