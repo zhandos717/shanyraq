@@ -24,7 +24,18 @@ jobs:
         run: dotnet build Shanyraq.sln -c Release
 
       - name: Test
-        run: dotnet test Shanyraq.sln -c Release --no-build
+        shell: pwsh
+        run: |
+          dotnet test Shanyraq.sln -c Release --no-build --logger "trx;LogFileName=tests.trx" --results-directory testresults
+          $code = $LASTEXITCODE
+          foreach ($f in Get-ChildItem testresults -Filter *.trx -Recurse) {
+            [xml]$x = Get-Content $f.FullName
+            foreach ($r in $x.TestRun.Results.UnitTestResult | Where-Object outcome -eq 'Failed') {
+              $msg = ($r.Output.ErrorInfo.Message -replace "`r?`n", ' ')
+              Write-Output "::error title=$($r.testName)::$msg"
+            }
+          }
+          exit $code
 
       - name: Publish
         shell: pwsh
