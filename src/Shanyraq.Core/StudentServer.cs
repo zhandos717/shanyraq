@@ -35,6 +35,7 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
     private readonly CancellationTokenSource _cts = new();
     private Socket? _udp;
     private TcpListener? _tcp;
+    private readonly ReplayGuard _replay = new();
     private Task? _udpTask, _tcpTask;
     private string _mac = "";
     private readonly object _chatLock = new();
@@ -194,7 +195,7 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
                 var r = await _udp!.ReceiveFromAsync(buf, new IPEndPoint(IPAddress.Any, 0), ct).ConfigureAwait(false);
                 if (JsonNode.Parse(buf.AsSpan(0, r.ReceivedBytes)) is JsonObject m
                     && Json.Str(m["t"]) == "discover"
-                    && Signer.Verify(m, host.Cabinet, host.Password))
+                    && Signer.VerifyRequest(m, host.Cabinet, host.Password, _replay))
                 {
                     NoteTeacher(((IPEndPoint)r.RemoteEndPoint).Address, m);
                     await _udp.SendToAsync(HereReply(), r.RemoteEndPoint, ct).ConfigureAwait(false);
@@ -234,7 +235,7 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
             var reader = new FrameReader(ns);
             var line = await reader.ReadLineAsync(Wire.MaxHeaderBytes, ct).ConfigureAwait(false);
             if (line is null || Frames.ParseHeader(line) is not { } h) return;
-            if (!Signer.Verify(h, host.Cabinet, host.Password))
+            if (!Signer.VerifyRequest(h, host.Cabinet, host.Password, _replay))
             {
                 await ns.WriteAsync(Wire.No, ct).ConfigureAwait(false);
                 return;
@@ -312,6 +313,12 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
         var name = AppNames_SafeName(Json.Str(h["name"]));
         if (size < 0 || name.Length == 0) return;
         Directory.CreateDirectory(host.SaveDirectory);
+        if (!HasRoomFor(host.SaveDirectory, size))
+        {
+            host.Log($"file {name}: {size} bytes refused (limit or disk space)");
+            await ns.WriteAsync(Wire.No, ct).ConfigureAwait(false);
+            return;
+        }
         var path = UniquePath(Path.Combine(host.SaveDirectory, name));
         long got;
         await using (var f = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 16, useAsync: true))
@@ -325,6 +332,15 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
         {
             try { File.Delete(path); } catch { }
         }
+    }
+
+    /// <summary>Size limit plus free space left after the file (unknown drive: limit only).</summary>
+    public static bool HasRoomFor(string dir, long size, long? free = null)
+    {
+        if (size > Wire.MaxFileBytes) return false;
+        try { free ??= new DriveInfo(Path.GetPathRoot(Path.GetFullPath(dir))!).AvailableFreeSpace; }
+        catch { return true; }
+        return free.Value - size >= Wire.MinFreeBytesAfterFile;
     }
 
     /// <summary>Basename only, with characters invalid on Windows replaced.</summary>

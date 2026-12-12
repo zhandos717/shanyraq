@@ -23,9 +23,8 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
     public static byte[] DiscoverPacket(string cab, string pw, long? ts = null, int chatPort = 0, bool studentsMayWrite = true)
     {
         var o = new JsonObject { ["t"] = "discover" };
-        foreach (var kv in Signer.Signed(cab, pw, ts)) o[kv.Key] = kv.Value?.DeepClone();
         if (chatPort > 0) { o["rp"] = chatPort; o["sc"] = studentsMayWrite; }
-        return Json.Utf8(o);
+        return Json.Utf8(Signer.Seal(o, cab, pw, ts));
     }
 
     /// <summary>Broadcasts "discover" (or sends it to <paramref name="target"/>) and collects "here" replies for <paramref name="timeout"/>.</summary>
@@ -93,11 +92,10 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
     // ------------------------------------------------------------- TCP
     public byte[] Header(string cmd, JsonObject? extra = null)
     {
-        var h = Signer.Signed(Cabinet, Password);
-        h["cmd"] = cmd;
+        var h = new JsonObject { ["cmd"] = cmd };
         if (extra is not null)
             foreach (var kv in extra) h[kv.Key] = kv.Value?.DeepClone();
-        return Frames.Header(h);
+        return Frames.Header(Signer.Seal(h, Cabinet, Password));
     }
 
     private async Task<(TcpClient, NetworkStream)> ConnectAsync(string ip, CancellationToken ct)
@@ -132,6 +130,7 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
         using (c)
         {
             await using var f = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, useAsync: true);
+            if (f.Length > Wire.MaxFileBytes) return false;
             await ns.WriteAsync(Header("file", new JsonObject { ["name"] = System.IO.Path.GetFileName(path), ["size"] = f.Length }), ct).ConfigureAwait(false);
             var buf = new byte[1 << 16];
             long sent = 0;

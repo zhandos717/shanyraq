@@ -37,6 +37,23 @@ Test vectors:
 | `secret`    | `214`       | 1700000000 | `36489f82883b85ab0ccdbf0788ed9d06a2d4854bcb352c6a8fbb27d1447f40f4` |
 | `Құпия-сөз` | `Кабинет 7` | 1765280000 | `3287ebb5f997651129a2bd68f72ad9dab6ed4d22a99ce892cb155730ce6d0777` |
 
+### Whole-request signature `sig2` (since v1.2.1, required)
+
+`sig` alone covers only `cab|ts`, so a captured request could be resent with another command inside the
+60-second window. Every request (discovery, TCP command, student chat) therefore also carries:
+
+```
+n    = random nonce, 24 hex chars
+sig2 = hex( HMAC-SHA256( key = utf8(password), msg = utf8("v2\n" + canonical(request without "sig2")) ) )
+```
+
+`canonical` is JSON with object keys sorted by ordinal at every level, no whitespace, non-ASCII escaped as
+`\uXXXX`, integral numbers written without a fraction. Receivers reject a request without a valid `sig2` and
+remember each `n` for 120 s, so the same request is accepted only once. `sig` is still sent so v1.2.0 agents
+keep working, but v1.2.1 agents no longer accept requests from older teachers: update all PCs together.
+
+Files: a student refuses (`NO`) a file larger than 4 GB or one that would leave less than 1 GB free on the disk.
+
 ## 2. Discovery — UDP port 50506
 
 Teacher → broadcast `255.255.255.255:50506` (socket with `SO_BROADCAST`), one datagram:

@@ -39,12 +39,8 @@ public static class ChatWire
     /// <summary>Student → teacher header: signed like every request, plus cmd "chat", pc, id, text.</summary>
     public static byte[] StudentHeader(string cab, string pw, int pc, string id, string text, long? ts = null)
     {
-        var h = Signer.Signed(cab, pw, ts);
-        h["cmd"] = "chat";
-        h["pc"] = pc;
-        h["id"] = id;
-        h["text"] = Clip(text);
-        return Frames.Header(h);
+        var h = new JsonObject { ["cmd"] = "chat", ["pc"] = pc, ["id"] = id, ["text"] = Clip(text) };
+        return Frames.Header(Signer.Seal(h, cab, pw, ts));
     }
 
     /// <summary>Connects to the teacher's chat port and delivers one line; true when the teacher answered "OK".</summary>
@@ -79,6 +75,7 @@ public sealed class ChatListener(Func<(string Cab, string Pw)> credentials, int 
 {
     private readonly CancellationTokenSource _cts = new();
     private TcpListener? _tcp;
+    private readonly ReplayGuard _replay = new();
     private Task? _loop;
 
     public event Action<IncomingChat>? Received;
@@ -124,7 +121,7 @@ public sealed class ChatListener(Func<(string Cab, string Pw)> credentials, int 
             var line = await new FrameReader(ns, 8192).ReadLineAsync(16 * 1024, cts.Token).ConfigureAwait(false);
             if (line is null || Frames.ParseHeader(line) is not { } h) return;
             var (cab, pw) = credentials();
-            if (Json.Str(h["cmd"]) != "chat" || !Signer.Verify(h, cab, pw))
+            if (Json.Str(h["cmd"]) != "chat" || !Signer.VerifyRequest(h, cab, pw, _replay))
             {
                 await ns.WriteAsync(Wire.No, cts.Token).ConfigureAwait(false);
                 return;
