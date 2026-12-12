@@ -27,10 +27,15 @@ public interface IStudentHost
     void ChatReceived(ChatMessage message) { }
     /// <summary>File keeping unacknowledged student → teacher lines across restarts (null = memory only).</summary>
     string? OutboxPath => null;
+    /// <summary>A teacher key that is not pinned was refused and is now pending (see <see cref="TeacherTrust"/>).</summary>
+    void TeacherPending(string fingerprint, string name) { }
 }
 
-/// <summary>UDP discovery responder (50506) and TCP command server (50505).</summary>
-public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort, int udpPort = Wire.UdpPort, IPAddress? bind = null) : IAsyncDisposable
+/// <summary>
+/// UDP discovery responder (50506) and TCP command server (50505). TCP is accepted only over <see cref="SecureChannel"/>
+/// from a teacher whose key is pinned in <paramref name="trust"/> (in memory when null).
+/// </summary>
+public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort, int udpPort = Wire.UdpPort, IPAddress? bind = null, TeacherTrust? trust = null) : IAsyncDisposable
 {
     private readonly CancellationTokenSource _cts = new();
     private Socket? _udp;
@@ -47,6 +52,15 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
 
     /// <summary>Most outgoing lines kept while the teacher cannot be reached.</summary>
     public const int MaxOutbox = 200;
+
+    /// <summary>Pinned teacher keys.</summary>
+    public TeacherTrust Trust { get; } = trust ?? new TeacherTrust();
+
+    /// <summary>Behave like a v1.x agent: plaintext TCP, no pinning, no "enc" cap (interop tests only).</summary>
+    public bool Legacy { get; init; }
+
+    /// <summary>Reply to a valid request from a teacher key that is not pinned (v1 teachers read it as a refusal).</summary>
+    public static readonly byte[] NotPinned = "NO pin\n"u8.ToArray();
 
     public int TcpPort => ((IPEndPoint?)_tcp?.LocalEndpoint)?.Port ?? tcpPort;
     public int UdpPort => ((IPEndPoint?)_udp?.LocalEndPoint)?.Port ?? udpPort;
@@ -75,7 +89,7 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
         ["pol"] = host.PolicyActive,
         ["app"] = Truncate(host.ActiveWindowTitle().Trim(), 80),
         ["ver"] = Wire.Version,
-        ["caps"] = new JsonArray(ChatWire.Cap, Frames.UnchangedCap),
+        ["caps"] = Legacy ? new JsonArray(ChatWire.Cap, Frames.UnchangedCap) : new JsonArray(ChatWire.Cap, Frames.UnchangedCap, SecureChannel.Cap),
     }.Also(o => { var n = OutboxCount; if (n > 0) o["out"] = n; }));
 
     // ------------------------------------------------------------------ chat
@@ -130,7 +144,7 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
                 lock (_chatLock) (next, to) = (_outbox.FirstOrDefault(), _teacher);
                 if (next is null || to is null) return;
                 bool ok;
-                try { ok = await ChatWire.PushAsync(to, host.Cabinet, host.Password, host.Pc, next.Id, next.Text).ConfigureAwait(false); }
+                try { ok = await ChatWire.PushAsync(to, host.Cabinet, host.Password, host.Pc, next.Id, next.Text, Legacy ? null : p => Trust.IsTrusted(p.Pk)).ConfigureAwait(false); }
                 catch (Exception ex) { host.Log("chat push: " + ex.Message); ok = false; }
                 if (!ok) return;
                 lock (_chatLock) { _outbox.Remove(next); SaveOutbox(); }
@@ -231,14 +245,44 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
         var ct = cts.Token;
         try
         {
-            var ns = client.GetStream();
+            Stream ns = client.GetStream();
             var reader = new FrameReader(ns);
             var line = await reader.ReadLineAsync(Wire.MaxHeaderBytes, ct).ConfigureAwait(false);
-            if (line is null || Frames.ParseHeader(line) is not { } h) return;
+            if (line is null) return;
+            TeacherProof? teacher = null;
+            if (!Legacy)
+            {
+                // v2 only: a plaintext first line is dropped without an answer
+                if (!SecureChannel.IsHello(line)) { host.Log($"plaintext request from {client.Client.RemoteEndPoint} refused"); return; }
+                var ch = await SecureChannel.AcceptAsync(ns, line, null, ct).ConfigureAwait(false);
+                (ns, teacher) = (ch, ch.Teacher);
+                reader = new FrameReader(ns);
+                line = await reader.ReadLineAsync(Wire.MaxHeaderBytes, ct).ConfigureAwait(false);
+                if (line is null) return;
+            }
+            await using var _ns = ns;
+            if (Frames.ParseHeader(line) is not { } h) return;
             if (!Signer.VerifyRequest(h, host.Cabinet, host.Password, _replay))
             {
                 await ns.WriteAsync(Wire.No, ct).ConfigureAwait(false);
                 return;
+            }
+            if (teacher is not null)
+            {
+                switch (Trust.Admit(teacher))
+                {
+                    case TrustResult.PinnedNow:
+                        host.Log($"teacher {teacher.Name} {TeacherTrust.Grouped(teacher.Fp)} pinned");
+                        break;
+                    case TrustResult.Pending:
+                        host.Log($"teacher {teacher.Name} {TeacherTrust.Grouped(teacher.Fp)} is not pinned: pending");
+                        host.TeacherPending(teacher.Fp, teacher.Name);
+                        await ns.WriteAsync(NotPinned, ct).ConfigureAwait(false);
+                        return;
+                    case TrustResult.StillPending:
+                        await ns.WriteAsync(NotPinned, ct).ConfigureAwait(false);
+                        return;
+                }
             }
             var cmd = h["cmd"] is null ? "file" : Json.Str(h["cmd"]);
             host.Log($"cmd {cmd} from {client.Client.RemoteEndPoint}");
@@ -304,9 +348,9 @@ public sealed class StudentServer(IStudentHost host, int tcpPort = Wire.TcpPort,
 
     private static readonly System.Text.Json.JsonSerializerOptions RelaxedJson = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    private static ValueTask ReplyJson(NetworkStream ns, JsonObject o, CancellationToken ct) => ns.WriteAsync(Frames.Blob(Json.Utf8(o)), ct);
+    private static ValueTask ReplyJson(Stream ns, JsonObject o, CancellationToken ct) => ns.WriteAsync(Frames.Blob(Json.Utf8(o)), ct);
 
-    private async Task ReceiveFileAsync(JsonObject h, FrameReader reader, NetworkStream ns, CancellationTokenSource cts)
+    private async Task ReceiveFileAsync(JsonObject h, FrameReader reader, Stream ns, CancellationTokenSource cts)
     {
         var ct = cts.Token;
         var size = (long)Json.Double(h["size"], -1);

@@ -52,6 +52,7 @@ public partial class MainWindow : AppWindow
         foreach (var s in room.Students)
             s.PropertyChanged += (_, p) => { if (p.PropertyName == nameof(StudentVm.Unread)) UpdateUnread(); };
         room.ViewChanged += QueueRebuild;
+        room.AwaitingApproval += s => Say(L.F("AwaitApproval", s.Name), L.T("AwaitApprovalD"));
         room.Sections.CollectionChanged += (_, _) => QueueRebuild();
         UpdateUnread();
         FillStatusBox();
@@ -484,6 +485,7 @@ public partial class MainWindow : AppWindow
         CabBox.Text = t.Cab;
         PwBox.Password = t.Pw;
         RangesBox.Text = string.Join(Environment.NewLine, _room.Config.ScanRanges);
+        FingerprintBox.Text = TeacherTrust.Grouped(_room.Identity.Fingerprint);
         ThemeBox.ItemsSource = ThemeManager.All;
         ThemeBox.SelectedItem = ThemeManager.Find(ThemeManager.Current);
         LangBox.ItemsSource = L.Languages.Select(l => new { l.Id, l.Name }).ToList();

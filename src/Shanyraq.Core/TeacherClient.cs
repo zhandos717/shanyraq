@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -18,6 +19,25 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
     public bool StudentsMayWrite { get; set; } = true;
 
     public static readonly TimeSpan ConnectTimeout = TimeSpan.FromSeconds(5);
+
+    /// <summary>Key proven to students over <see cref="SecureChannel"/> (null = <see cref="TeacherIdentity.Current"/>).</summary>
+    public TeacherIdentity? Identity { get; init; }
+
+    /// <summary>
+    /// Addresses whose last "here" lacked cap "enc" (v1.x agents): commands to them stay plaintext. Every other address
+    /// gets the encrypted channel. Share the instance when replacing the client so the knowledge carries over.
+    /// </summary>
+    public ConcurrentDictionary<string, byte> LegacyPeers { get; init; } = new();
+
+    /// <summary>A student refused a valid request because this teacher's key is not pinned there yet (argument: ip).</summary>
+    public event Action<string>? AwaitingApproval;
+
+    /// <summary>Records whether a student speaks the encrypted channel (done by <see cref="ScanAsync(IReadOnlyCollection{IPAddress}, bool, TimeSpan?, CancellationToken)"/>).</summary>
+    public void Note(StudentInfo s)
+    {
+        if (s.CanEncrypt) LegacyPeers.TryRemove(s.Ip, out _);
+        else LegacyPeers[s.Ip] = 0;
+    }
 
     // ------------------------------------------------------------- discovery
     public static byte[] DiscoverPacket(string cab, string pw, long? ts = null, int chatPort = 0, bool studentsMayWrite = true)
@@ -75,7 +95,10 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
         catch (SocketException) { }
         await receive.ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
-        lock (found) return [.. found.Values];
+        List<StudentInfo> list;
+        lock (found) list = [.. found.Values];
+        foreach (var f in list) Note(f);
+        return list;
     }
 
     public static StudentInfo? ParseHere(ReadOnlySpan<byte> data, string sourceIp)
@@ -98,29 +121,36 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
         return Frames.Header(Signer.Seal(h, Cabinet, Password));
     }
 
-    private async Task<(TcpClient, NetworkStream)> ConnectAsync(string ip, CancellationToken ct)
+    /// <summary>Opens the TCP connection; encrypted unless <paramref name="ip"/> is a known v1 agent (see <see cref="LegacyPeers"/>).</summary>
+    private async Task<(TcpClient, Stream)> ConnectAsync(string ip, CancellationToken ct)
     {
         var c = new TcpClient { NoDelay = true };
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(ConnectTimeout);
-        try { await c.ConnectAsync(IPAddress.Parse(ip), tcpPort, cts.Token).ConfigureAwait(false); }
+        try
+        {
+            await c.ConnectAsync(IPAddress.Parse(ip), tcpPort, cts.Token).ConfigureAwait(false);
+            if (LegacyPeers.ContainsKey(ip)) return (c, c.GetStream());
+            return (c, await SecureChannel.ConnectAsync(c.GetStream(), Identity ?? TeacherIdentity.Current, cts.Token).ConfigureAwait(false));
+        }
         catch { c.Dispose(); throw; }
-        return (c, c.GetStream());
     }
 
-    private static async Task<bool> ReadAckAsync(NetworkStream ns, TimeSpan timeout, CancellationToken ct)
+    /// <summary>Reads the reply line; raises <see cref="AwaitingApproval"/> for "NO pin".</summary>
+    private async Task<byte[]?> ReadReplyLineAsync(string ip, FrameReader reader, CancellationToken ct)
+    {
+        var line = await reader.ReadLineAsync(256, ct).ConfigureAwait(false);
+        if (line is not null && line.AsSpan().SequenceEqual(StudentServer.NotPinned.AsSpan(0, StudentServer.NotPinned.Length - 1)))
+            AwaitingApproval?.Invoke(ip);
+        return line;
+    }
+
+    private async Task<bool> ReadAckAsync(string ip, Stream ns, TimeSpan timeout, CancellationToken ct)
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(timeout);
-        var buf = new byte[8];
-        var got = 0;
-        while (got < 2)
-        {
-            var n = await ns.ReadAsync(buf.AsMemory(got), cts.Token).ConfigureAwait(false);
-            if (n == 0) break;
-            got += n;
-        }
-        return got >= 2 && buf[0] == 'O' && buf[1] == 'K';
+        var line = await ReadReplyLineAsync(ip, new FrameReader(ns, 256), cts.Token).ConfigureAwait(false);
+        return line is { Length: >= 2 } && line[0] == 'O' && line[1] == 'K';
     }
 
     /// <summary>"file" command: header + raw bytes, waits for "OK".</summary>
@@ -128,6 +158,7 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
     {
         var (c, ns) = await ConnectAsync(ip, ct).ConfigureAwait(false);
         using (c)
+        await using (ns)
         {
             await using var f = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16, useAsync: true);
             if (f.Length > Wire.MaxFileBytes) return false;
@@ -141,7 +172,7 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
                 sent += n;
                 progress?.Report(sent);
             }
-            return await ReadAckAsync(ns, TimeSpan.FromSeconds(20), ct).ConfigureAwait(false);
+            return await ReadAckAsync(ip, ns, TimeSpan.FromSeconds(20), ct).ConfigureAwait(false);
         }
     }
 
@@ -150,9 +181,10 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
     {
         var (c, ns) = await ConnectAsync(ip, ct).ConfigureAwait(false);
         using (c)
+        await using (ns)
         {
             await ns.WriteAsync(Header(cmd), ct).ConfigureAwait(false);
-            return await ReadAckAsync(ns, TimeSpan.FromSeconds(10), ct).ConfigureAwait(false);
+            return await ReadAckAsync(ip, ns, TimeSpan.FromSeconds(10), ct).ConfigureAwait(false);
         }
     }
 
@@ -165,12 +197,13 @@ public sealed class TeacherClient(string cabinet, string password, int tcpPort =
     {
         var (c, ns) = await ConnectAsync(ip, ct).ConfigureAwait(false);
         using (c)
+        await using (ns)
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(25));
             await ns.WriteAsync(Header(cmd, extra), cts.Token).ConfigureAwait(false);
             var reader = new FrameReader(ns, 16 * 1024);
-            var line = await reader.ReadLineAsync(256, cts.Token).ConfigureAwait(false);
+            var line = await ReadReplyLineAsync(ip, reader, cts.Token).ConfigureAwait(false);
             if (line is null) return null;
             var size = Frames.ParseBlobLine(line);
             if (size == 0) return [];

@@ -36,6 +36,16 @@ internal sealed class AgentHost(ShanyraqConfig config, ShanyraqConfig.StudentSet
 
     public void Log(string text) => Debug.WriteLine(text);
 
+    /// <summary>Shows the "new teacher wants access" balloon (set once the tray exists; called on the UI thread).</summary>
+    public Action<string, string>? PendingNotice { get; set; }
+
+    public void TeacherPending(string fingerprint, string name)
+    {
+        Log($"teacher pending: {name} {fingerprint}");
+        if (quiet) return;
+        ui.Post(_ => PendingNotice?.Invoke(fingerprint, name), null);
+    }
+
     // ---------------------------------------------------------------- processes
     public IReadOnlyList<AppInfo> ListApps()
     {

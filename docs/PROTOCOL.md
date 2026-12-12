@@ -278,6 +278,71 @@ last 2 minutes and its latest `sc` was true. Replying in a chat the teacher star
 (`{"id", "at": unix_ms, "from": "t"|"s", "text"}`); the last 200 lines per PC are kept (the file is
 rewritten when it grows past 250). The student keeps no history on disk.
 
+## 3b. Version 2: encrypted channel and teacher pinning
+
+Since Shanyraq 2.0 every TCP connection on 50505 (teacher → student) and 50507 (student → teacher chat push) is
+wrapped in an encrypted channel, and students accept commands only from teacher keys they have pinned. UDP
+discovery (50506) and the beacon (50508) are unchanged. `ver` in `here` stays `"0.9"` (the teacher's
+remote-control gate compares it); a v2 agent is recognised by the capability **`enc`** in `caps`.
+
+### Handshake (plaintext lines, then records)
+
+1. Client → server: `{"v":2,"epk":"<base64 SubjectPublicKeyInfo of an ephemeral P-256 ECDH key>"}\n`
+2. Server → client: `{"v":2,"epk":"..."}\n` (its own ephemeral key). The client sends nothing else before this line.
+3. Both: `secret = ECDH(own ephemeral private, peer ephemeral public)` (raw X coordinate, 32 bytes),
+   `salt = SHA256(ascii(clientEpkB64) || ascii(serverEpkB64))`,
+   `k_c2s = HKDF-SHA256(secret, salt, info="shanyraq2 c2s", 32)`, `k_s2c = HKDF-SHA256(secret, salt, info="shanyraq2 s2c", 32)`.
+4. **Teacher proof**: the side that is the teacher (client on 50505, server on 50507) sends, as its first record,
+   `{"tpk":"<base64 SPKI of the teacher's long-term ECDsa P-256 key>","tsig":"<base64 signature>","name":"<teacher PC name>"}`
+   where `tsig` = ECDsa P-256/SHA-256, IEEE P1363 (r‖s, 64 bytes) over
+   `UTF8("shanyraq2-teacher|" + clientEpkB64 + "|" + serverEpkB64)`. The student side reads this record before
+   anything else and closes the connection if the key is not P-256 or the signature does not verify.
+
+Fingerprint of a teacher key = first 16 hex characters (upper case) of `SHA256(SPKI)`, shown grouped by four:
+`AB12 CD34 EF56 7890`. The teacher shows its own in Settings → System; students see it in their settings.
+
+### Records
+
+Each record: 4-byte big-endian ciphertext length `n` (0 ≤ n ≤ 1 MiB) ‖ ciphertext (n bytes) ‖ 16-byte GCM tag.
+AES-256-GCM with the key of the direction, nonce = 4 zero bytes ‖ 64-bit big-endian record counter of that
+direction (starting at 0, the proof record included), associated data = the 4 length bytes. Writers split data into
+records of at most 64 KiB. A bad tag, an oversize length, a truncated record or counter exhaustion closes the
+connection (IOException). End of stream at a record boundary is a normal end.
+
+After the handshake the protocol of sections 3 and 3a runs unchanged inside the channel (header line, `OK <n>`
+blobs, raw file bytes, chat header). Every header is still sealed with `sig2` (section 1) — that is the password check.
+
+### Student rules (50505)
+
+* A first line that is not a v2 hello is dropped: the connection is closed without an answer (v1 teachers cannot
+  control v2 agents).
+* After a valid proof the header is checked (`sig2`, replay guard). Wrong password → `NO\n`.
+* Pinning (student config, `"student"` object next to `cab`/`pc`/`pw`):
+  `"teachers": [{"pk","fp","name","added"}]`, `"pending": {"pk","fp","name","seen"}` (times in Unix seconds).
+  * No teacher pinned yet: the first teacher whose proof verifies **and** whose header passes the password check is
+    pinned (trust on first use) and the command runs.
+  * Pinned key: the command runs.
+  * Unknown key with a valid password: the student replies `NO pin\n`, stores it as the single pending teacher
+    (replacing an older pending one) and shows a tray notice. The pending teacher is allowed (or pinned teachers
+    removed) in the password-protected student settings.
+* `NO pin\n` starts with `NO`, so older code reads it as a plain refusal; a v2 teacher shows
+  "waiting for approval on the student PC".
+
+### Teacher rules
+
+* The teacher's long-term key is created on first use and stored as PKCS#8 in
+  `%LOCALAPPDATA%\Shanyraq\teacher.key`, DPAPI-protected (CurrentUser).
+* Commands use the channel for every PC unless its latest `here` lacked `enc` (v1.x agent): those stay plaintext as
+  before, so a v2 teacher still controls old agents.
+
+### Chat push (50507)
+
+* v2 students connect with the channel, the teacher being the server and sending the proof. The student sends the
+  chat header only if the proven key is in its pinned list; otherwise (including "nothing pinned yet") the line stays
+  in the outbox and can still be fetched by `chatpull`.
+* The teacher's listener detects the version by the first line: a v2 hello starts the channel; anything else is
+  handled as the v1 plaintext header.
+
 ## 4. Configuration file
 
 Not part of the wire protocol. Shanyraq uses

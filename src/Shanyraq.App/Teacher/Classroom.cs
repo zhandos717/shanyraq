@@ -153,7 +153,8 @@ public sealed class Classroom : Observable
         _config = config;
         Demo = demo;
         var t = config.Teacher!;
-        Client = new TeacherClient(t.Cab, t.Pw) { StudentsMayWrite = config.StudentsMayWrite };
+        Identity = demo ? TeacherIdentity.CreateEphemeral(Environment.MachineName) : TeacherIdentity.Current;
+        Client = NewClient(t.Cab, t.Pw, 0);
         History = new ChatHistory(demo ? null : ChatHistory.DefaultDirectory);
         var cabs = demo ? DemoData.Cabinets(t.Cab) : config.Cabinets;
         if (!cabs.Any(c => c.Cab == t.Cab)) cabs.Insert(0, new CabinetConfig(t.Cab, t.Pw));
@@ -197,6 +198,24 @@ public sealed class Classroom : Observable
 
     private SectionVm? SectionOf(int pc) => Sections.FirstOrDefault(s => s.Pcs.Contains(pc));
 
+    /// <summary>This teacher's long-term key (students pin it); ephemeral in demo mode.</summary>
+    public TeacherIdentity Identity { get; }
+
+    /// <summary>A student refused a command until this teacher is allowed in its settings.</summary>
+    public event Action<StudentVm>? AwaitingApproval;
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> _legacyPeers = new();
+
+    private TeacherClient NewClient(string cab, string pw, int chatPort)
+    {
+        var c = new TeacherClient(cab, pw) { ChatPort = chatPort, StudentsMayWrite = _config.StudentsMayWrite, Identity = Identity, LegacyPeers = _legacyPeers };
+        c.AwaitingApproval += ip => Application.Current?.Dispatcher.InvokeAsync(() =>
+        {
+            if (_byIp.TryGetValue(ip, out var s)) AwaitingApproval?.Invoke(s);
+        });
+        return c;
+    }
+
     // ---------------------------------------------------------------- cabinets
     private void SaveCabinet()
     {
@@ -217,7 +236,7 @@ public sealed class Classroom : Observable
         _byIp.Clear();
         _wasOn.Clear();
         _activeSection = null;
-        Client = new TeacherClient(target.Cab, target.Pw) { ChatPort = Client.ChatPort, StudentsMayWrite = _config.StudentsMayWrite };
+        Client = NewClient(target.Cab, target.Pw, Client.ChatPort);
         if (!Demo) _config.Update(_ => _config.Teacher = new(target.Cab, target.Pw));
         var cfg = Demo ? DemoData.Cabinets(target.Cab).First(c => c.Cab == target.Cab)
             : _config.Cabinets.FirstOrDefault(c => c.Cab == target.Cab) ?? new CabinetConfig(target.Cab, target.Pw);
@@ -249,7 +268,7 @@ public sealed class Classroom : Observable
         if (old.Cab != cab && !Demo) _config.RemoveCabinet(old.Cab);
         var vm = new CabinetVm(cab, pw) { IsActive = true, Online = old.Online, Total = old.Total };
         Cabinets[Cabinets.IndexOf(old)] = vm;
-        Client = new TeacherClient(cab, pw) { ChatPort = Client.ChatPort, StudentsMayWrite = _config.StudentsMayWrite };
+        Client = NewClient(cab, pw, Client.ChatPort);
         if (!Demo) _config.Update(_ => _config.Teacher = new(cab, pw));
         SaveCabinet();
         Raise(nameof(Cabinet), nameof(RoomTitle));
@@ -360,7 +379,7 @@ public sealed class Classroom : Observable
         if (Demo) { _ = ThumbLoop(ct); return; }
         try
         {
-            _chat = new ChatListener(() => (Client.Cabinet, Client.Password));
+            _chat = new ChatListener(() => (Client.Cabinet, Client.Password), identity: Identity);
             _chat.Received += m => Application.Current.Dispatcher.InvokeAsync(() => OnChat(m));
             _chat.Start();
             Client.ChatPort = _chat.Port;

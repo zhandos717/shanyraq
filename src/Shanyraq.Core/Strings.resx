@@ -250,4 +250,15 @@
   <data name="DemoGroup" xml:space="preserve"><value>{0}-топ</value></data>
   <data name="DemoLab" xml:space="preserve"><value>Информатика</value></data>
   <data name="WallPage" xml:space="preserve"><value>{0}/{1} бет</value></data>
+  <data name="TeachersSec" xml:space="preserve"><value>Мұғалімдер</value></data>
+  <data name="TeachersNone" xml:space="preserve"><value>Әзірге мұғалім жоқ: алғаш қосылған мұғалім сенімді болады</value></data>
+  <data name="TeacherRemove" xml:space="preserve"><value>Өшіру</value></data>
+  <data name="TeacherAllow" xml:space="preserve"><value>Рұқсат беру</value></data>
+  <data name="TeacherPendingRow" xml:space="preserve"><value>Жаңа мұғалім күтуде: {0} · {1}</value></data>
+  <data name="TeacherPendingTitle" xml:space="preserve"><value>Жаңа мұғалім</value></data>
+  <data name="TeacherPendingText" xml:space="preserve"><value>Жаңа мұғалім компьютері ({0}, {1}) басқаруға рұқсат сұрайды. Рұқсат беру үшін баптауларды ашыңыз.</value></data>
+  <data name="AwaitApproval" xml:space="preserve"><value>{0}: оқушы компьютерінде рұқсатты күтуде</value></data>
+  <data name="AwaitApprovalD" xml:space="preserve"><value>Оқушы компьютерінде баптауларды ашып, осы мұғалімге рұқсат беріңіз.</value></data>
+  <data name="FingerprintT" xml:space="preserve"><value>Мұғалім кілті</value></data>
+  <data name="FingerprintD" xml:space="preserve"><value>Оқушы баптауларында осы белгі көрінеді: салыстырып тексеріңіз</value></data>
 </root>

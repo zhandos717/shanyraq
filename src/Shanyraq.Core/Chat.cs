@@ -43,14 +43,25 @@ public static class ChatWire
         return Frames.Header(Signer.Seal(h, cab, pw, ts));
     }
 
-    /// <summary>Connects to the teacher's chat port and delivers one line; true when the teacher answered "OK".</summary>
-    public static async Task<bool> PushAsync(IPEndPoint teacher, string cab, string pw, int pc, string id, string text, CancellationToken ct = default)
+    /// <summary>
+    /// Connects to the teacher's chat port and delivers one line; true when the teacher answered "OK".
+    /// With <paramref name="acceptTeacher"/> the line goes over <see cref="SecureChannel"/> and only to a teacher whose
+    /// verified key it accepts (otherwise false, nothing sent); null = v1 plaintext.
+    /// </summary>
+    public static async Task<bool> PushAsync(IPEndPoint teacher, string cab, string pw, int pc, string id, string text, Func<TeacherProof, bool>? acceptTeacher = null, CancellationToken ct = default)
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeSpan.FromSeconds(4));
         using var c = new TcpClient { NoDelay = true };
         await c.ConnectAsync(teacher, cts.Token).ConfigureAwait(false);
-        var ns = c.GetStream();
+        Stream ns = c.GetStream();
+        if (acceptTeacher is not null)
+        {
+            var ch = await SecureChannel.ConnectAsync(ns, null, cts.Token).ConfigureAwait(false);
+            ns = ch;
+            if (ch.Teacher is null || !acceptTeacher(ch.Teacher)) { await ch.DisposeAsync().ConfigureAwait(false); return false; }
+        }
+        await using var _ = ns;
         await ns.WriteAsync(StudentHeader(cab, pw, pc, id, text), cts.Token).ConfigureAwait(false);
         var buf = new byte[8];
         var got = 0;
@@ -71,7 +82,9 @@ public sealed record IncomingChat(string Ip, int Pc, string Id, string Text);
 /// Teacher-side TCP listener for student → teacher chat lines. Binds <see cref="ChatWire.TeacherPort"/>,
 /// or any free port if that one is taken; the port in use is advertised to students.
 /// </summary>
-public sealed class ChatListener(Func<(string Cab, string Pw)> credentials, int port = ChatWire.TeacherPort) : IAsyncDisposable
+/// <remarks>v2 students connect over <see cref="SecureChannel"/> (this side proves <paramref name="identity"/>, default
+/// <see cref="TeacherIdentity.Current"/>); v1 agents' plaintext header lines are still accepted.</remarks>
+public sealed class ChatListener(Func<(string Cab, string Pw)> credentials, int port = ChatWire.TeacherPort, TeacherIdentity? identity = null) : IAsyncDisposable
 {
     private readonly CancellationTokenSource _cts = new();
     private TcpListener? _tcp;
@@ -117,9 +130,17 @@ public sealed class ChatListener(Func<(string Cab, string Pw)> credentials, int 
         cts.CancelAfter(TimeSpan.FromSeconds(10));
         try
         {
-            var ns = client.GetStream();
+            Stream ns = client.GetStream();
             var line = await new FrameReader(ns, 8192).ReadLineAsync(16 * 1024, cts.Token).ConfigureAwait(false);
-            if (line is null || Frames.ParseHeader(line) is not { } h) return;
+            if (line is null) return;
+            if (SecureChannel.IsHello(line))
+            {
+                ns = await SecureChannel.AcceptAsync(ns, line, identity ?? TeacherIdentity.Current, cts.Token).ConfigureAwait(false);
+                line = await new FrameReader(ns, 8192).ReadLineAsync(16 * 1024, cts.Token).ConfigureAwait(false);
+                if (line is null) return;
+            }
+            await using var _ns = ns;
+            if (Frames.ParseHeader(line) is not { } h) return;
             var (cab, pw) = credentials();
             if (Json.Str(h["cmd"]) != "chat" || !Signer.VerifyRequest(h, cab, pw, _replay))
             {

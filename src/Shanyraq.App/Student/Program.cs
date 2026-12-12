@@ -72,7 +72,9 @@ internal static class StudentApp
         using var host = new AgentHost(config, settings, Opt("--save-dir") ?? ShanyraqConfig.DefaultSaveDir, Flag("--quiet"), Flag("--echo-chat"), ui);
         var tcpPort = int.TryParse(Opt("--tcp-port"), out var tp) ? tp : Wire.TcpPort;
         var udpPort = int.TryParse(Opt("--udp-port"), out var up) ? up : Wire.UdpPort;
-        var server = new StudentServer(host, tcpPort, udpPort);
+        var trust = config.LoadTrust();
+        trust.Changed += t => { try { config.SaveTrust(t); } catch (Exception ex) { host.Log("trust save: " + ex.Message); } };
+        var server = new StudentServer(host, tcpPort, udpPort, trust: trust);
         host.Server = server;
         try { server.Start(); }
         catch (Exception ex)
@@ -84,6 +86,7 @@ internal static class StudentApp
         host.StartEnforcement();
 
         using var tray = BuildTray(config, settings, host, server);
+        host.PendingNotice = (fp, name) => tray.ShowBalloonTip(15000, L.T("TeacherPendingTitle"), L.F("TeacherPendingText", name, TeacherTrust.Grouped(fp)), ToolTipIcon.Warning);
         Application.Run();
         server.DisposeAsync().AsTask().Wait(2000);
         return 0;
@@ -106,7 +109,7 @@ internal static class StudentApp
         menu.Items.Add(L.T("SettingsEll"), null, (_, _) =>
         {
             if (!AskPassword(s.Pw)) return;
-            using var f = new SetupForm(s);
+            using var f = new SetupForm(s, server.Trust);
             if (f.ShowDialog() != DialogResult.OK || f.Result is null) { L.Set(config.Lang); return; } // undo a language tried in the form
             config.Update(_ => { config.Student = f.Result; config.Lang = f.Lang; });
             Application.Restart();

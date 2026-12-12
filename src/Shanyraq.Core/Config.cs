@@ -64,7 +64,37 @@ public sealed class ShanyraqConfig
         get => Root["student"] is JsonObject s && Json.Str(s["cab"]).Length > 0
             ? new StudentSettings(Json.Str(s["cab"]), Json.Int(s["pc"], 0), Json.Str(s["pw"]))
             : null;
-        set => Root["student"] = value is null ? null : new JsonObject { ["cab"] = value.Cab, ["pc"] = value.Pc, ["pw"] = value.Pw };
+        set
+        {
+            if (value is null) { Root["student"] = null; return; }
+            // other keys of "student" (pinned teachers) are kept
+            if (Root["student"] is not JsonObject s) Root["student"] = s = [];
+            (s["cab"], s["pc"], s["pw"]) = (value.Cab, value.Pc, value.Pw);
+        }
+    }
+
+    /// <summary>Pinned teacher keys: "student" → "teachers" [{pk, fp, name, added}] and "pending" {pk, fp, name, seen}.</summary>
+    public TeacherTrust LoadTrust()
+    {
+        lock (_lock)
+        {
+            var s = Root["student"] as JsonObject;
+            return new TeacherTrust(
+                Json.Items(s?["teachers"]).Select(n => TrustedTeacher.FromJson(n, "added")).OfType<TrustedTeacher>(),
+                TrustedTeacher.FromJson(s?["pending"], "seen"));
+        }
+    }
+
+    /// <summary>Writes <paramref name="trust"/> into "student" and saves the file.</summary>
+    public void SaveTrust(TeacherTrust trust)
+    {
+        var (list, pending) = (trust.Trusted, trust.Pending);
+        Update(root =>
+        {
+            if (root["student"] is not JsonObject s) root["student"] = s = [];
+            s["teachers"] = new JsonArray(list.Select(t => (JsonNode)t.ToJson("added")).ToArray());
+            s["pending"] = pending?.ToJson("seen");
+        });
     }
 
     public (bool On, List<string> Ban) Policy

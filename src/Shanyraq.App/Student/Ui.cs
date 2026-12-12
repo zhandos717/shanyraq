@@ -130,18 +130,24 @@ internal static class Theme
     }
 }
 
-/// <summary>First-run setup (also the password-protected settings): cabinet, PC number, password, UI language.</summary>
+/// <summary>
+/// First-run setup (also the password-protected settings): cabinet, PC number, password, UI language and, in settings,
+/// the pinned teachers (remove, allow the pending one). Teacher changes are saved at once through <see cref="TeacherTrust.Changed"/>.
+/// </summary>
 internal sealed class SetupForm : Form
 {
     private readonly TextBox _cab = Theme.Field(), _pc = Theme.Field(), _pw = Theme.Field(true);
     private readonly Picker _lang = new();
     private readonly List<(Control C, string Key)> _texts = [];
+    private readonly TeacherTrust? _trust;
+    private readonly FlowLayoutPanel _teachers = new() { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, BackColor = Theme.Card };
     public ShanyraqConfig.StudentSettings? Result { get; private set; }
     /// <summary>The chosen UI language id.</summary>
     public string Lang => L.Languages[Math.Max(0, _lang.SelectedIndex)].Id;
 
-    public SetupForm(ShanyraqConfig.StudentSettings? current = null)
+    public SetupForm(ShanyraqConfig.StudentSettings? current = null, TeacherTrust? trust = null)
     {
+        _trust = trust;
         Theme.Apply(this);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
@@ -166,6 +172,17 @@ internal sealed class SetupForm : Form
             c.Width = 400;
             Controls.AddRange([l, c]);
             y += 66;
+        }
+        if (trust is not null)
+        {
+            var head = Text_(Theme.Label("", 10, color: Theme.Muted), "TeachersSec");
+            head.Location = new Point(30, y);
+            _teachers.SetBounds(30, y + 24, 400, 130);
+            Controls.AddRange([head, _teachers]);
+            y += 164;
+            ClientSize = new Size(460, 466 + 164);
+            trust.Changed += OnTrustChanged;
+            FormClosed += (_, _) => trust.Changed -= OnTrustChanged;
         }
         var hint = Text_(Theme.Label("", 9, color: Theme.Muted), "PwHint");
         hint.Location = new Point(30, y + 2);
@@ -194,6 +211,47 @@ internal sealed class SetupForm : Form
     {
         Text = L.T("SetupTitle");
         foreach (var (c, key) in _texts) c.Text = L.T(key);
+        FillTeachers();
+    }
+
+    private void OnTrustChanged(TeacherTrust _)
+    {
+        if (IsHandleCreated) BeginInvoke(FillTeachers);
+    }
+
+    /// <summary>One row per pinned teacher (name, fingerprint, Remove) plus the pending one with Allow.</summary>
+    private void FillTeachers()
+    {
+        if (_trust is null) return;
+        _teachers.SuspendLayout();
+        foreach (Control c in _teachers.Controls.Cast<Control>().ToList()) c.Dispose();
+        _teachers.Controls.Clear();
+        if (_trust.Pending is { } p)
+            _teachers.Controls.Add(Row(L.F("TeacherPendingRow", p.Name, TeacherTrust.Grouped(p.Fp)), "TeacherAllow", true, () => _trust.AllowPending(p.Fp)));
+        foreach (var t in _trust.Trusted)
+            _teachers.Controls.Add(Row($"{t.Name} · {TeacherTrust.Grouped(t.Fp)}", "TeacherRemove", false, () => _trust.Remove(t.Pk)));
+        if (_teachers.Controls.Count == 0)
+        {
+            var none = Theme.Label(L.T("TeachersNone"), 9, color: Theme.Muted);
+            none.MaximumSize = new Size(370, 0);
+            none.Margin = new Padding(8);
+            _teachers.Controls.Add(none);
+        }
+        _teachers.ResumeLayout();
+    }
+
+    private Panel Row(string text, string button, bool accent, Action click)
+    {
+        var row = new Panel { Width = 376, Height = 40, Margin = new Padding(2), BackColor = Theme.Card };
+        var l = Theme.Label(text, 9, accent ? FontStyle.Bold : FontStyle.Regular);
+        l.AutoSize = false;
+        l.SetBounds(6, 0, 250, 40);
+        l.TextAlign = ContentAlignment.MiddleLeft;
+        var b = accent ? Theme.Button(L.T(button), Theme.Accent, Theme.AccentHover) : Theme.Button(L.T(button), Theme.FieldBg, Theme.FieldHover);
+        b.SetBounds(262, 4, 110, 32);
+        b.Click += (_, _) => click();
+        row.Controls.AddRange([l, b]);
+        return row;
     }
 
     private void Submit()

@@ -12,6 +12,8 @@ public sealed record StudentInfo(int Pc, string Ip, string Mac, bool Policy, str
     public bool CanChat => Caps?.Contains(ChatWire.Cap) == true;
     /// <summary>The agent answers "screen" with an empty blob when the frame is unchanged ("if" tag).</summary>
     public bool CanSkipUnchanged => Caps?.Contains(Frames.UnchangedCap) == true;
+    /// <summary>Version 2 agent: commands must go over <see cref="SecureChannel"/>.</summary>
+    public bool CanEncrypt => Caps?.Contains(SecureChannel.Cap) == true;
 }
 
 public sealed record AppInfo(int Pid, string Name, string Title)
